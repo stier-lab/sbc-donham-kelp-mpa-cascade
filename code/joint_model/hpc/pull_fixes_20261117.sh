@@ -1,0 +1,19 @@
+#!/bin/bash
+# Pull every 17 Nov fix batch into validation/fix_20261117/<batch>/ (JSON only) and rebuild the scorecard.
+# Run from the repository root on the Mac. See docs/FIXES_PLAN_20261117.md.
+set -u
+cd "$(dirname "$0")/../../.."
+V=outputs/joint_model_20261109/validation/fix_20261117
+SSH="ssh -i $HOME/.ssh/grit -o BatchMode=yes -o ConnectTimeout=12"
+pull() {   # snapshot batch
+  mkdir -p "$V/$2"
+  perl -e 'alarm 170; exec @ARGV' rsync -a --include='*.json' --exclude='*' -e "$SSH" \
+    "astier@hpc.grit.ucsb.edu:/home/hpc-scratch/astier/$1/out/$2/" "$V/$2/" 2>&1 | grep -v -E "dyld|^srun"
+  find "$V/$2" -name '*.json' -size 0 -delete
+  echo "$1/$2: $(ls "$V/$2" | wc -l | tr -d ' ') files"
+}
+for b in fix_hc_ppc fix_hc_holdout fix_hc_permute fix_hc_placebo fix_hc_null_source fix_hc_known_source fix_hc_null_refit fix_hc_known_refit; do pull mpa-fix-20261117 $b; done
+for b in fix_hh_main fix_hh_permute fix_hh_placebo fix_hh_null_source fix_hh_null_refit; do pull mpa-fix-hh-20261117 $b; done
+for b in fix_ln_real fix_ln_sim; do pull mpa-fix-ln-20261117 $b; done
+for b in fix_tp_real fix_tp_sim; do pull mpa-fix-tp-20261117 $b; done
+python3 code/joint_model/report_fixes_20261117.py

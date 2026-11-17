@@ -86,9 +86,19 @@ Declared before any fit:
 - The 12 Nov rules are applied unchanged. Note: M4 `visitnoise` adds visit-level noise in mean size, which the new
   group effect now models, so a pass there is expected by construction and is reported as such.
 
-## F4. Canopy two-part model
+## F4. Canopy two-part model (`--canopy-two-part`)
 Separate latents for presence and for amount, each with its own protection effect; spring main season as before.
 Rerun C1–C8 including the absence checks.
+
+Declared before any fit: the presence field has the same structure and priors as the amount field (station levels,
+region-year effects, AR(1) deviations, protection curve) and its own quarter offsets; detection is
+logistic(a + b (presence + quarter + log pixels - centre)); the amount when present is Student-t(5) around the amount
+field as before. Two ten-year effects are reported, `canp:E10_total` (presence, on the detection-equivalent log scale)
+and `can:E10_total` (amount when present); no combined number is formed. Every C gate is applied to each of the two
+effects as written; a part that fails is reported as failing. The C3 simulator draws the presence field independently,
+with a protection effect half the amount truth. Lists: main spring fits (both curves, second seed) with the predictive
+check, four time placebos per curve, 40 shuffles per curve, 20 + 20 simulations, leave one MPA out. C8 sensitivity
+variants wait until the gates are read.
 
 ## Not in scope
 The five-species links model (excluded by Adrian).
