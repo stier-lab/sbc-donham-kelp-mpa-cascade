@@ -1,9 +1,148 @@
 # Single-species model review
 
-*Last updated: 2026-11-16 (evening). Sections dated earlier describe batches that were running at the time; the block
-immediately below supersedes their status statements. Interpretations elsewhere in this document are unchanged.*
+*Last updated: 2026-11-17. Sections dated earlier describe batches that were running at the time; the block
+immediately below supersedes their status statements, and where it withdraws an earlier interpretation it says so.*
 
-*The proposed route from here to a decision is `SINGLE_SPECIES_COMPLETION_PLAN_20261116.md` (awaiting Adrian's decisions).*
+*Route to a decision: `SINGLE_SPECIES_COMPLETION_PLAN_20261116.md` (adopted 16 November; rules D1–D9).
+Current numbers: `outputs/joint_model_20261109/REPORT_single_species_decision.md` and
+`REPORT_single_species_robustness.md`, both regenerated from results on disk.*
+
+## 17 November: four audits, the checks they asked for, and the end states
+
+Four independent audits of the 16 November results (`outputs/joint_model_20261109/audit_20261116/`) attacked the
+inference, the causal reading, the source of the known-zero lean and the count model. Each load-bearing finding was
+re-run before it was accepted, and `audit_20261116/RESPONSE.md` lists what was done about every one. No choice was
+found to have been made toward a larger effect: the lobster estimate fell at every modelling step.
+
+**What was withdrawn.** Five statements in this record or the plan were wrong: that known-zero coverage showed the
+intervals to be honest; that the known-zero lean was 5–10% of the lobster effect (it is 20% and 10% of the hurdle
+effect); that 24 source chains agreed (there are 12); that sheephead was cleared; and that plants-only kelp passing
+count prediction showed the pooled misfit to be a mixed measurement definition.
+
+**What was run.** At the current specification (simple hurdle; pretrend for lobster and sheephead; plants-only kelp):
+plants-only kelp known-zero source, 40 refits, held-out pairs and bridges; flat-baseline lobster and sheephead;
+kelp with the pretrend term; 60 reference-only placebos and 120 label shuffles; lobster evidence split, 26
+leave-one-reserve-out fits, fits without the LTER stations and ten trend-structure fits; 12 fits with 400 predictive
+replicates and an extended set of count summaries; 32 repeats of the known-zero source fits with the signal they
+retained measured directly; a lobster known-effect arm (4 sources, 40 refits); and six fits of a sensitivity family
+with a visit effect on the chance of an empty unit. Rules for reading the nulls, the known-effect arm and the
+sensitivity family (D7, D8, D9) were written before those fits returned.
+
+**End states.** Model checks and the ten-year effect are judged separately.
+
+| Response | Model checks | Ten-year effect, log units [90%] | What the effect survives |
+|---|---|---|---|
+| Spiny lobster | **Bounded.** The nine gate summaries pass, but under both curves the hurdle misses how empty units cluster within KFM visits and the share of counts equal to one at KFM and PISCO. | +0.68 [+0.18, +1.19] random walk; +0.63 [+0.10, +1.12] piecewise | **Supported, fragile.** Above all 20 label shuffles under each curve; lower bound +0.04 after the worst-case known-zero offset; unchanged without the four LTER stations (+0.63, +0.62). The point estimate is positive in all 44 alternative fits (+0.36 to +0.84). Fragile because: the reference-only placebo averages +0.20 and +0.16, positive in all ten seeds, with one piecewise placebo fit (+0.64) larger than the observed effect, and as the offset takes the lower bound to −0.02 and −0.06; before–after reserves alone give +0.45 [−0.41, +1.28] and +0.41 [−0.18, +1.11] and post-only reserves alone +0.68 [−0.08, +1.47] and +0.63 [−0.08, +1.35]; and the 90% interval includes zero in 13 of the 44 alternative fits (3 random walk, 10 piecewise, six of them leave-one-reserve-out fits). |
+| California sheephead | **Bounded.** One gate summary and two extended summaries are missed under both curves, all at PISCO. | +0.29 [−0.01, +0.61]; +0.18 [−0.06, +0.47] | **Not supported.** The interval includes zero before any offset. The reference-only placebo returns about the same value as the observed surveys (+0.29 and +0.16, positive in 19 of 20 fits), and under the piecewise curve 2 of 20 label shuffles are at least as large as the observed effect (1 of 20 under the random walk). |
+| Giant kelp (plants) | **Bounded.** 0 of 6 gate summaries missed, but six extended summaries are missed under both curves, by up to 6 predictive SD. | +0.45 [−0.10, +1.01]; +0.30 [−0.19, +0.83] | **Not supported.** The interval includes zero; with a pretrend term +0.33 and +0.17. The effect is above every label shuffle under both curves, and the reference-only placebo leans the other way (−0.29 and −0.06), so the two design nulls do not flag it; it fails only the known-zero bound. |
+
+The lobster result supports one sentence: at 13 southern California reserves, lobster density at protected stations
+rose relative to the regional trend over the decade after designation, by about a factor of two in the model;
+because only 58 lobsters were counted at protected stations before designation, 40 of them at one station that was
+already increasing, the data cannot separate protection from a pre-existing or habitat-specific trend there. With a
+flat baseline the same fits give +1.02 and +0.99.
+
+**The known-zero lean.** Repeating the source fits with the same seeds reproduced the refitted count files exactly, so
+the signal each simulated dataset kept could be measured. Kelp sources kept +0.15 to +0.17 of curve-shaped signal and
+refits recover a fraction of it; at zero retained signal a kelp refit returns +0.01 to +0.04. The kelp lean is
+therefore in the simulated data. Lobster and sheephead sources kept +0.05 and +0.01, yet their refits return +0.05
+(piecewise) and +0.10 to +0.11 (random walk) at zero retained signal. That part is unexplained, is treated as an
+estimator property, and is subtracted in full as a worst-case bound.
+
+**Completed 17 November, 06:30** (the campus VPN was down from 01:45 to 06:27; jobs ran through it). Every planned
+fit returned: 60 reference-only placebos, 120 label shuffles, 30 lobster subset and leave-one-reserve-out fits, 10
+trend-structure fits, 40 known-effect refits, 6 visit-effect fits and three depth-13 reruns.
+
+- **Lobster ranges (D7c).** Leave one reserve out: +0.54 to +0.83 (random walk), +0.52 to +0.79 (piecewise), lowest
+  without South Point, highest without Matlahuayl. Five trend structures: +0.45 to +0.84 and +0.36 to +0.77; the
+  interval includes zero with a single region under both curves and with one shared trend under the piecewise curve.
+- **Known-effect arm (D8).** With the fitted lobster effect left in the simulated data (mean +0.53), refits return
+  +0.51 and +0.47: a lean of −0.01 (SE 0.04) and −0.06 (0.04) where the known-zero lean is +0.14 and +0.07, and the
+  known effect is inside the 90% interval in 20 of 20 and 19 of 20 refits. The known-zero offset does not carry over
+  to a real effect of this size. D8 keeps the larger lean, so the lobster bound of +0.04 stands and is conservative.
+- **Visit-effect sensitivity (D9).** Letting the chance of an empty unit vary by visit moves no ten-year effect by
+  more than 0.07 and changes no answer about zero. The count misfit is not material to these estimates; it is
+  reduced but not removed, so all three responses stay bounded.
+- **Kelp shuffle reruns (returned 08:16).** The five kelp label shuffles that hit the depth-12 tree-depth ceiling
+  were rerun at depth 13 and all pass the sampler check (R-hat at most 1.005, no divergences, at most 0.4% of one
+  chain's draws at the ceiling). Their estimates (−0.32 to +0.15) are below the observed kelp effect. Kelp now has 20
+  of 20 usable shuffles under each curve, none at least as large as the observed effect (one-sided share 0.048), and
+  its end state is unchanged.
+
+The decision report now opens with the plan's Phase 5 claim audit: one row per Table 2 claim for these taxa, and the
+three options. The evidence supports (a) paper unchanged or a narrow (b).
+
+# Single-species model review
+
+*Last updated: 2026-11-17. Sections dated earlier describe batches that were running at the time; the block
+immediately below supersedes their status statements, and where it withdraws an earlier interpretation it says so.*
+
+*Route to a decision: `SINGLE_SPECIES_COMPLETION_PLAN_20261116.md` (adopted 16 November; rules D1–D9).
+Current numbers: `outputs/joint_model_20261109/REPORT_single_species_decision.md` and
+`REPORT_single_species_robustness.md`, both regenerated from results on disk.*
+
+## 17 November: four audits, the checks they asked for, and the end states
+
+Four independent audits of the 16 November results (`outputs/joint_model_20261109/audit_20261116/`) attacked the
+inference, the causal reading, the source of the known-zero lean and the count model. Each load-bearing finding was
+re-run before it was accepted, and `audit_20261116/RESPONSE.md` lists what was done about every one. No choice was
+found to have been made toward a larger effect: the lobster estimate fell at every modelling step.
+
+**What was withdrawn.** Five statements in this record or the plan were wrong: that known-zero coverage showed the
+intervals to be honest; that the known-zero lean was 5–10% of the lobster effect (it is 20% and 10% of the hurdle
+effect); that 24 source chains agreed (there are 12); that sheephead was cleared; and that plants-only kelp passing
+count prediction showed the pooled misfit to be a mixed measurement definition.
+
+**What was run.** At the current specification (simple hurdle; pretrend for lobster and sheephead; plants-only kelp):
+plants-only kelp known-zero source, 40 refits, held-out pairs and bridges; flat-baseline lobster and sheephead;
+kelp with the pretrend term; 60 reference-only placebos and 120 label shuffles; lobster evidence split, 26
+leave-one-reserve-out fits, fits without the LTER stations and ten trend-structure fits; 12 fits with 400 predictive
+replicates and an extended set of count summaries; 32 repeats of the known-zero source fits with the signal they
+retained measured directly; a lobster known-effect arm (4 sources, 40 refits); and six fits of a sensitivity family
+with a visit effect on the chance of an empty unit. Rules for reading the nulls, the known-effect arm and the
+sensitivity family (D7, D8, D9) were written before those fits returned.
+
+**End states.** Model checks and the ten-year effect are judged separately.
+
+| Response | Model checks | Ten-year effect, log units [90%] | What the effect survives |
+|---|---|---|---|
+| Spiny lobster | **Bounded.** The nine gate summaries pass, but under both curves the hurdle misses how empty units cluster within KFM visits and the share of counts equal to one at KFM and PISCO. | +0.68 [+0.18, +1.19] random walk; +0.63 [+0.10, +1.12] piecewise | **Supported, fragile.** Above all 20 label shuffles under each curve; lower bound +0.04 after the worst-case known-zero offset; unchanged without the four LTER stations (+0.63, +0.62). The point estimate is positive in all 44 alternative fits (+0.36 to +0.84). Fragile because: the reference-only placebo averages +0.20 and +0.16, positive in all ten seeds, with one piecewise placebo fit (+0.64) larger than the observed effect, and as the offset takes the lower bound to −0.02 and −0.06; before–after reserves alone give +0.45 [−0.41, +1.28] and +0.41 [−0.18, +1.11] and post-only reserves alone +0.68 [−0.08, +1.47] and +0.63 [−0.08, +1.35]; and the 90% interval includes zero in 13 of the 44 alternative fits (3 random walk, 10 piecewise, six of them leave-one-reserve-out fits). |
+| California sheephead | **Bounded.** One gate summary and two extended summaries are missed under both curves, all at PISCO. | +0.29 [−0.01, +0.61]; +0.18 [−0.06, +0.47] | **Not supported.** The interval includes zero before any offset. The reference-only placebo returns about the same value as the observed surveys (+0.29 and +0.16, positive in 19 of 20 fits), and under the piecewise curve 2 of 20 label shuffles are at least as large as the observed effect (1 of 20 under the random walk). |
+| Giant kelp (plants) | **Bounded.** 0 of 6 gate summaries missed, but six extended summaries are missed under both curves, by up to 6 predictive SD. | +0.45 [−0.10, +1.01]; +0.30 [−0.19, +0.83] | **Not supported.** The interval includes zero; with a pretrend term +0.33 and +0.17. The effect is above every label shuffle under both curves, and the reference-only placebo leans the other way (−0.29 and −0.06), so the two design nulls do not flag it; it fails only the known-zero bound. |
+
+The lobster result supports one sentence: at 13 southern California reserves, lobster density at protected stations
+rose relative to the regional trend over the decade after designation, by about a factor of two in the model;
+because only 58 lobsters were counted at protected stations before designation, 40 of them at one station that was
+already increasing, the data cannot separate protection from a pre-existing or habitat-specific trend there. With a
+flat baseline the same fits give +1.02 and +0.99.
+
+**The known-zero lean.** Repeating the source fits with the same seeds reproduced the refitted count files exactly, so
+the signal each simulated dataset kept could be measured. Kelp sources kept +0.15 to +0.17 of curve-shaped signal and
+refits recover a fraction of it; at zero retained signal a kelp refit returns +0.01 to +0.04. The kelp lean is
+therefore in the simulated data. Lobster and sheephead sources kept +0.05 and +0.01, yet their refits return +0.05
+(piecewise) and +0.10 to +0.11 (random walk) at zero retained signal. That part is unexplained, is treated as an
+estimator property, and is subtracted in full as a worst-case bound.
+
+**Still returning from GRIT when this block was written** (the campus VPN dropped at 01:45 on 17 November; jobs
+continued): sheephead and kelp label shuffles, lobster leave-one-reserve-out, the known-effect refits, the
+visit-effect sensitivity fits and the trend-structure fits. The two generated reports show each as pending until its
+results are pulled, and the sheephead and kelp rows above do not depend on them.
+
+## 16 November, late: completion plan adopted; four tracks closed for this paper
+
+Adrian adopted `SINGLE_SPECIES_COMPLETION_PLAN_20261116.md` as proposed. Its rules D1–D5 now decide the three density
+responses, and its stop rules (D6) close the tracks below. Each is closed on what the data can support, not on any
+estimate, and each stays in the frozen pipeline exactly as the paper already reports it.
+
+| Track | End state | Why it stops | What would reopen it |
+|---|---|---|---|
+| Purple and red urchin density | Closed, unsupported, pending one request | The best candidate (count-dependent dispersion) still misses 8 of 12 upper-count checks. The delivered PISCO and VRG swath files give one expanded count per transect with no searched length, so a subsampled count cannot be told from a complete one; only 2 of 84 sites use both methods, none in the same site-year. | Per-segment raw counts and searched length. One request is drafted in the manuscript repository; it closes three weeks after it is sent if nothing arrives. |
+| Biomass, all taxa | Closed for this paper | Gamma and lognormal size models miss the observed size summaries; the shifted-Gamma floor model failed convergence and held-out prediction; LTER records group means without individual spread. The 91-of-100 simulated calibration result does not repair observed prediction. | A size likelihood that passes paired prediction, held-out, convergence and calibrated-simulation checks. |
+| Satellite canopy | Descriptive only | The polygon-detection model converged but missed reference-after absence and 20 of 28 positive-value checks under each prior. | Absence and positive values replicated on the 18-comparison roster. |
+| Five-taxon links | Deferred beyond this paper | They need the urchin and biomass layers above; the current alternative-prior full fit has minimum effective sample size 205. | The layers above. |
+
+The Bayesian check therefore covers density for lobster, sheephead and plant-count kelp only. Their gates and effects
+are in `outputs/joint_model_20261109/REPORT_single_species_decision.md`, which is regenerated from results on disk.
 
 ## 16 November, evening: every batch returned and reported, including all 120 known-zero refits
 
@@ -16,9 +155,7 @@ names were diffed by name rather than trusting a pull's exit status.
 
 Results now on disk. **Plants-only kelp count prediction passes:** on the 11,660 KFM and PISCO plant-count units and
 101 stations, with the six LTER stipe stations excluded by measurement definition, the hurdle family leaves 0 of 6
-program summaries outside the 90% predictive range under both curves, against 4 of 6 for the negative binomial. The
-earlier pooled-kelp misfit was therefore substantially a mixed measurement definition rather than the likelihood
-alone, and this remains a count-prediction result only. **Expected-count protection contribution**, 6 of 6 fits
+program summaries outside the 90% predictive range under both curves, against 4 of 6 for the negative binomial. This remains a count-prediction result only. **Corrected 2026-11-16 (audit_model_validity.md, 1.4):** this overstated the role of the measurement definition. On the same six KFM and PISCO checks the pooled-roster hurdle already left 0 of 6 outside under the piecewise curve and 1 of 6 under the random walk (KFM mixed visits, by 0.0026). Dropping the LTER stipe stations removed the LTER upper-tail miss rather than repairing it. The gain on the retained checks is real but modest: the KFM mixed-visit discrepancy moves from about −1.5 to −0.9 predictive SD. The improvement over the negative binomial comes from the hurdle family, and the plants-only roster stands on the measurement definition (D4), not on this comparison. **Expected-count protection contribution**, 6 of 6 fits
 numerically usable: lobster +0.748 [+0.289, +1.220] rw and +0.736 [+0.182, +1.279] piecewise (19 histories);
 sheephead +0.331 [+0.071, +0.635] and +0.230 [-0.019, +0.482] (24); kelp +0.783 [+0.229, +1.302] and
 +0.763 [+0.235, +1.313] (19) — a model-implied conditional contrast, not independent causal evidence, and the
@@ -83,16 +220,10 @@ The immutable task lists are `code/joint_model/jobs/single_species_followup_{smo
 
 Status: 16 November 2026. This review concerns the experimental Bayesian single-taxon fits. The frozen R analyses remain the paper's primary analyses. The five-taxon links are on hold while the separate response models are checked. Keep the existing researcher exclusions, survey roster, two recovery curves, and before–after/post-only distinction. Do not select a likelihood or cohort because its effect is larger or more precise.
 
-The table below is the current decision summary. The sections after it record the staged checks in the order they were run; statements that a job was pending describe its status at that stage, with later results recorded below.
-
-| Response | What the checks show now | Remaining gate | Decision rule |
-|---|---|---|---|
-| Lobster density | Both hurdle families converge and miss 0/9 observed count summaries under both curves; varying dispersion improves held-out score slightly in all matched splits. Existing negative-binomial known-zero simulations improve with a pretrend, and omitting both Point Dume reserves shifts its E10 by at most 0.019 log units. | Run a source-realistic known-zero check for the hurdle family and compare effects on expected observed counts. | Predicted zero frequency, high counts and within-visit pattern must fit; known-zero intervals and sampling must be credible. A positive effect alone is insufficient. |
-| Sheephead density | Both hurdle families converge but still miss the PISCO mixed-visit count pattern by 0.0046–0.0075 under both curves. Held-out score gains are small. Negative-binomial known-zero calibration improves with a pretrend; omitting Point Dume shifts its E10 by 0.046–0.056 log units and intervals still cross zero. | Resolve the PISCO mixed-visit pattern, then calibrate the selected count family under realistic siting and shared references. | Report both baseline assumptions and avoid interpreting post-only histories as before–after evidence. |
-| Purple and red urchin density | Count-dependent dispersion has the best held-out score but misses 8 of 12 upper-count checks. The completed ordinary-history and siting null simulations apply only to the original negative-binomial count layer. | The delivered PISCO swath files lack searched area or length, so a source-based area correction remains unsupported. Test a protocol-supported count model, then repeat matched known-zero checks. | Keep density separate from biomass; neither held-out score nor ordinary-history null coverage alone closes the count gate. |
-| Diver kelp counts | The pooled negative-binomial fits miss 7/9 observed checks; both hurdle families improve matched held-out scores, but varying dispersion misses 2–3/9. Removing LTER stipe stations still leaves 4/6 KFM/PISCO plant-count checks outside the 90% ranges. All four additional common-scale level bridges are complete. | Hurdle-specific source-design calibration remains open; the earlier generator is unrealistic even on reference and pre-protection units. | State which histories support change through time and which support only a level or trend after designation. Do not treat plants and stipes as identical units. |
-| Lobster, sheephead, urchin and diver kelp biomass | Gamma and lognormal fits miss size predictive statistics. The proposed urchin size-floor fit failed convergence and held-out prediction. LTER group averages lack individual size spread. | Repair size measurement models by source and taxon only after density checks; use matched support and held-out groups. | Do not infer biomass where sizes are unsupported. Require convergence, size prediction and calibrated density-plus-size uncertainty. |
-| Satellite canopy | The polygon-detection candidate converged but still missed reference-after absence and many positive-value checks. | Keep a separate descriptive track; do not fit a cross-response link yet. | Validate absence and positive values on the same 18-comparison roster before any replacement decision. |
+*Superseded 17 November.* The decision table that stood here predated the 16 November results. The current end
+states are in the first block of this document and in `outputs/joint_model_20261109/REPORT_single_species_decision.md`;
+the closed tracks (urchin density, biomass, canopy, five-taxon links) are in the table under "16 November, late". The
+sections below keep the staged checks in the order they were run.
 
 For the urchin count gate, both delivered PISCO swath CSVs contain `method`, `site`, `transect` and `count`, but no searched-area or searched-length field for a subsampled count. The retained PISCO urchin data include 3,361 units labelled `SBTL_SWATH_PISCO` and 1,219 labelled `SBTL_SWATH_VRG` per species. Only two of 84 sites use both methods, and none has both in the same site-year. Their different count distributions therefore cannot be interpreted as a method effect independently of site; this source audit does not justify changing the primary observation model or creating a new area correction. The count-model mismatch remains open.
 

@@ -13,6 +13,7 @@ Updated 2026-11-09. Folders keep their original paths because code and hash chec
 | [`methods_results_reference_20261104/`](methods_results_reference_20261104/) | Response-history and site decision rows for writing methods and results (the summary note was merged into `docs/ANALYSIS_GUIDE.md` on Nov 4) |
 | [`site_limitations_current/`](site_limitations_current/) | Remaining site limitations, classified |
 | [`joint_model_design_20261109/`](joint_model_design_20261109/) | Data profile and prior checks for the joint hierarchical model design (`docs/JOINT_MODEL_DESIGN.md`); no model fitted |
+| [`joint_model_20261109/`](joint_model_20261109/) | Review-only Bayesian checks, not used by the paper. Current entry points: `REPORT_single_species_decision.md` (claim audit, decision table and end states, rules D1–D9), `REPORT_single_species_robustness.md` (design nulls and sensitivity fits), `audit_20261116/` (four independent audits), `figures/` (decision figure and legend). Status and plan: `docs/SINGLE_SPECIES_COMPLETION_PLAN_20261116.md` |
 | [`coauthor_decision_review_20261104/`](coauthor_decision_review_20261104/) | Current analysis decisions (review page; decisions not yet adopted) |
 
 ## Supporting evidence

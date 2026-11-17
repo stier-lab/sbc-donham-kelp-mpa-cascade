@@ -104,7 +104,7 @@ def read_null(tag, curve, short, seed, variant):
     eff = d[f"{tag}:E10_total"]
     return dict(taxon=tag, curve=curve, seed=seed, variant=variant,
                 attempt="repair" if repaired is not None else "original",
-                usable=d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"],
+                usable=d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"] / d.get("thin", 1),
                 rhat=d["worst_rhat"], divergences=d["divergences"],
                 effect=eff["mean"], low90=eff["5.0%"], high90=eff["95.0%"],
                 covers_zero=eff["5.0%"] <= 0 <= eff["95.0%"])

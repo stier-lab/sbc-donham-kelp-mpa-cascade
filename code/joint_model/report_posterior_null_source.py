@@ -34,12 +34,17 @@ ap.add_argument("--uses", required=True)
 ap.add_argument("--source-dir", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--expected-draws", type=int, default=20)
+ap.add_argument("--taxa", default="lob,shp,kelp")
+ap.add_argument("--omit-station", action="append", default=[],
+                help="station omitted from both the source fit and this audit")
 a = ap.parse_args()
 source_dir, out = Path(a.source_dir), Path(a.out)
 out.mkdir(parents=True, exist_ok=True)
 summary, detail, manifests = [], [], []
-for taxon in ("lob", "shp", "kelp"):
-    data, edges = build_multi(a.uses, (taxon,), edges=[])
+taxa = tuple(a.taxa.split(","))
+planned = {}
+for taxon in taxa:
+    data, edges = build_multi(a.uses, (taxon,), edges=[], omit_stations=a.omit_station)
     assert not edges
     D = data[taxon]
     p = np.asarray(D["unit_prog"], dtype=int)
@@ -52,6 +57,7 @@ for taxon in ("lob", "shp", "kelp"):
     thresholds = {program: float(np.quantile(observed_y[p == pi], .90))
                   for pi, program in enumerate(D["programs"])}
     observed = statistics(observed_y, p, visit_zone, unaffected, D["programs"], thresholds)
+    planned[taxon] = len(observed)
     simulated = {k: [] for k in observed}
     for chain in range(4):
         stem = f"null_source_{taxon}_c{chain}"
@@ -61,6 +67,7 @@ for taxon in ("lob", "shp", "kelp"):
         meta = json.loads(json_file.read_text())
         assert meta["ok"] and meta["taxon"] == taxon and meta["n_draws"] == a.expected_draws
         assert meta["null_source_file"] == npz_file.name
+        assert list(meta.get("omit_station", [])) == list(a.omit_station), json_file
         digest = hashlib.sha256(npz_file.read_bytes()).hexdigest()
         assert digest == meta["null_source_sha256"]
         assert meta["unaffected_mean_max_difference"] < 1e-5
@@ -94,10 +101,10 @@ lines = ["# Conditional known-zero source check", "",
          "| Response | Source summaries | Outside 90% replicated range | Source chains |",
          "|---|---:|---:|---:|"]
 table = pd.DataFrame(summary)
-for taxon in ("lob", "shp", "kelp"):
+for taxon in taxa:
     part = table[table.taxon.eq(taxon)] if not table.empty else pd.DataFrame()
     chains = sum(x["taxon"] == taxon for x in manifests)
-    lines.append(f"| {taxon} | {len(part)}/9 | {int((part.outside_by > 0).sum()) if len(part) else 0} "
+    lines.append(f"| {taxon} | {len(part)}/{planned[taxon]} | {int((part.outside_by > 0).sum()) if len(part) else 0} "
                  f"| {chains}/4 |")
 lines += ["", "The summary CSV gives every observed statistic and 5th–95th percentile range. "
           f"The draw CSV and manifest identify up to {4 * a.expected_draws} generated histories per taxon when complete. "

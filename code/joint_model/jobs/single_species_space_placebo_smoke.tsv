@@ -1,0 +1,4 @@
+smoke_placebo_lob_pw_s1.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --space-placebo-seed 1 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+smoke_placebo_kelp_pw_s1.json	fit --taxa kelp --no-paths --count-obs hurdle --omit-station 'LTER|ABUR' --omit-station 'LTER|GOLB' --omit-station 'LTER|IVEE' --omit-station 'LTER|MOHK' --omit-station 'LTER|AQUE' --omit-station 'LTER|NAPL' --curve piecewise --space-placebo-seed 1 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 12
+smoke_lob_evidence_ba_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --evidence ba --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+smoke_lob_loo_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Scorpion SMR' --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11

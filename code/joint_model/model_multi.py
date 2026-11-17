@@ -187,7 +187,7 @@ def observe(D, state, count_obs="nb", expose=False):
         numpyro.deterministic("count_phi", ph)
     lpm = jnp.log(ph + mean)
     log_nb0 = -ph * jnp.log1p(mean / ph)
-    if count_obs in ("hurdle", "hurdle_varyphi"):
+    if count_obs in ("hurdle", "hurdle_varyphi", "hurdle_visit"):
         # Separate the chance of an empty survey unit from the distribution of
         # positive counts. Both depend on the expected count, so zeros still
         # inform the latent abundance. This lets the positive tail have its own
@@ -195,6 +195,13 @@ def observe(D, state, count_obs="nb", expose=False):
         a = numpyro.sample("count_zero_intercept", dist.Normal(0, 2).expand([P]))
         b = numpyro.sample("count_zero_slope", HN(2.0))
         logit0 = a[D["obs_prog"]] - b * jnp.log1p(mean)
+        if count_obs == "hurdle_visit":
+            # Sensitivity added 2026-11-17 (plan D9): the extended predictive checks showed more all-empty visits
+            # in the surveys than the simple hurdle predicts. A visit effect on the chance of an empty unit lets
+            # emptiness cluster within a visit beyond what the visit effect on the mean already implies.
+            s0 = numpyro.sample("sigma_visit_zero", HN(1.0).expand([P]))
+            z0 = numpyro.sample("z_visit_zero", dist.Normal(0, 1).expand([V]))
+            logit0 = logit0 + (s0[D["visit_prog"]] * z0)[D["v"]]
         log_pos_nb = jnp.log(-jnp.expm1(log_nb0))
         if expose:
             # The latent NB mean is not the hurdle model's expected observed count.

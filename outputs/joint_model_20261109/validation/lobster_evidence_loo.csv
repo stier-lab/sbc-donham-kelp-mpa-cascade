@@ -1,0 +1,47 @@
+curve,fit,omitted,effect,low,high,sd,usable,units,stations,reserves
+rw,evidence:ba,,0.454,-0.4094,1.2781,0.5161,True,6124,52,6
+rw,evidence:post,,0.6831,-0.0824,1.4672,0.4785,True,5140,55,7
+rw,leave-one-out,Abalone Cove SMCA,0.5693,0.0551,1.089,0.3164,True,10820,100,12
+rw,leave-one-out,Anacapa Island SMR 2003,0.6218,0.0794,1.1761,0.3376,True,9884,92,12
+rw,leave-one-out,Campus Point SMCA,0.6311,0.1067,1.1048,0.3055,True,10410,99,12
+rw,leave-one-out,Gull Island SMR,0.6569,0.112,1.1909,0.3304,True,10724,101,12
+rw,leave-one-out,Harris Point SMR,0.7716,0.2306,1.3151,0.335,True,9816,99,12
+rw,leave-one-out,Matlahuayl SMR,0.8307,0.3071,1.3803,0.3265,True,11100,103,12
+rw,leave-one-out,Naples SMCA,0.7678,0.2304,1.3169,0.3349,True,10220,100,12
+rw,leave-one-out,Point Dume SMCA,0.7549,0.2257,1.263,0.318,True,11028,99,12
+rw,leave-one-out,Point Dume SMR,0.601,0.0779,1.1291,0.3216,True,11089,100,12
+rw,leave-one-out,Point Vicente SMCA,0.6028,0.0431,1.1397,0.3365,True,10456,94,12
+rw,leave-one-out,Santa Barbara Island SMR,0.6177,0.0816,1.121,0.3204,True,9772,102,12
+rw,leave-one-out,Scorpion SMR,0.6848,0.0778,1.2895,0.3721,True,9438,87,12
+rw,leave-one-out,South Point SMR,0.544,0.054,1.0129,0.2936,True,9223,86,12
+rw,stations,"without LTER Isla Vista (protected, Campus Point)",0.6263,0.1341,1.1302,0.3036,True,10772,104,13
+rw,stations,without the four LTER stations,0.6304,0.1095,1.1559,0.3193,True,9860,101,13
+rw,structure,one region,0.449,-0.0213,0.9381,0.2938,True,11156,105,13
+rw,structure,seven regions,0.6872,0.1883,1.1766,0.2991,True,11156,105,13
+rw,structure,one trend shared by all regions,0.5046,0.0012,0.9786,0.2988,True,11156,105,13
+rw,structure,narrower first-increment prior,0.6157,0.1412,1.109,0.2959,True,11156,105,13
+rw,structure,local trend per reserve,0.8427,0.3399,1.3789,0.3194,True,11156,105,13
+rw,evidence:ba_flat,,1.0036,0.4998,1.4996,0.309,True,6124,52,6
+piecewise,evidence:ba,,0.4138,-0.1756,1.108,0.4097,True,6124,52,6
+piecewise,evidence:post,,0.633,-0.0764,1.346,0.459,True,5140,55,7
+piecewise,leave-one-out,Abalone Cove SMCA,0.5278,-0.0031,0.9848,0.3058,True,10820,100,12
+piecewise,leave-one-out,Anacapa Island SMR 2003,0.5417,-0.0132,1.0098,0.3169,True,9884,92,12
+piecewise,leave-one-out,Campus Point SMCA,0.5818,0.0824,1.0754,0.3015,True,10410,99,12
+piecewise,leave-one-out,Gull Island SMR,0.5799,-0.0139,1.0459,0.321,True,10724,101,12
+piecewise,leave-one-out,Harris Point SMR,0.7365,0.1872,1.2676,0.3309,True,9816,99,12
+piecewise,leave-one-out,Matlahuayl SMR,0.7882,0.2182,1.3034,0.3295,True,11100,103,12
+piecewise,leave-one-out,Naples SMCA,0.725,0.1254,1.2499,0.3383,True,10220,100,12
+piecewise,leave-one-out,Point Dume SMCA,0.7166,0.216,1.2609,0.3175,True,11028,99,12
+piecewise,leave-one-out,Point Dume SMR,0.543,-0.02,1.0028,0.3138,True,11089,100,12
+piecewise,leave-one-out,Point Vicente SMCA,0.5277,-0.0228,1.018,0.3269,True,10456,94,12
+piecewise,leave-one-out,Santa Barbara Island SMR,0.5714,0.0466,1.0439,0.3044,True,9772,102,12
+piecewise,leave-one-out,Scorpion SMR,0.6318,-0.0229,1.2007,0.3816,True,9438,87,12
+piecewise,leave-one-out,South Point SMR,0.518,0.0091,0.9569,0.2861,True,9223,86,12
+piecewise,stations,"without LTER Isla Vista (protected, Campus Point)",0.5921,0.0678,1.0739,0.3044,True,10772,104,13
+piecewise,stations,without the four LTER stations,0.6156,0.0729,1.127,0.3211,True,9860,101,13
+piecewise,structure,one region,0.3603,-0.0997,0.7848,0.2751,True,11156,105,13
+piecewise,structure,seven regions,0.6386,0.1427,1.1418,0.3029,True,11156,105,13
+piecewise,structure,one trend shared by all regions,0.4276,-0.0402,0.8775,0.2891,True,11156,105,13
+piecewise,structure,narrower first-increment prior,0.5814,0.0838,1.0684,0.2994,True,11156,105,13
+piecewise,structure,local trend per reserve,0.7739,0.2186,1.3002,0.3277,True,11156,105,13
+piecewise,evidence:ba_flat,,0.993,0.48,1.5534,0.3286,True,6124,52,6

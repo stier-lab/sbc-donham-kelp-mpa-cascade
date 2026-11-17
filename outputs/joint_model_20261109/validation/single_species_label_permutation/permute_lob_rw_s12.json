@@ -1,0 +1,630 @@
+{
+ "lob:E10_direct": {
+  "mean": -0.1704,
+  "std": 0.2327,
+  "5.0%": -0.5465,
+  "95.0%": 0.2056,
+  "n_eff": 7752.2122,
+  "r_hat": 1.0007
+ },
+ "lob:E10_total": {
+  "mean": -0.1704,
+  "std": 0.2327,
+  "5.0%": -0.5465,
+  "95.0%": 0.2056,
+  "n_eff": 7752.2122,
+  "r_hat": 1.0007
+ },
+ "lob:count_zero_intercept": {
+  "mean": [
+   4.2439,
+   6.0901,
+   3.8265
+  ],
+  "std": [
+   0.1509,
+   0.3633,
+   0.1497
+  ],
+  "5.0%": [
+   3.9928,
+   5.4839,
+   3.5725
+  ],
+  "95.0%": [
+   4.4853,
+   6.6737,
+   4.0634
+  ],
+  "n_eff": [
+   9003.8309,
+   9093.306,
+   8787.2638
+  ],
+  "r_hat": [
+   1.0004,
+   0.9999,
+   1.0
+  ]
+ },
+ "lob:count_zero_slope": {
+  "mean": 3.8813,
+  "std": 0.1602,
+  "5.0%": 3.6214,
+  "95.0%": 4.1508,
+  "n_eff": 8665.8385,
+  "r_hat": 1.0002
+ },
+ "lob:g_knots": {
+  "mean": [
+   -0.0792,
+   -0.1509,
+   -0.19,
+   -0.2907,
+   -0.3761
+  ],
+  "std": [
+   0.1386,
+   0.2083,
+   0.2678,
+   0.3306,
+   0.4101
+  ],
+  "5.0%": [
+   -0.2938,
+   -0.4955,
+   -0.6221,
+   -0.797,
+   -1.0198
+  ],
+  "95.0%": [
+   0.1567,
+   0.1796,
+   0.2438,
+   0.2728,
+   0.3134
+  ],
+  "n_eff": [
+   7779.3879,
+   7662.4506,
+   7905.9769,
+   8214.6361,
+   8555.8361
+  ],
+  "r_hat": [
+   1.0002,
+   1.0007,
+   1.0006,
+   1.0005,
+   1.0003
+  ]
+ },
+ "lob:inv_sqrt_phi": {
+  "mean": [
+   1.0795,
+   1.2699,
+   1.0729
+  ],
+  "std": [
+   0.0846,
+   0.0764,
+   0.0846
+  ],
+  "5.0%": [
+   0.9387,
+   1.1467,
+   0.9365
+  ],
+  "95.0%": [
+   1.2141,
+   1.3938,
+   1.2128
+  ],
+  "n_eff": [
+   9853.2331,
+   9315.3587,
+   9029.0573
+  ],
+  "r_hat": [
+   1.0,
+   0.9999,
+   1.0002
+  ]
+ },
+ "lob:mu_lambda": {
+  "mean": -0.2475,
+  "std": 0.5543,
+  "5.0%": -1.1375,
+  "95.0%": 0.6761,
+  "n_eff": 9549.9553,
+  "r_hat": 0.9998
+ },
+ "lob:mu_pretrend": {
+  "mean": 0.6662,
+  "std": 0.4004,
+  "5.0%": 0.0255,
+  "95.0%": 1.3256,
+  "n_eff": 8868.9212,
+  "r_hat": 1.0001
+ },
+ "lob:pretrend": {
+  "mean": [
+   0.0,
+   0.0,
+   0.532,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.8198,
+   0.0,
+   0.496,
+   0.9474,
+   0.0,
+   0.0
+  ],
+  "std": [
+   0.0,
+   0.0,
+   0.5765,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.4722,
+   0.0,
+   0.4489,
+   0.382,
+   0.0,
+   0.0
+  ],
+  "5.0%": [
+   0.0,
+   0.0,
+   -0.4086,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0481,
+   0.0,
+   -0.2414,
+   0.3453,
+   0.0,
+   0.0
+  ],
+  "95.0%": [
+   0.0,
+   0.0,
+   1.432,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.6108,
+   0.0,
+   1.2137,
+   1.5972,
+   0.0,
+   0.0
+  ],
+  "n_eff": [
+   NaN,
+   NaN,
+   9617.6275,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   9319.8787,
+   NaN,
+   9218.7814,
+   9591.8869,
+   NaN,
+   NaN
+  ],
+  "r_hat": [
+   NaN,
+   NaN,
+   1.0005,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   0.9999,
+   NaN,
+   1.0004,
+   0.9999,
+   NaN,
+   NaN
+  ]
+ },
+ "lob:rho": {
+  "mean": 0.8078,
+  "std": 0.0794,
+  "5.0%": 0.6935,
+  "95.0%": 0.9302,
+  "n_eff": 3304.4829,
+  "r_hat": 1.0015
+ },
+ "lob:sigma_b": {
+  "mean": [
+   1.3013,
+   0.3005,
+   0.8213
+  ],
+  "std": [
+   0.3506,
+   0.3289,
+   0.1305
+  ],
+  "5.0%": [
+   0.7819,
+   0.0,
+   0.6075
+  ],
+  "95.0%": [
+   1.8422,
+   0.6834,
+   1.0306
+  ],
+  "n_eff": [
+   7233.5297,
+   8077.3261,
+   6183.3428
+  ],
+  "r_hat": [
+   1.0001,
+   1.0001,
+   1.0014
+  ]
+ },
+ "lob:sigma_curve": {
+  "mean": 0.137,
+  "std": 0.1206,
+  "5.0%": 0.0,
+  "95.0%": 0.2993,
+  "n_eff": 9496.1793,
+  "r_hat": 1.0001
+ },
+ "lob:sigma_drift": {
+  "mean": 0.1289,
+  "std": 0.0504,
+  "5.0%": 0.0446,
+  "95.0%": 0.2134,
+  "n_eff": 4306.4447,
+  "r_hat": 1.0007
+ },
+ "lob:sigma_drift_region": {
+  "mean": 0.1373,
+  "std": 0.0403,
+  "5.0%": 0.0712,
+  "95.0%": 0.2017,
+  "n_eff": 3885.8528,
+  "r_hat": 1.0003
+ },
+ "lob:sigma_lambda": {
+  "mean": 0.7834,
+  "std": 0.5058,
+  "5.0%": 0.0002,
+  "95.0%": 1.4758,
+  "n_eff": 8494.3648,
+  "r_hat": 1.0
+ },
+ "lob:sigma_pretrend": {
+  "mean": 0.4003,
+  "std": 0.277,
+  "5.0%": 0.0001,
+  "95.0%": 0.7833,
+  "n_eff": 9327.5178,
+  "r_hat": 1.0006
+ },
+ "lob:sigma_process": {
+  "mean": 0.1857,
+  "std": 0.0298,
+  "5.0%": 0.1353,
+  "95.0%": 0.2334,
+  "n_eff": 4168.2802,
+  "r_hat": 1.0
+ },
+ "lob:sigma_region_year": {
+  "mean": 0.0592,
+  "std": 0.0408,
+  "5.0%": 0.0,
+  "95.0%": 0.1162,
+  "n_eff": 4475.6787,
+  "r_hat": 1.0001
+ },
+ "lob:sigma_shock": {
+  "mean": 0.1412,
+  "std": 0.0711,
+  "5.0%": 0.0146,
+  "95.0%": 0.2456,
+  "n_eff": 4923.1741,
+  "r_hat": 1.0006
+ },
+ "lob:sigma_visit": {
+  "mean": [
+   0.0934,
+   0.2337,
+   0.3658
+  ],
+  "std": [
+   0.0603,
+   0.073,
+   0.0479
+  ],
+  "5.0%": [
+   0.0003,
+   0.1167,
+   0.2865
+  ],
+  "95.0%": [
+   0.1781,
+   0.3571,
+   0.4428
+  ],
+  "n_eff": [
+   4285.6855,
+   3307.1192,
+   4903.7604
+  ],
+  "r_hat": [
+   1.0006,
+   1.0006,
+   1.0009
+  ]
+ },
+ "lob:tau_D": {
+  "mean": 0.2276,
+  "std": 0.1922,
+  "5.0%": 0.0001,
+  "95.0%": 0.486,
+  "n_eff": 6756.9812,
+  "r_hat": 1.0006
+ },
+ "lob:tau_L": {
+  "mean": 0.4707,
+  "std": 0.3567,
+  "5.0%": 0.0002,
+  "95.0%": 0.9578,
+  "n_eff": 5889.032,
+  "r_hat": 1.0005
+ },
+ "worst_rhat": 1.0015,
+ "worst_rhat_site": "lob:rho",
+ "min_neff": 3304.5,
+ "divergences": 0,
+ "intervals95": {
+  "lob:E10_direct": {
+   "median": [
+    -0.1787
+   ],
+   "q025": [
+    -0.6084
+   ],
+   "q975": [
+    0.3052
+   ],
+   "prob_negative": [
+    0.7817
+   ]
+  },
+  "lob:E10_total": {
+   "median": [
+    -0.1787
+   ],
+   "q025": [
+    -0.6084
+   ],
+   "q975": [
+    0.3052
+   ],
+   "prob_negative": [
+    0.7817
+   ]
+  }
+ },
+ "edges": [],
+ "per_chain": {
+  "lob:E10_direct": [
+   [
+    -0.155
+   ],
+   [
+    -0.176
+   ],
+   [
+    -0.178
+   ],
+   [
+    -0.173
+   ]
+  ],
+  "lob:E10_total": [
+   [
+    -0.155
+   ],
+   [
+    -0.176
+   ],
+   [
+    -0.178
+   ],
+   [
+    -0.173
+   ]
+  ],
+  "lob:inv_sqrt_phi": [
+   [
+    1.08,
+    1.269,
+    1.074
+   ],
+   [
+    1.082,
+    1.271,
+    1.071
+   ],
+   [
+    1.078,
+    1.271,
+    1.075
+   ],
+   [
+    1.078,
+    1.268,
+    1.072
+   ]
+  ],
+  "lob:rho": [
+   [
+    0.808
+   ],
+   [
+    0.802
+   ],
+   [
+    0.808
+   ],
+   [
+    0.812
+   ]
+  ],
+  "lob:sigma_process": [
+   [
+    0.185
+   ],
+   [
+    0.186
+   ],
+   [
+    0.186
+   ],
+   [
+    0.186
+   ]
+  ],
+  "potential_energy": [
+   -6186.5,
+   -6183.9,
+   -6181.2,
+   -6180.9
+  ],
+  "step_size": [
+   0.0067,
+   0.0051,
+   0.00605,
+   0.00626
+  ],
+  "mean_leapfrog_steps": [
+   511.0,
+   1023.0,
+   1021.0,
+   511.0
+  ],
+  "fraction_at_tree_depth_ceiling": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "divergences": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "placebo": true,
+ "mpas": {
+  "lob": [
+   "Abalone Cove SMCA",
+   "Anacapa Island SMR 2003",
+   "Campus Point SMCA",
+   "Gull Island SMR",
+   "Harris Point SMR",
+   "Matlahuayl SMR",
+   "Naples SMCA",
+   "Point Dume SMCA",
+   "Point Dume SMR",
+   "Point Vicente SMCA",
+   "Santa Barbara Island SMR",
+   "Scorpion SMR",
+   "South Point SMR"
+  ]
+ },
+ "mode": "fit",
+ "canopy": {},
+ "evidence": "all",
+ "permute_seed": 12,
+ "placebo_year": null,
+ "space_placebo_seed": null,
+ "relabelled": {
+  "lob": [
+   "KFM|a-k-01",
+   "KFM|a-k-11",
+   "KFM|a-k-22",
+   "LTER|AQUE",
+   "PISCO|ARROYO_QUEMADO_E",
+   "PISCO|ARROYO_QUEMADO_W",
+   "PISCO|CHILDRENS_POOL",
+   "PISCO|ESCONDIDO_W",
+   "PISCO|LEAD_BETTER_BEACH",
+   "PISCO|POINT_FERMIN",
+   "PISCO|ROCKY_POINT_N",
+   "PISCO|SCI_LITTLE_SCORPION_W",
+   "PISCO|SCI_PELICAN_W",
+   "PISCO|SRI_CLUSTER_POINT_N",
+   "PISCO|SRI_JOHNSONS_LEE_NORTH_E",
+   "PISCO|SRI_JOHNSONS_LEE_SOUTH_E",
+   "PISCO|SRI_JOHNSONS_LEE_SOUTH_W"
+  ]
+ },
+ "mass_holdout_seed": null,
+ "count_holdout_seed": null,
+ "count_holdout_design": {},
+ "omit_station": [],
+ "size25": false,
+ "stations_removed": {
+  "lob": 0
+ },
+ "units_size25_adjusted": {
+  "lob": 0
+ },
+ "chain_processes": true,
+ "taxa": {
+  "lob": "P. interruptus"
+ },
+ "regions": "three",
+ "omit_mpa": [],
+ "sim_count_obs": "nb",
+ "links": {},
+ "n_units": {
+  "lob": 11156
+ },
+ "stations": {
+  "lob": 105
+ },
+ "curve": "rw",
+ "lag": 1,
+ "beta_scale": 0.5,
+ "paths": false,
+ "split": false,
+ "count_obs": "hurdle",
+ "canopy_polygon_detection": false,
+ "warmup": 3000,
+ "samples": 6000,
+ "chains": 4,
+ "seed": 1,
+ "depth": 11,
+ "accept": 0.99,
+ "step0": 0.01,
+ "thin": 2,
+ "drift": "regional",
+ "inc_scale": 2.0,
+ "cluster_drift": false,
+ "station_trend": false,
+ "pretrend": true,
+ "seconds": 5042
+}

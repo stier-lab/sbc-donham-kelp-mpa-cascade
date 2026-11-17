@@ -315,10 +315,14 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
             inv = np.asarray(thin[f"{g}:inv_sqrt_phi"])
             phi = 1.0 / np.clip(inv[:, p], 1e-4, None) ** 2
         prob = phi / (phi + mu)
-        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi"):
+        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit"):
             a = np.asarray(thin[f"{g}:count_zero_intercept"])
             b = np.asarray(thin[f"{g}:count_zero_slope"])
-            p0 = expit(a[:, p] - b[:, None] * np.log1p(mu))
+            logit0 = a[:, p] - b[:, None] * np.log1p(mu)
+            if kw.get("count_obs") == "hurdle_visit":
+                s0 = np.asarray(thin[f"{g}:sigma_visit_zero"])[:, np.asarray(D["visit_prog"], dtype=int)]
+                logit0 = logit0 + (s0 * np.asarray(thin[f"{g}:z_visit_zero"]))[:, np.asarray(D["v"], dtype=int)[c]]
+            p0 = expit(logit0)
             is_zero = rng.random(mu.shape) < p0
             nb0 = np.exp(phi * np.log(prob))
             q = np.minimum(nb0 + (1 - nb0) * rng.random(mu.shape), np.nextafter(1.0, 0.0))
@@ -345,6 +349,33 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
         out[f"{g}|c_names"] = np.array(names)
         out[f"{g}|c_obs"] = np.array(stats(yobs))
         out[f"{g}|c_reps"] = np.array([stats(y) for y in yrep])
+        # Extended summaries (2026-11-16 audit). The nine above leave the body of the positive counts, whole-visit
+        # emptiness and the protected/reference contrast itself unchecked, and a hurdle's free zero intercept makes
+        # its zero-share check automatic. These are stored separately so the nine-summary record is unchanged.
+        nv = np.bincount(v, minlength=len(vp)); multi = nv >= 2
+        st = np.asarray(D["unit_station"], dtype=int); area = np.asarray(D["unit_area"], dtype=float)
+        prot_u = np.asarray(D["st_prot"])[st] == 1
+        after_u = np.asarray(D["unit_year"]) >= np.asarray(D["mpa_T"])[np.asarray(D["st_mpa"], dtype=int)[st]]
+        xnames = [f"{stat}|{src}" for src in D["programs"]
+                  for stat in ("singleton_share", "positive_median", "zero_and_positive_visit_share", "all_empty_visit_share")]
+        xnames += ["log_ratio_after", "log_ratio_before", "log_ratio_change"]
+
+        def extra(y):
+            vals = []
+            nz = np.bincount(v, weights=(y == 0), minlength=len(vp))
+            for pi in range(len(D["programs"])):
+                pos = y[(p == pi) & (y > 0)]
+                ok = multi & (vp == pi)
+                vals += [float((pos == 1).mean()) if len(pos) else np.nan, float(np.median(pos)) if len(pos) else np.nan,
+                         float(((nz[ok] > 0) & (nz[ok] < nv[ok])).mean()) if ok.any() else np.nan,
+                         float((nz[ok] == nv[ok]).mean()) if ok.any() else np.nan]
+            dens = lambda m: (y[m].sum() + 0.5) / area[m].sum() if m.any() else np.nan
+            la = np.log(dens(prot_u & after_u) / dens(~prot_u & after_u))
+            lb = np.log(dens(prot_u & ~after_u) / dens(~prot_u & ~after_u))
+            return vals + [float(la), float(lb), float(la - lb)]
+        out[f"{g}|x_names"] = np.array(xnames)
+        out[f"{g}|x_obs"] = np.array(extra(yobs))
+        out[f"{g}|x_reps"] = np.array([extra(y) for y in yrep])
     return out
 
 
@@ -357,6 +388,25 @@ def merge_count_checks(parts):
         out[g] = {nm: dict(observed=round(float(obs[i]), 4), rep_q05=round(float(np.nanquantile(reps[:, i], .05)), 4),
                            rep_median=round(float(np.nanmedian(reps[:, i])), 4),
                            rep_q95=round(float(np.nanquantile(reps[:, i], .95)), 4)) for i, nm in enumerate(names)}
+    return out
+
+
+def merge_count_checks_extra(parts):
+    """Extended count summaries with the predictive SD and tail share, so a miss has a size."""
+    out = {}
+    for g in sorted({k.split("|")[0] for k in parts[0] if k.endswith("|x_names")}):
+        names = [str(x) for x in parts[0][f"{g}|x_names"]]
+        obs = parts[0][f"{g}|x_obs"]
+        reps = np.concatenate([p[f"{g}|x_reps"] for p in parts], 0)
+        out[g] = {}
+        for i, nm in enumerate(names):
+            r = reps[:, i]
+            if not np.isfinite(obs[i]) or not np.isfinite(r).any():
+                continue
+            out[g][nm] = dict(observed=round(float(obs[i]), 4), rep_q05=round(float(np.nanquantile(r, .05)), 4),
+                              rep_median=round(float(np.nanmedian(r)), 4), rep_q95=round(float(np.nanquantile(r, .95)), 4),
+                              rep_sd=round(float(np.nanstd(r)), 5), p_rep_ge_obs=round(float(np.nanmean(r >= obs[i])), 4),
+                              replicates=int(np.isfinite(r).sum()))
     return out
 
 
@@ -428,7 +478,7 @@ def merge_canopy_checks(parts):
     return out
 
 
-def level_bridge_checks(mc, data, edges, config, kw, n_draws, seed, uses_path, counterfactual=False):
+def level_bridge_checks(mc, data, edges, config, kw, n_draws, seed, uses_path, counterfactual=False, omit_stations=()):
     """Model expected inside/outside levels on each retained comparison's exact survey roster.
 
     A shared reference's expected physical count enters both comparison ratios,
@@ -453,7 +503,7 @@ def level_bridge_checks(mc, data, edges, config, kw, n_draws, seed, uses_path, c
     out = {}
     for g in tags:
         D = data[g]
-        d = design(source, D["taxon"])
+        d = design(source, D["taxon"], omit_stations=omit_stations)
         assert np.array_equal(d["units"].unit_id.astype(str).to_numpy(), D["unit_id"]), (g, "physical-unit order changed")
         assert np.allclose(d["units"].area.to_numpy(), D["unit_area"]), (g, "unit area changed")
         unit_mu = np.asarray(pred[f"{g}:count_expected"])[:, D["unit_cell"]]
@@ -477,7 +527,9 @@ def level_bridge_checks(mc, data, edges, config, kw, n_draws, seed, uses_path, c
     return out
 
 
-def merge_level_bridge(parts, prefix="lb"):
+def merge_level_bridge(parts, prefix="lb", evidence=None):
+    """evidence: {taxon: {MPA: 1 if it has matched before-protection years else 0}}; when given, the
+    equal-history mean is also reported separately for before-after and post-only histories."""
     out = {}
     for g in sorted({k.split("|")[0] for k in parts[0] if k.endswith(f"|{prefix}_names")}):
         names = [str(x) for x in parts[0][f"{g}|{prefix}_names"]]
@@ -492,6 +544,10 @@ def merge_level_bridge(parts, prefix="lb"):
                       offset=float(parts[0][f"{g}|{prefix}_offset"][0]),
                       equal_history_mean=interval(pooled),
                       per_history={name: interval(values[:, i]) for i, name in enumerate(names)})
+        if evidence and g in evidence:
+            flag = np.array([int(evidence[g][name.split("|")[0]]) for name in names])
+            out[g]["by_evidence"] = {label: dict(histories=int(keep.sum()), **interval(values[:, keep].mean(axis=1)))
+                                     for label, keep in (("before_after", flag == 1), ("post_only", flag == 0)) if keep.any()}
     return out
 
 
@@ -627,7 +683,7 @@ def main():
     ap.add_argument("--space-placebo-seed", type=int, default=None, help="space placebo: reference stations only, one relabelled as protected per MPA")
     ap.add_argument("--mass-scale", type=float, default=1.0, help="multiplier on the prior scale of the mass response increments")
     ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal", "gamma_floor"], help="group mean mass distribution; gamma_floor: PISCO urchin size-floor trial")
-    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi"],
+    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit"],
                     help="experimental count observation model; hurdle_varyphi lets positive-count dispersion vary with expected count")
     ap.add_argument("--mass-link", action="store_true", help="let mean mass depend on the same-year fluctuation of the taxon's density")
     ap.add_argument("--count-ppc", type=int, default=0, help="posterior predictive draws per chain for count diagnostics")
@@ -685,8 +741,8 @@ def main():
     if a.count_holdout is not None and (a.mode != "fit" or len(a.taxa.split(",")) != 1 or a.mass or
                                         a.count_ppc or a.level_bridge or a.effect_bridge or a.taxa == "can"):
         ap.error("--count-holdout requires a single non-canopy fitted count taxon without mass, count PPC or level bridge")
-    if (a.level_bridge or a.effect_bridge) and (a.mode != "fit" or a.evidence != "all" or a.omit_mpa or a.omit_station or a.permute_seed is not None or a.space_placebo_seed is not None or a.placebo_year is not None or a.size25):
-        ap.error("--level-bridge/--effect-bridge requires an unmodified main fit roster")
+    if (a.level_bridge or a.effect_bridge) and (a.mode != "fit" or a.evidence != "all" or a.omit_mpa or a.permute_seed is not None or a.space_placebo_seed is not None or a.placebo_year is not None or a.size25):
+        ap.error("--level-bridge/--effect-bridge requires the main fit roster; only --omit-station may restrict it")
     tags = a.taxa.split(",")
     ed = None if a.edges is None else [tuple(e.split("<")) for e in a.edges.split(",") if e]
     s25 = None
@@ -774,9 +830,9 @@ def main():
             if a.canopy_ppc:
                 checks_out.update(canopy_checks(mc, data2, edges, config, kw, a.canopy_ppc, a.seed * 1000 + a.worker))
             if a.level_bridge:
-                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.level_bridge, a.seed * 1000 + a.worker, a.uses))
+                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.level_bridge, a.seed * 1000 + a.worker, a.uses, omit_stations=a.omit_station))
             if a.effect_bridge:
-                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.effect_bridge, a.seed * 1000 + a.worker, a.uses, counterfactual=True))
+                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.effect_bridge, a.seed * 1000 + a.worker, a.uses, counterfactual=True, omit_stations=a.omit_station))
             np.savez(Path(a.worker_dir) / f"checks{a.worker}.npz", **checks_out)
         return
     if a.chains > 1 and not a.one_process:
@@ -795,9 +851,9 @@ def main():
             if a.canopy_ppc:
                 checks_out.update(canopy_checks(mc, data2, edges, config, kw, a.canopy_ppc, a.seed))
             if a.level_bridge:
-                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.level_bridge, a.seed, a.uses))
+                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.level_bridge, a.seed, a.uses, omit_stations=a.omit_station))
             if a.effect_bridge:
-                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.effect_bridge, a.seed, a.uses, counterfactual=True))
+                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.effect_bridge, a.seed, a.uses, counterfactual=True, omit_stations=a.omit_station))
             checks = [checks_out]
         else:
             checks = []
@@ -806,14 +862,17 @@ def main():
         res["mass_ppc"], res["mass_holdout"] = merge_checks(checks, {g: D["programs"] for g, D in data.items()})
     if checks and any(k.endswith("|c_names") for k in checks[0]):
         res["count_ppc"] = merge_count_checks(checks)
+        res["count_ppc_extra"] = merge_count_checks_extra(checks)
     if checks and any(k.endswith("|h_logp") for k in checks[0]):
         res["count_holdout"] = summarize_count_holdout(checks, {g: D["programs"] for g, D in data.items()})
     if checks and any(k.endswith("|can_names") for k in checks[0]):
         res["canopy_ppc"] = merge_canopy_checks(checks)
+    bridge_evidence = {g: dict(zip([str(m) for m in D["mpas"]], np.asarray(D["mpa_ba"]).astype(int).tolist()))
+                       for g, D in data.items() if not D.get("canopy")}
     if checks and any(k.endswith("|lb_names") for k in checks[0]):
-        res["level_bridge"] = merge_level_bridge(checks)
+        res["level_bridge"] = merge_level_bridge(checks, evidence=bridge_evidence)
     if checks and any(k.endswith("|eb_names") for k in checks[0]):
-        res["effect_bridge"] = merge_level_bridge(checks, prefix="eb")
+        res["effect_bridge"] = merge_level_bridge(checks, prefix="eb", evidence=bridge_evidence)
     if a.placebo_year is not None or a.space_placebo_seed is not None or a.permute_seed is not None:
         res["placebo"] = True
     if a.mode == "simulate":

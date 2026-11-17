@@ -1,0 +1,2 @@
+hv_lob_rw_smoke.json	fit --taxa lob --no-paths --count-obs hurdle_visit --pretrend --curve rw --count-ppc 20 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+hv_kelp_pw_smoke.json	fit --taxa kelp --no-paths --count-obs hurdle_visit --omit-station 'LTER|ABUR' --omit-station 'LTER|GOLB' --omit-station 'LTER|IVEE' --omit-station 'LTER|MOHK' --omit-station 'LTER|AQUE' --omit-station 'LTER|NAPL' --curve piecewise --count-ppc 20 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 13

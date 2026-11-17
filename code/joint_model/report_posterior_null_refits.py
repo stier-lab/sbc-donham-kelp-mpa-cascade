@@ -11,13 +11,17 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--results", type=Path, required=True)
 ap.add_argument("--manifest", type=Path, required=True)
 ap.add_argument("--out", type=Path, required=True)
+ap.add_argument("--taxa", default="lob,shp,kelp")
+ap.add_argument("--omit-station", action="append", default=[],
+                help="station omitted from the source and every refit")
 a = ap.parse_args()
+taxa = tuple(a.taxa.split(","))
 a.out.mkdir(parents=True, exist_ok=True)
 manifest = pd.read_csv(a.manifest)
 assert not manifest.duplicated(["taxon", "chain"]).any()
 lookup = {(r.taxon, int(r.chain)): r.source_sha256 for r in manifest.itertuples()}
 rows = []
-for taxon in ("lob", "shp", "kelp"):
+for taxon in taxa:
     for chain in range(4):
         for index in (0, 4, 8, 12, 16):
             for curve, short in (("rw", "rw"), ("piecewise", "pw")):
@@ -34,10 +38,11 @@ for taxon in ("lob", "shp", "kelp"):
                 assert d["null_source_family"] == "hurdle" and d["count_obs"] == "hurdle", path
                 assert d["curve"] == curve and d["pretrend"] == (taxon != "kelp"), path
                 assert d["chains"] == 4 and d["warmup"] == 3000 and d["samples"] == 6000, path
+                assert list(d["omit_station"]) == list(a.omit_station) and not d["omit_mpa"], path
                 effect = d[f"{taxon}:E10_total"]
                 low, high = float(effect["5.0%"]), float(effect["95.0%"])
                 depth = max(d["per_chain"]["fraction_at_tree_depth_ceiling"])
-                numerical = (d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"]
+                numerical = (d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"] / d.get("thin", 1)
                              and depth < .01)
                 rows.append(dict(taxon=taxon, chain=chain, index=index, curve=curve,
                                  usable=numerical, rhat=d["worst_rhat"], divergences=d["divergences"],
@@ -47,11 +52,11 @@ for taxon in ("lob", "shp", "kelp"):
 df = pd.DataFrame(rows)
 df.to_csv(a.out / "posterior_null_refit_detail.csv", index=False)
 lines = ["# Conditional known-zero refits", "",
-         f"{len(df)} of 120 planned four-chain fits returned. Source hashes, physical-unit counts, "
+         f"{len(df)} of {40 * len(taxa)} planned four-chain fits returned. Source hashes, physical-unit counts, "
          "zero truth, fitting settings and numerical diagnostics are checked per result.", "",
          "| Taxon | Recovery curve | Numerically usable | Zero within 90% interval | Mean signed effect | Mean interval width |",
          "|---|---|---:|---:|---:|---:|"]
-for taxon in ("lob", "shp", "kelp"):
+for taxon in taxa:
     for curve in ("rw", "piecewise"):
         part = df[(df.taxon == taxon) & (df.curve == curve)] if len(df) else pd.DataFrame()
         good = part[part.usable] if len(part) else pd.DataFrame()

@@ -1,0 +1,261 @@
+{
+  "ok": true,
+  "taxon": "lob",
+  "family": "hurdle",
+  "curve": "piecewise",
+  "source_units": 11156,
+  "omit_station": [],
+  "stations_removed": 0,
+  "depth": 11,
+  "source_seed": 301,
+  "n_draws": 4,
+  "one_chain_seconds": 218.029940366745,
+  "protection_kept": true,
+  "draw_E10_total": [
+    0.93383,
+    0.25848,
+    0.39871,
+    0.49915
+  ],
+  "unaffected_mean_max_difference": 0.0,
+  "observed_all": {
+    "KFM": {
+      "n": 5280,
+      "zero_share": 0.8793560606060606,
+      "q99_count": 9.0
+    },
+    "LTER": {
+      "n": 1296,
+      "zero_share": 0.3773148148148148,
+      "q99_count": 60.049999999999955
+    },
+    "PISCO": {
+      "n": 4580,
+      "zero_share": 0.7910480349344978,
+      "q99_count": 10.0
+    }
+  },
+  "observed_unaffected": {
+    "KFM": {
+      "n": 3768,
+      "zero_share": 0.9278131634819533,
+      "q99_count": 3.0
+    },
+    "LTER": {
+      "n": 480,
+      "zero_share": 0.5208333333333334,
+      "q99_count": 49.20999999999998
+    },
+    "PISCO": {
+      "n": 2873,
+      "zero_share": 0.8687782805429864,
+      "q99_count": 6.0
+    }
+  },
+  "null_replicas": [
+    {
+      "all": {
+        "KFM": {
+          "n": 5280,
+          "zero_share": 0.8740530303030303,
+          "q99_count": 8.0
+        },
+        "LTER": {
+          "n": 1296,
+          "zero_share": 0.37037037037037035,
+          "q99_count": 60.049999999999955
+        },
+        "PISCO": {
+          "n": 4580,
+          "zero_share": 0.7951965065502183,
+          "q99_count": 10.0
+        }
+      },
+      "unaffected": {
+        "KFM": {
+          "n": 3768,
+          "zero_share": 0.921443736730361,
+          "q99_count": 4.0
+        },
+        "LTER": {
+          "n": 480,
+          "zero_share": 0.5166666666666667,
+          "q99_count": 53.679999999999836
+        },
+        "PISCO": {
+          "n": 2873,
+          "zero_share": 0.8646014618865298,
+          "q99_count": 6.0
+        }
+      }
+    },
+    {
+      "all": {
+        "KFM": {
+          "n": 5280,
+          "zero_share": 0.8835227272727273,
+          "q99_count": 8.0
+        },
+        "LTER": {
+          "n": 1296,
+          "zero_share": 0.39274691358024694,
+          "q99_count": 71.59999999999945
+        },
+        "PISCO": {
+          "n": 4580,
+          "zero_share": 0.7868995633187773,
+          "q99_count": 12.0
+        }
+      },
+      "unaffected": {
+        "KFM": {
+          "n": 3768,
+          "zero_share": 0.9307324840764332,
+          "q99_count": 3.0
+        },
+        "LTER": {
+          "n": 480,
+          "zero_share": 0.4895833333333333,
+          "q99_count": 40.83999999999992
+        },
+        "PISCO": {
+          "n": 2873,
+          "zero_share": 0.8614688478941872,
+          "q99_count": 7.0
+        }
+      }
+    },
+    {
+      "all": {
+        "KFM": {
+          "n": 5280,
+          "zero_share": 0.8782196969696969,
+          "q99_count": 8.0
+        },
+        "LTER": {
+          "n": 1296,
+          "zero_share": 0.36496913580246915,
+          "q99_count": 42.049999999999955
+        },
+        "PISCO": {
+          "n": 4580,
+          "zero_share": 0.7973799126637554,
+          "q99_count": 10.0
+        }
+      },
+      "unaffected": {
+        "KFM": {
+          "n": 3768,
+          "zero_share": 0.9278131634819533,
+          "q99_count": 4.0
+        },
+        "LTER": {
+          "n": 480,
+          "zero_share": 0.5145833333333333,
+          "q99_count": 27.62999999999994
+        },
+        "PISCO": {
+          "n": 2873,
+          "zero_share": 0.8642533936651584,
+          "q99_count": 6.0
+        }
+      }
+    },
+    {
+      "all": {
+        "KFM": {
+          "n": 5280,
+          "zero_share": 0.8776515151515152,
+          "q99_count": 9.0
+        },
+        "LTER": {
+          "n": 1296,
+          "zero_share": 0.3757716049382716,
+          "q99_count": 63.09999999999991
+        },
+        "PISCO": {
+          "n": 4580,
+          "zero_share": 0.7768558951965066,
+          "q99_count": 10.0
+        }
+      },
+      "unaffected": {
+        "KFM": {
+          "n": 3768,
+          "zero_share": 0.9286093418259024,
+          "q99_count": 3.0
+        },
+        "LTER": {
+          "n": 480,
+          "zero_share": 0.5,
+          "q99_count": 36.0499999999999
+        },
+        "PISCO": {
+          "n": 2873,
+          "zero_share": 0.8590323703445876,
+          "q99_count": 5.0
+        }
+      }
+    }
+  ],
+  "retained_signal": {
+    "zeroed": {
+      "station_years": 1419,
+      "protected_after_station_years": 492,
+      "curve_terms": 5,
+      "curve_terms_estimable": 5,
+      "state_spread_within_station_year": 2.6645352591003757e-15,
+      "age10": [
+        0.19429,
+        0.31002,
+        0.17537,
+        -0.07006
+      ],
+      "age10_unit_weighted": [
+        0.12798,
+        0.45023,
+        0.13503,
+        -0.03464
+      ]
+    },
+    "fitted": {
+      "station_years": 1419,
+      "protected_after_station_years": 492,
+      "curve_terms": 5,
+      "curve_terms_estimable": 5,
+      "state_spread_within_station_year": 2.220446049250313e-15,
+      "age10": [
+        0.93399,
+        0.91165,
+        0.73974,
+        0.63195
+      ],
+      "age10_unit_weighted": [
+        1.02175,
+        1.0264,
+        0.71601,
+        0.69647
+      ]
+    },
+    "E10_total": [
+      0.93383,
+      0.25848,
+      0.39871,
+      0.49915
+    ],
+    "mu_pretrend": [
+      -0.18361,
+      0.91248,
+      0.61169,
+      0.56285
+    ],
+    "sigma_curve": [
+      0.77288,
+      0.37858,
+      0.56491,
+      0.4861
+    ]
+  },
+  "null_source_file": "known_effect_source_lob_smoke.npz",
+  "null_source_sha256": "596119e257f691d5335d2c1f05ee032ec152501fb2abf9400b5a60f18972e17f"
+}

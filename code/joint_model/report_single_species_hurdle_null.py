@@ -32,7 +32,7 @@ for curve, short in (("rw", "rw"), ("piecewise", "pw")):
                 source_truth[key] = d["truth"]
             eff = d["kelp:E10_total"]
             rows.append(dict(curve=curve, seed=seed, variant=variant,
-                             usable=d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"],
+                             usable=d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"] / d.get("thin", 1),
                              rhat=d["worst_rhat"], divergences=d["divergences"],
                              source_zero_fraction=d["truth"]["kelp"]["zero_fraction"],
                              effect=eff["mean"], low90=eff["5.0%"], high90=eff["95.0%"],

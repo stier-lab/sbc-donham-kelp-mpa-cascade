@@ -1,0 +1,2 @@
+smoke_permute_lob_pw_s1.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --permute-seed 1 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+smoke_permute_kelp_pw_s1.json	fit --taxa kelp --no-paths --count-obs hurdle --omit-station 'LTER|ABUR' --omit-station 'LTER|GOLB' --omit-station 'LTER|IVEE' --omit-station 'LTER|MOHK' --omit-station 'LTER|AQUE' --omit-station 'LTER|NAPL' --curve piecewise --permute-seed 1 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 12

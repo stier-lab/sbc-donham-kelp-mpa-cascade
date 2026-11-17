@@ -17,8 +17,59 @@ from scipy.special import expit
 from scipy.stats import nbinom
 
 from data_multi import build_multi, CONFIG
-from model_multi import model
+from model_multi import model, basis_row
 from run_multi import fit
+
+
+def retained_signal(mu, thin, D, taxon, pretrend):
+    """Protection-like signal left in a latent density field, by least squares, draw by draw.
+
+    mu: draws x cells of the latent count mean. Visit, depth-zone, month and area terms are removed to
+    recover the station-year state exactly; that state is then regressed on station effects,
+    region-year effects, the model's own age basis at protected stations after designation and, when
+    the model has a pretrend, one pre-existing slope per before-after reserve. Returned is the fitted
+    curve at age ten for each draw. With the protection terms set to zero the state holds only the
+    station baseline, the region-year effect, the retained station deviations and the pretrend, so a
+    non-zero value is signal the known-zero source kept. No shrinkage is applied, so this shows the
+    sign and rough size of what a refit can find, not the refit's estimate.
+    """
+    g = lambda k: np.asarray(thin[f"{taxon}:{k}"])
+    t, s = np.asarray(D["t"], dtype=int), np.asarray(D["s"], dtype=int)
+    nu = g("sigma_visit")[:, np.asarray(D["visit_prog"], dtype=int)] * g("z_visit")
+    zeta = np.concatenate([np.zeros((len(mu), 1)), g("zone")], axis=1)
+    mon = g("month_raw") - g("month_raw").mean(1, keepdims=True)
+    state = (np.log(mu) - np.asarray(D["log_area"])[None, :] - nu[:, np.asarray(D["v"], dtype=int)]
+             - zeta[:, np.asarray(D["zone"], dtype=int)] - mon[:, np.asarray(D["month"], dtype=int)])
+    key = t * (s.max() + 1) + s
+    order = np.argsort(key, kind="stable")
+    uniq, first, n_cells = np.unique(key[order], return_index=True, return_counts=True)
+    spread = max(float(np.ptp(state[:, order[a:a + n]], axis=1).max()) for a, n in zip(first, n_cells))
+    assert spread < 1e-3, spread
+    rows = order[first]
+    tt, ss, y = t[rows], s[rows], state[:, rows]
+    S, T = int(s.max()) + 1, int(t.max()) + 1
+    region = np.asarray(D["st_region"], dtype=int)[ss]
+    mpa = np.asarray(D["st_mpa"], dtype=int)[ss]
+    after = np.asarray(D["grid_after"])[tt, ss]
+    B = np.asarray(D["grid_B"])[tt, ss] * after[:, None]
+    J = B.shape[1]
+    n = len(rows)
+    fe = [np.eye(S)[ss], np.eye((region.max() + 1) * T)[region * T + tt]]
+    if pretrend:
+        rel = np.asarray(D["grid_rel"])[tt, ss]
+        ba = np.flatnonzero(np.asarray(D["mpa_ba"]) == 1)
+        fe.append(np.stack([rel * (mpa == m) for m in ba], axis=1))
+    fe = np.concatenate(fe, axis=1)
+    fe = fe[:, np.abs(fe).sum(0) > 0]
+    X = np.concatenate([fe, B], axis=1)
+    estimable = int(np.linalg.matrix_rank(X) - np.linalg.matrix_rank(fe))
+    w = np.sqrt(np.bincount(np.searchsorted(uniq, key), weights=np.asarray(D["n_units"], dtype=float), minlength=n))
+    row10 = np.asarray(basis_row(10.0))
+    plain = np.linalg.lstsq(X, y.T, rcond=None)[0][-J:].T @ row10
+    weighted = np.linalg.lstsq(X * w[:, None], (y * w[None, :]).T, rcond=None)[0][-J:].T @ row10
+    return dict(station_years=int(n), protected_after_station_years=int((after > 0).sum()),
+                curve_terms=int(J), curve_terms_estimable=estimable, state_spread_within_station_year=spread,
+                age10=[round(float(x), 5) for x in plain], age10_unit_weighted=[round(float(x), 5) for x in weighted])
 
 
 def summaries(y, p, keep, programs):
@@ -42,9 +93,18 @@ ap.add_argument("--seed", type=int, default=77)
 ap.add_argument("--warmup", type=int, default=100)
 ap.add_argument("--samples", type=int, default=100)
 ap.add_argument("--draws", type=int, default=8)
+ap.add_argument("--depth", type=int, default=11)
+ap.add_argument("--omit-station", action="append", default=[],
+                help='leave out a station ("Source|site"), as in run_multi.py')
+ap.add_argument("--retained-signal", action="store_true",
+                help="also measure protection-like signal left in the zeroed latent field (see retained_signal)")
+ap.add_argument("--keep-protection", action="store_true",
+                help="known-effect source: draw counts from the fitted state with its protection terms left in. "
+                     "Each draw's E10_total is then the known truth for a refit of that draw")
 a = ap.parse_args()
 
-data, edges = build_multi(a.uses, (a.taxon,), edges=[])
+data, edges = build_multi(a.uses, (a.taxon,), edges=[], omit_stations=a.omit_station)
+stations_removed = int(data[a.taxon]["stations_removed"])
 assert not edges
 config = {a.taxon: CONFIG[a.taxon]}
 ys = {a.taxon: data[a.taxon]["y"]}
@@ -52,7 +112,7 @@ mc, seconds, data2, kw = fit(data, edges, ys, config, curve=a.curve,
                             paths=False, count_obs=a.family,
                             pretrend=(a.taxon != "kelp"), warmup=a.warmup,
                             samples=a.samples, chains=1, seed=a.seed,
-                            depth=11, thin=1)
+                            depth=a.depth, thin=1)
 posterior = mc.get_samples()
 draws = min(a.draws, len(next(iter(posterior.values()))))
 index = np.linspace(0, len(next(iter(posterior.values()))) - 1, draws).astype(int)
@@ -78,8 +138,9 @@ assert max_unchanged < 1e-5, max_unchanged
 rng = np.random.default_rng(a.seed + 3)
 replicas = []
 counts = []
+assert not (a.keep_protection and a.family == "hurdle_varyphi")
 for i in range(draws):
-    mu = mu_null[i]
+    mu = (mu_actual if a.keep_protection else mu_null)[i]
     if a.family == "hurdle_varyphi":
         phi = np.asarray(null[f"{a.taxon}:count_phi"])[i, cell]
     else:
@@ -97,11 +158,22 @@ for i in range(draws):
                          unaffected=summaries(y, p, unaffected, D["programs"])))
 
 result = dict(ok=True, taxon=a.taxon, family=a.family, curve=a.curve, source_units=len(p),
-              n_draws=draws, one_chain_seconds=seconds,
+              omit_station=list(a.omit_station), stations_removed=stations_removed,
+              depth=a.depth, source_seed=a.seed,
+              n_draws=draws, one_chain_seconds=seconds, protection_kept=bool(a.keep_protection),
+              draw_E10_total=[round(float(x), 5) for x in np.asarray(thin[f"{a.taxon}:E10_total"])],
               unaffected_mean_max_difference=max_unchanged,
               observed_all=summaries(np.asarray(D["y"]), p, np.ones(len(p), bool), D["programs"]),
               observed_unaffected=summaries(np.asarray(D["y"]), p, unaffected, D["programs"]),
               null_replicas=replicas)
+if a.retained_signal:
+    pre = a.taxon != "kelp"
+    result["retained_signal"] = dict(
+        zeroed=retained_signal(np.asarray(null[f"{a.taxon}:count_mean"]), thin, D, a.taxon, pre),
+        fitted=retained_signal(np.asarray(actual[f"{a.taxon}:count_mean"]), thin, D, a.taxon, pre),
+        E10_total=[round(float(x), 5) for x in np.asarray(thin[f"{a.taxon}:E10_total"])],
+        mu_pretrend=([round(float(x), 5) for x in np.asarray(thin[f"{a.taxon}:mu_pretrend"])] if pre else None),
+        sigma_curve=[round(float(x), 5) for x in np.asarray(thin[f"{a.taxon}:sigma_curve"])])
 out = Path(a.out) / f"{a.name or f'pilot_null_{a.taxon}_{a.family}_{a.curve}'}.json"
 out.parent.mkdir(parents=True, exist_ok=True)
 counts_file = out.with_suffix(".npz")

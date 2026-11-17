@@ -23,12 +23,19 @@ TAXA = {"lob": "P. interruptus", "shp": "S. pulcher", "pur": "S. purpuratus",
         "red": "M. franciscanus", "kelp": "M. pyrifera"}
 
 
-def design(uses, taxon):
-    """Return physical-unit order, membership matrices and matched annual roles."""
+def design(uses, taxon, omit_stations=()):
+    """Return physical-unit order, membership matrices and matched annual roles.
+
+    omit_stations uses the same "Source|site" names as data.build, so a bridge can run on a
+    station-restricted roster (for example kelp plant counts without the LTER stipe stations).
+    """
     resp = "Bio" if taxon == "M. pyrifera" else "Den"
     u = uses[uses.Taxa.eq(taxon) & uses.Resp.eq(resp) & uses.Source.ne("Landsat") & uses.density.notna()].copy()
     u["MPA"] = u.series_id.str.split("|").str[0]
     u["station"] = u.Source + "|" + u.site
+    if len(omit_stations):
+        assert set(omit_stations) <= set(u.station), "omitted station not in this response's roster"
+        u = u[~u.station.isin(list(omit_stations))].copy()
     u["T"] = u.MPA_Start.astype(int)
     assert not u.duplicated(["MPA", "unit_id"]).any()
     assert u.area.gt(0).all()

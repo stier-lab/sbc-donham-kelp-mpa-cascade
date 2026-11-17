@@ -32,7 +32,7 @@ def checked(path, taxon, family, curve):
     assert d["taxa"] == {taxon: name} and d["stations"] == {taxon: stations}, path
     assert d["count_obs"] == family and d["curve"] == curve and d["chains"] == 4, path
     assert d["pretrend"] == (taxon != "kelp") and not d["paths"], path
-    assert d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"], path
+    assert d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"] / d.get("thin", 1), path
     assert max(d.get("per_chain", {}).get("fraction_at_tree_depth_ceiling", [0])) < .01, path
     return d
 

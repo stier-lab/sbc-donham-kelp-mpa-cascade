@@ -1,4 +1,9 @@
-"""Paired held-out kelp count scores on identical source units and survey cells."""
+"""Paired held-out kelp count scores on identical source units and survey cells.
+
+With no arguments this rebuilds the pooled-roster report. --results/--tag/--units/--families/
+--programs/--omit-station rebuild the same comparison on a station-restricted roster.
+"""
+import argparse
 import json
 from pathlib import Path
 
@@ -7,19 +12,32 @@ import pandas as pd
 
 root = Path(__file__).resolve().parents[2]
 base = root / "outputs/joint_model_20261109"
-directory = base / "validation/single_species_kelp_holdout_full"
-families = ("nb", "hurdle", "hurdle_varyphi")
-programs = ("KFM", "LTER", "PISCO")
+ap = argparse.ArgumentParser()
+ap.add_argument("--results", type=Path, default=base / "validation/single_species_kelp_holdout_full")
+ap.add_argument("--tag", default="single_species_kelp_holdout", help="stem of the report and score files")
+ap.add_argument("--prefix", default="sskelp_holdout", help="stem of the result file names")
+ap.add_argument("--units", type=int, default=13940)
+ap.add_argument("--families", default="nb,hurdle,hurdle_varyphi")
+ap.add_argument("--programs", default="KFM,LTER,PISCO")
+ap.add_argument("--omit-station", action="append", default=[])
+args = ap.parse_args()
+directory = args.results
+families = tuple(args.families.split(","))
+programs = tuple(args.programs.split(","))
+default_roster = args.units == 13940 and not args.omit_station
+# The pooled roster's split checksums are pinned; any other roster must instead give every
+# family the identical split, which the paired comparison below asserts.
 expected_checksums = {
     101: "de9eab11857e312ffe61cf701c715b7691f20c19a65fa4a463608140abca5ca1",
     102: "9b7af44564b4b340178ea781c0d55e6868b8524a0f13a5dc2b9b57e1268477d0",
-}
+} if default_roster else {}
+planned = 4 * len(families)
 fits = {}
 
 for curve, short in (("rw", "rw"), ("piecewise", "pw")):
     for seed in (101, 102):
         for family in families:
-            path = directory / f"sskelp_holdout_{short}_{family}_h{seed}.json"
+            path = directory / f"{args.prefix}_{short}_{family}_h{seed}.json"
             if not path.exists():
                 continue
             d = json.loads(path.read_text())
@@ -27,10 +45,12 @@ for curve, short in (("rw", "rw"), ("piecewise", "pw")):
             assert d["curve"] == curve and d["count_holdout_seed"] == seed and d["chains"] == 4, path
             design = d["count_holdout_design"]["kelp"]
             score = d["count_holdout"]["kelp"]
-            assert design["training"] + design["heldout"] == 13940, path
-            assert design["checksum"] == expected_checksums[seed] and design["seed"] == seed, path
+            assert design["training"] + design["heldout"] == args.units, path
+            assert list(d["omit_station"]) == list(args.omit_station) and not d["omit_mpa"], path
+            assert design["seed"] == seed, path
+            assert not expected_checksums or design["checksum"] == expected_checksums[seed], path
             assert design["heldout"] == len(score["unit_log_score"]) == len(score["unit_cell"]), path
-            assert d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"], path
+            assert d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"] / d.get("thin", 1), path
             assert np.isfinite(score["unit_log_score"]).all(), path
             fits[(curve, seed, family)] = d
 
@@ -53,6 +73,8 @@ for curve in ("rw", "piecewise"):
         group = {family: fits.get((curve, seed, family)) for family in families}
         for candidate, reference in (("hurdle", "nb"), ("hurdle_varyphi", "nb"),
                                      ("hurdle_varyphi", "hurdle")):
+            if candidate not in families or reference not in families:
+                continue
             if group[candidate] is None or group[reference] is None:
                 continue
             assert group[candidate]["count_holdout_design"]["kelp"] == group[reference]["count_holdout_design"]["kelp"]
@@ -77,17 +99,19 @@ for curve in ("rw", "piecewise"):
 columns = ["curve", "seed", "program", "comparison", "n_units", "score_gain", "bootstrap_low",
            "bootstrap_high", "candidate_cover90", "reference_cover90"]
 df = pd.DataFrame(rows, columns=columns)
-df.to_csv(base / "validation/single_species_kelp_holdout_scores.csv", index=False)
-complete = len(fits) == 12
+df.to_csv(base / f"validation/{args.tag}_scores.csv", index=False)
+complete = len(fits) == planned
 complete_groups = sum(all(fits.get((curve, seed, family)) for family in families)
                       for curve in ("rw", "piecewise") for seed in (101, 102))
 lines = ["# Held-out kelp count prediction", "",
-         f"{len(fits)} of 12 full fits retrieved; {complete_groups} of 4 matched curve/split groups complete.", "",
-         "The three count families use identical withheld survey units within each curve and split. "
+         f"{len(fits)} of {planned} full fits retrieved; {complete_groups} of 4 matched curve/split groups complete.", "",
+         f"The {dict(enumerate('zero one two three'.split())).get(len(families), len(families))} count families use identical withheld survey units within each curve and split"
+         + (f" on the {args.units:,}-unit roster without {len(args.omit_station)} omitted stations. " if args.omit_station else ". ")
+         + 
          "Positive score gain favors the first named family. The 90% score ranges resample whole survey cells. "
          "The withheld units share cells with training units, so this checks count measurement and not transfer "
          "to new sites or years.", ""]
-if complete:
+if complete and len(families) == 3:
     lines.extend(["| Curve | Split | Hurdle minus NB | Varying-dispersion hurdle minus NB | "
                   "Varying-dispersion hurdle minus hurdle |",
                   "|---|---:|---:|---:|---:|"])
@@ -109,10 +133,14 @@ else:
         for _, x in df[df.program.eq("all")].iterrows():
             lines.append(f"| {x.curve} | {x.seed} | {x.comparison.replace('_', ' ')} | "
                          f"{x.score_gain:+.3f} [{x.bootstrap_low:+.3f}, {x.bootstrap_high:+.3f}] |")
-        lines.extend(["", "These are available paired comparisons. Do not choose a count family from "
-                      "incomplete curve/split groups. Program-specific scores and coverage are in the CSV.", ""])
+        lines.extend(["", ("All matched groups are complete. " if complete else
+                           "These are available paired comparisons. Do not choose a count family from "
+                           "incomplete curve/split groups. ")
+                      + "Program-specific scores and coverage are in the CSV. Better held-out prediction "
+                      "alone does not clear the observed-count or known-zero gates.", ""])
     else:
         lines.extend(["Do not interpret partial matched groups as a model choice.", ""])
-lines.append("Rebuild: `python3 code/joint_model/report_single_species_kelp_holdout.py`.")
-(base / "REPORT_single_species_kelp_holdout.md").write_text("\n".join(lines) + "\n")
-print(f"Checked {len(fits)}/12 fits; {len(df)} paired score rows")
+lines.append("Rebuild: `python3 code/joint_model/report_single_species_kelp_holdout.py`"
+             + ("." if default_roster else " with this roster's `--results`, `--tag`, `--units`, `--families`, `--programs` and `--omit-station`."))
+(base / f"REPORT_{args.tag}.md").write_text("\n".join(lines) + "\n")
+print(f"Checked {len(fits)}/{planned} fits; {len(df)} paired score rows")

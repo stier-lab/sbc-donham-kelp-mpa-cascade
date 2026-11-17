@@ -1,0 +1,10 @@
+lob_structure_one_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --regions one --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_structure_seven_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --regions seven --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_structure_global_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --drift global --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_structure_inc1_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --inc-scale 1.0 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_structure_local_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --cluster-drift --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_structure_one_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --regions one --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_structure_seven_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --regions seven --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_structure_global_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --drift global --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_structure_inc1_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --inc-scale 1.0 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_structure_local_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --cluster-drift --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11

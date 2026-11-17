@@ -1,0 +1,30 @@
+lob_evidence_ba_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --evidence ba --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_evidence_ba_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --evidence ba --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_evidence_post_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --evidence post --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_evidence_post_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --evidence post --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo00_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Abalone Cove SMCA' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo00_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Abalone Cove SMCA' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo01_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Anacapa Island SMR 2003' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo01_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Anacapa Island SMR 2003' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo02_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Campus Point SMCA' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo02_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Campus Point SMCA' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo03_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Gull Island SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo03_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Gull Island SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo04_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Harris Point SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo04_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Harris Point SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo05_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Matlahuayl SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo05_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Matlahuayl SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo06_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Naples SMCA' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo06_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Naples SMCA' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo07_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Point Dume SMCA' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo07_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Point Dume SMCA' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo08_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Point Dume SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo08_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Point Dume SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo09_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Point Vicente SMCA' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo09_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Point Vicente SMCA' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo10_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Santa Barbara Island SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo10_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Santa Barbara Island SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo11_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'Scorpion SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo11_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'Scorpion SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo12_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-mpa 'South Point SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_loo12_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-mpa 'South Point SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11

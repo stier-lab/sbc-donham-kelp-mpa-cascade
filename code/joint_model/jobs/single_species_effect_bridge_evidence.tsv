@@ -1,0 +1,4 @@
+effect_bridge_lob_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --effect-bridge 20 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+effect_bridge_lob_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --effect-bridge 20 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+effect_bridge_shp_rw.json	fit --taxa shp --no-paths --count-obs hurdle --pretrend --curve rw --effect-bridge 20 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+effect_bridge_shp_pw.json	fit --taxa shp --no-paths --count-obs hurdle --pretrend --curve piecewise --effect-bridge 20 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11

@@ -17,6 +17,9 @@ Generated 2026-11-09. Paths are stable because dated reports cite scripts by pat
 | `code/joint_model/check_single_taxon_count_ppc.py` | Compare fitted observed count summaries with retained source units before reading predictive intervals. |
 | `code/joint_model/jobs/make_single_species_null.py` | Recreate the fixed lobster, sheephead and diver-kelp known-zero task lists. |
 | `code/joint_model/report_single_species.py` | Source-check retrieved species fits and build count-prediction and known-zero status reports; pending jobs remain pending. |
+| `code/joint_model/report_single_species_robustness.py` | Design nulls and sensitivity fits at the current single-species specification (reference-only placebo, label permutation, lobster evidence split and leave-one-reserve-out, baseline alternatives, extended count summaries); run before the decision report. |
+| `code/joint_model/report_single_species_decision.py` | Apply the adopted rules D1–D7 to results on disk and write the single-species decision table; fits nothing. |
+| `code/joint_model/fig_single_species_decision.R` | Decision figure: known-zero, shuffled-label and reference-only estimates beside the observed ten-year effects. |
 | `code/R/run_all.R` | Frozen manuscript pipeline (current paper results). |
 | `code/R/run_figures_only.R` | Regenerate paper figures from the cached snapshot. |
 | `code/R/run_resilience.R` | Resilience suite; membership in code/R/resilience_modules.R. |

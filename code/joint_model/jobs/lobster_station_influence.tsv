@@ -1,0 +1,6 @@
+lob_noIVEE_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-station 'LTER|IVEE' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_noLTER_rw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve rw --omit-station 'LTER|IVEE' --omit-station 'LTER|NAPL' --omit-station 'LTER|MOHK' --omit-station 'LTER|AQUE' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_evidence_ba_flat_rw.json	fit --taxa lob --no-paths --count-obs hurdle --curve rw --evidence ba --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_noIVEE_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-station 'LTER|IVEE' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_noLTER_pw.json	fit --taxa lob --no-paths --count-obs hurdle --pretrend --curve piecewise --omit-station 'LTER|IVEE' --omit-station 'LTER|NAPL' --omit-station 'LTER|MOHK' --omit-station 'LTER|AQUE' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+lob_evidence_ba_flat_pw.json	fit --taxa lob --no-paths --count-obs hurdle --curve piecewise --evidence ba --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11

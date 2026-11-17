@@ -1,0 +1,2 @@
+null_signal_lob_rwsrc_smoke.json	--taxon lob --family hurdle --curve rw --seed 301 --warmup 100 --samples 100 --draws 4 --retained-signal
+null_signal_kelpplants_pwsrc_smoke.json	--taxon kelp --family hurdle --curve piecewise --seed 301 --warmup 100 --samples 100 --draws 4 --depth 12 --omit-station 'LTER|ABUR' --omit-station 'LTER|GOLB' --omit-station 'LTER|IVEE' --omit-station 'LTER|MOHK' --omit-station 'LTER|AQUE' --omit-station 'LTER|NAPL' --retained-signal

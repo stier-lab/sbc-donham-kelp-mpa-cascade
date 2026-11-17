@@ -28,7 +28,7 @@ def main(g, c):
 
 
 def ok(r):
-    return r is not None and r["worst_rhat"] <= 1.05 and r["divergences"] <= 0.01 * r["chains"] * r["samples"]
+    return r is not None and r["worst_rhat"] <= 1.05 and r["divergences"] <= 0.01 * r["chains"] * r["samples"] / r.get("thin", 1)
 
 
 def e(r, g, k="E10_total"):

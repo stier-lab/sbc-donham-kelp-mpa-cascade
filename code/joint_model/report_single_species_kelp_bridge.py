@@ -20,7 +20,7 @@ for family in ("nb", "hurdle"):
     assert d["taxa"] == {"kelp": "M. pyrifera"} and d["n_units"] == {"kelp": 13940}, path
     assert d["stations"] == {"kelp": 107} and d["count_obs"] == family, path
     assert d["curve"] == "piecewise" and not d["pretrend"] and not d["paths"] and d["chains"] == 4, path
-    assert d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"], path
+    assert d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"] / d.get("thin", 1), path
     level = d["level_bridge"]["kelp"]
     assert level["histories"] == int(observed.histories) == 19, path
     assert level["posterior_draws"] > 0, path
