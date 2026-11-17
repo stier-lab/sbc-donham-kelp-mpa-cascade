@@ -1,0 +1,2 @@
+level_shp_rw.json	fit --taxa shp --no-paths --curve rw --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --level-bridge 100
+level_shp_pw.json	fit --taxa shp --no-paths --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --level-bridge 100

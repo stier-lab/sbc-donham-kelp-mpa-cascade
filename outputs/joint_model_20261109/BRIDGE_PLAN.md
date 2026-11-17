@@ -60,3 +60,20 @@ Step 4's third item, "siting + average effect over the after years", was dropped
 of logs across stations, and steps 2a/3a are logs of averages; with many low-count stations the two are not on the same
 scale, so the composite invited a comparison it could not support. The siting term is still listed, labelled as such.
 A proper model-based counterpart of 2a/3a needs posterior draws of expected densities per reserve and role; not built.
+
+## Source membership correction (13 November 2026)
+
+The first implementation of step 3 used the joint model's internal `cells` table. It assigned each physical reference
+station to one home MPA, so the Arroyo Quemado stations served Campus Point but disappeared as Naples' PISCO references
+in this descriptive step. Step 3 now reads the retained survey-unit table, retaining both comparison memberships while
+counting a physical unit once within either comparison. This restores one history per taxon to the after-level and
+after-trend summaries, and one sheephead before-and-after history. The original rules and paper inputs are unchanged.
+Simple random-effects pooling treats those shared-reference histories as independent, so its standard errors should
+remain descriptive. The model-based posterior quantity is still needed before interpreting the bridge as a full
+uncertainty comparison.
+
+Independent site-year comparison found that all non-shared records matched the original implementation. The only
+additional difference is Campus Point sheephead at Arroyo Quemado East in 2009: the old single-home table included an
+OUTER survey unit retained for Naples but outside Campus Point's selected depth-zone subset. The corrected Campus
+station-year is 0 fish over 180 m², rather than 2 over 360 m². This is a descriptive-bridge repair; the fitted model
+still uses each physical source unit once, and no new model effect has been estimated from the repaired bridge.

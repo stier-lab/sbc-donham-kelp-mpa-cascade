@@ -2,12 +2,16 @@
 
 Plan and limits: `BRIDGE_PLAN.md`, written before these numbers were computed. Descriptive; nothing is adopted and the paper is unchanged. All values are log ratios or log changes. "Pooled" is the paper's multilevel estimate at step 0, a simple random-effects average at steps 1-3, and the model's posterior mean at steps 4-5.
 
-## Reading of the tables (written 2026-11-12 after the first run; interpretation, not a rule)
+## Reading of the tables (rechecked 2026-11-13 after restoring shared reference memberships)
 
-**1. The two data sets agree.** When the same plain quantity is computed from the paper's annual ratios (step 2) and from
-the joint model's surveys (step 3), the answers are close for every species: lobster after-minus-before +1.54 against
-+1.44; purple urchin −0.88 against −0.82; red urchin slope −0.70 against −0.87; sheephead inside-against-outside +0.44
-against +0.55. The different survey rules (stations, months, years) are not what separates the paper from the joint model.
+**1. The plain contrasts are broadly similar, but coverage matters.** The paper's annual ratios (step 2) and the
+retained surveys (step 3) give lobster before-and-after changes of +1.54 and +1.44, and purple urchin changes of
+−0.88 and −0.82. Sheephead's after-protection protected/reference level is +0.44 and +0.61; red urchin's after-period
+slope is −0.70 and −0.84. These differences include different site and year coverage. Step 3 now uses the two Arroyo
+Quemado stations in both Campus Point and Naples comparisons, as the source table specifies; it counts each physical
+survey only once within a comparison. The simple pooling step does not estimate covariance between comparisons that
+share a reference. The much larger gap between some Table 2 values and the joint model still involves different
+estimands and pooling models.
 
 **2. What is being estimated is what separates them.** The paper's pooled number mixes three quantities, in different
 proportions for each species (step 1). They differ a lot within a species:
@@ -25,8 +29,8 @@ proportions for each species (step 1). They differ a lot within a species:
   where little has changed. The before-and-after histories give +1.5 in both data sets. The joint model's +1.75 is an
   effect at year ten rather than an average over the first decade, so it sits above +1.5. The gap is the estimand.
 - **Purple urchin.** The paper's −1.56 is mostly the fall of the ratio over the after years (9 of 13 histories, pooled
-  −1.63). That trend is in both data sets. The joint model shrinks it to −0.91, or −0.28 when each step must earn its
-  change, because the reserves with before surveys show about half as much.
+  −1.63). A downward after-period trend is also present in the retained surveys (−1.34). The joint model gives −0.91,
+  or −0.28 under the alternative curve prior; the before-and-after subset has a smaller change than the post-only subset.
 - **Red urchin.** For density the paper and the joint model agree in sign and roughly in size. For biomass the paper is
   +0.57 and the joint model −0.22. Nine of the paper's 14 biomass histories are inside-against-outside levels (+0.62):
   protected sites hold larger red urchins. The trend after designation is downward (−0.39). The joint model reports the
@@ -37,13 +41,13 @@ proportions for each species (step 1). They differ a lot within a species:
   The joint model's diver estimate (+0.96) and its separate canopy estimate (+0.49) are both lower than the paper's
   pooled +1.14, which is pulled up by the before-and-after KFM and LTER histories.
 
-**3. One number in Table 2 does not follow from its own histories.** Sheephead density is −0.25 in Table 2. Of the 20
-histories behind it, 15 are positive; their plain average is +0.39, their median +0.27, and both a fixed and a
-random-effects average are positive (+0.23, +0.34). The other species' Table 2 values are within about 0.2 of the simple
-pooling. The paper's model shares one random effect per reserve and one per program across all species and has no
-separate term for differences among histories, so a few very precise histories and the other species at the same
-reserves can pull a species' average. That is the likely cause; I have not rerun the frozen pipeline to confirm it.
-This is about Table 2 as it stands in the repository and is worth a look whatever happens with the joint model.
+**3. The sheephead Table 2 value is sensitive to the pooling model.** Sheephead density is −0.25 in Table 2. Of its 20
+histories, 15 are positive; their plain average is +0.39, median +0.27 and simple random-effects average +0.34.
+An independent refit of the paper's exact multilevel specification gives −0.24807457, matching Table 2's −0.2480746.
+With the same histories but no survey-program random intercept, the coefficient is +0.0565; with neither the program
+nor MPA intercept, it is +0.2291. These are separately refitted models, so the differences cannot be added up as
+component effects. The negative value is reproducible, but the contrast shows that it depends on the shared grouping
+structure. See `code/joint_model/table2_reproduction.R` and `validation/table2_sheephead_reproduction.csv`.
 
 ## Spiny lobster, density
 
@@ -60,15 +64,15 @@ This is about Table 2 as it stands in the repository and is worth a look whateve
 | 2a | Paper's annual ratios: inside against outside, after years | 17 | +1.11 | +0.77 | +1.13 | 0.31 |
 | 2b | Paper's annual ratios: after minus before | 6 | +1.49 | +1.59 | +1.54 | 0.41 |
 | 2c | Paper's annual ratios: slope over after years x 10 | 17 | +0.70 | +0.63 | +0.75 | 0.24 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years | 18 | +1.36 | +0.75 | +1.37 | 0.33 |
-| 3b | Joint model's surveys as ratios: after minus before | 6 | +1.37 | +1.61 | +1.44 | 0.67 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 | 18 | +1.13 | +1.11 | +0.91 | 0.26 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years (offset doubled) | 18 | +1.22 | +0.64 | +1.23 | 0.29 |
-| 3b | Joint model's surveys as ratios: after minus before (offset doubled) | 6 | +1.20 | +1.33 | +1.26 | 0.59 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 (offset doubled) | 18 | +1.00 | +1.01 | +0.82 | 0.22 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years (offset halved) | 18 | +1.50 | +0.95 | +1.51 | 0.37 |
-| 3b | Joint model's surveys as ratios: after minus before (offset halved) | 6 | +1.53 | +1.90 | +1.62 | 0.75 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 (offset halved) | 18 | +1.26 | +1.20 | +0.99 | 0.29 |
+| 3a | Retained surveys as ratios: inside against outside, after years | 19 | +1.36 | +0.83 | +1.37 | 0.32 |
+| 3b | Retained surveys as ratios: after minus before | 6 | +1.37 | +1.61 | +1.44 | 0.67 |
+| 3c | Retained surveys as ratios: slope over after years x 10 | 19 | +0.96 | +1.10 | +0.86 | 0.26 |
+| 3a | Retained surveys as ratios: inside against outside, after years (offset doubled) | 19 | +1.21 | +0.66 | +1.22 | 0.28 |
+| 3b | Retained surveys as ratios: after minus before (offset doubled) | 6 | +1.20 | +1.33 | +1.26 | 0.59 |
+| 3c | Retained surveys as ratios: slope over after years x 10 (offset doubled) | 19 | +0.87 | +0.98 | +0.77 | 0.22 |
+| 3a | Retained surveys as ratios: inside against outside, after years (offset halved) | 19 | +1.51 | +1.06 | +1.51 | 0.36 |
+| 3b | Retained surveys as ratios: after minus before (offset halved) | 6 | +1.53 | +1.90 | +1.62 | 0.75 |
+| 3c | Retained surveys as ratios: slope over after years x 10 (offset halved) | 19 | +1.05 | +1.18 | +0.94 | 0.29 |
 | 4 | Joint model (trend carries forward): siting difference at designation (average over reserves, log scale per station; not a ratio of means) | 13 |  |  | -0.32 | 0.56 |
 | 4 | Joint model (trend carries forward): effect at ten years | 13 |  |  | +1.75 | 0.42 |
 | 5 | Joint model (trend carries forward): effect at ten years, before-and-after reserves only | 6 |  |  | +1.72 | 0.48 |
@@ -110,15 +114,15 @@ This is about Table 2 as it stands in the repository and is worth a look whateve
 | 2a | Paper's annual ratios: inside against outside, after years | 20 | +0.42 | +0.16 | +0.44 | 0.14 |
 | 2b | Paper's annual ratios: after minus before | 7 | +0.36 | +0.20 | +0.37 | 0.26 |
 | 2c | Paper's annual ratios: slope over after years x 10 | 20 | -0.47 | -0.24 | -0.10 | 0.13 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years | 23 | +0.56 | +0.19 | +0.55 | 0.16 |
-| 3b | Joint model's surveys as ratios: after minus before | 8 | +0.14 | +0.03 | +0.20 | 0.29 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 | 23 | -0.83 | -0.42 | -0.21 | 0.16 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years (offset doubled) | 23 | +0.52 | +0.20 | +0.52 | 0.16 |
-| 3b | Joint model's surveys as ratios: after minus before (offset doubled) | 8 | +0.08 | -0.00 | +0.13 | 0.22 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 (offset doubled) | 23 | -0.62 | -0.32 | -0.16 | 0.14 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years (offset halved) | 23 | +0.58 | +0.19 | +0.57 | 0.16 |
-| 3b | Joint model's surveys as ratios: after minus before (offset halved) | 8 | +0.21 | +0.07 | +0.28 | 0.34 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 (offset halved) | 23 | -1.06 | -0.56 | -0.25 | 0.17 |
+| 3a | Retained surveys as ratios: inside against outside, after years | 24 | +0.61 | +0.22 | +0.61 | 0.16 |
+| 3b | Retained surveys as ratios: after minus before | 9 | +0.14 | +0.03 | +0.18 | 0.24 |
+| 3c | Retained surveys as ratios: slope over after years x 10 | 24 | -0.82 | -0.43 | -0.21 | 0.15 |
+| 3a | Retained surveys as ratios: inside against outside, after years (offset doubled) | 24 | +0.57 | +0.21 | +0.58 | 0.16 |
+| 3b | Retained surveys as ratios: after minus before (offset doubled) | 9 | +0.10 | +0.01 | +0.12 | 0.20 |
+| 3c | Retained surveys as ratios: slope over after years x 10 (offset doubled) | 24 | -0.60 | -0.29 | -0.16 | 0.14 |
+| 3a | Retained surveys as ratios: inside against outside, after years (offset halved) | 24 | +0.64 | +0.22 | +0.64 | 0.16 |
+| 3b | Retained surveys as ratios: after minus before (offset halved) | 9 | +0.19 | +0.09 | +0.24 | 0.28 |
+| 3c | Retained surveys as ratios: slope over after years x 10 (offset halved) | 24 | -1.05 | -0.57 | -0.26 | 0.17 |
 | 4 | Joint model (trend carries forward): siting difference at designation (average over reserves, log scale per station; not a ratio of means) | 17 |  |  | +0.12 | 0.37 |
 | 4 | Joint model (trend carries forward): effect at ten years | 17 |  |  | +0.20 | 0.18 |
 | 5 | Joint model (trend carries forward): effect at ten years, before-and-after reserves only | 7 |  |  | +0.15 | 0.26 |
@@ -161,15 +165,15 @@ This is about Table 2 as it stands in the repository and is worth a look whateve
 | 2a | Paper's annual ratios: inside against outside, after years | 13 | -0.96 | -0.62 | -0.95 | 0.27 |
 | 2b | Paper's annual ratios: after minus before | 4 | -0.88 | -0.79 | -0.88 | 0.57 |
 | 2c | Paper's annual ratios: slope over after years x 10 | 13 | -1.28 | -1.33 | -1.19 | 0.29 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years | 18 | -0.54 | -0.26 | -0.54 | 0.25 |
-| 3b | Joint model's surveys as ratios: after minus before | 8 | -0.86 | -1.03 | -0.82 | 0.52 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 | 18 | -1.45 | -1.69 | -1.48 | 0.25 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years (offset doubled) | 18 | -0.55 | -0.26 | -0.53 | 0.25 |
-| 3b | Joint model's surveys as ratios: after minus before (offset doubled) | 8 | -0.84 | -0.96 | -0.80 | 0.51 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 (offset doubled) | 18 | -1.43 | -1.69 | -1.45 | 0.25 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years (offset halved) | 18 | -0.54 | -0.26 | -0.55 | 0.25 |
-| 3b | Joint model's surveys as ratios: after minus before (offset halved) | 8 | -0.87 | -1.10 | -0.83 | 0.53 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 (offset halved) | 18 | -1.47 | -1.70 | -1.49 | 0.26 |
+| 3a | Retained surveys as ratios: inside against outside, after years | 19 | -0.55 | -0.33 | -0.55 | 0.24 |
+| 3b | Retained surveys as ratios: after minus before | 8 | -0.86 | -1.03 | -0.82 | 0.52 |
+| 3c | Retained surveys as ratios: slope over after years x 10 | 19 | -1.31 | -1.65 | -1.34 | 0.26 |
+| 3a | Retained surveys as ratios: inside against outside, after years (offset doubled) | 19 | -0.55 | -0.33 | -0.54 | 0.23 |
+| 3b | Retained surveys as ratios: after minus before (offset doubled) | 8 | -0.84 | -0.96 | -0.80 | 0.51 |
+| 3c | Retained surveys as ratios: slope over after years x 10 (offset doubled) | 19 | -1.29 | -1.64 | -1.31 | 0.26 |
+| 3a | Retained surveys as ratios: inside against outside, after years (offset halved) | 19 | -0.55 | -0.33 | -0.56 | 0.24 |
+| 3b | Retained surveys as ratios: after minus before (offset halved) | 8 | -0.87 | -1.10 | -0.83 | 0.53 |
+| 3c | Retained surveys as ratios: slope over after years x 10 (offset halved) | 19 | -1.33 | -1.65 | -1.35 | 0.27 |
 | 4 | Joint model (trend carries forward): siting difference at designation (average over reserves, log scale per station; not a ratio of means) | 13 |  |  | +0.95 | 0.51 |
 | 4 | Joint model (trend carries forward): effect at ten years | 13 |  |  | -0.91 | 0.55 |
 | 5 | Joint model (trend carries forward): effect at ten years, before-and-after reserves only | 7 |  |  | -0.41 | 0.65 |
@@ -212,15 +216,15 @@ This is about Table 2 as it stands in the repository and is worth a look whateve
 | 2a | Paper's annual ratios: inside against outside, after years | 16 | -0.07 | +0.36 | -0.02 | 0.20 |
 | 2b | Paper's annual ratios: after minus before | 7 | -0.27 | -0.42 | -0.24 | 0.26 |
 | 2c | Paper's annual ratios: slope over after years x 10 | 16 | -0.81 | -0.65 | -0.70 | 0.17 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years | 18 | -0.09 | +0.17 | -0.08 | 0.20 |
-| 3b | Joint model's surveys as ratios: after minus before | 8 | +0.05 | -0.04 | -0.07 | 0.37 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 | 18 | -0.68 | -0.78 | -0.87 | 0.17 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years (offset doubled) | 18 | -0.09 | +0.17 | -0.08 | 0.20 |
-| 3b | Joint model's surveys as ratios: after minus before (offset doubled) | 8 | -0.01 | -0.03 | -0.07 | 0.36 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 (offset doubled) | 18 | -0.68 | -0.77 | -0.91 | 0.17 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years (offset halved) | 18 | -0.08 | +0.17 | -0.07 | 0.20 |
-| 3b | Joint model's surveys as ratios: after minus before (offset halved) | 8 | +0.11 | -0.06 | -0.07 | 0.38 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 (offset halved) | 18 | -0.69 | -0.78 | -0.84 | 0.16 |
+| 3a | Retained surveys as ratios: inside against outside, after years | 19 | -0.01 | +0.18 | +0.00 | 0.20 |
+| 3b | Retained surveys as ratios: after minus before | 8 | +0.05 | -0.04 | -0.07 | 0.37 |
+| 3c | Retained surveys as ratios: slope over after years x 10 | 19 | -0.66 | -0.67 | -0.84 | 0.16 |
+| 3a | Retained surveys as ratios: inside against outside, after years (offset doubled) | 19 | -0.02 | +0.17 | -0.01 | 0.20 |
+| 3b | Retained surveys as ratios: after minus before (offset doubled) | 8 | -0.01 | -0.03 | -0.07 | 0.36 |
+| 3c | Retained surveys as ratios: slope over after years x 10 (offset doubled) | 19 | -0.65 | -0.67 | -0.88 | 0.17 |
+| 3a | Retained surveys as ratios: inside against outside, after years (offset halved) | 19 | -0.01 | +0.18 | +0.01 | 0.20 |
+| 3b | Retained surveys as ratios: after minus before (offset halved) | 8 | +0.11 | -0.06 | -0.07 | 0.38 |
+| 3c | Retained surveys as ratios: slope over after years x 10 (offset halved) | 19 | -0.66 | -0.67 | -0.81 | 0.16 |
 | 4 | Joint model (trend carries forward): siting difference at designation (average over reserves, log scale per station; not a ratio of means) | 13 |  |  | +0.98 | 0.35 |
 | 4 | Joint model (trend carries forward): effect at ten years | 13 |  |  | -0.63 | 0.36 |
 | 5 | Joint model (trend carries forward): effect at ten years, before-and-after reserves only | 7 |  |  | -0.16 | 0.35 |
@@ -254,15 +258,15 @@ This is about Table 2 as it stands in the repository and is worth a look whateve
 
 | Step | What | Histories or reserves | Plain average | Median | Pooled | SE |
 |---|---|---|---|---|---|---|
-| 3a | Joint model's surveys as ratios: inside against outside, after years | 18 | +0.62 | +0.55 | +0.62 | 0.23 |
-| 3b | Joint model's surveys as ratios: after minus before | 8 | +1.11 | +1.36 | +0.97 | 0.42 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 | 18 | +1.45 | +1.26 | +1.31 | 0.38 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years (offset doubled) | 18 | +0.58 | +0.51 | +0.58 | 0.22 |
-| 3b | Joint model's surveys as ratios: after minus before (offset doubled) | 8 | +1.01 | +1.29 | +0.89 | 0.39 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 (offset doubled) | 18 | +1.44 | +1.25 | +1.24 | 0.36 |
-| 3a | Joint model's surveys as ratios: inside against outside, after years (offset halved) | 18 | +0.66 | +0.62 | +0.65 | 0.23 |
-| 3b | Joint model's surveys as ratios: after minus before (offset halved) | 8 | +1.22 | +1.37 | +1.04 | 0.44 |
-| 3c | Joint model's surveys as ratios: slope over after years x 10 (offset halved) | 18 | +1.45 | +1.26 | +1.38 | 0.39 |
+| 3a | Retained surveys as ratios: inside against outside, after years | 19 | +0.60 | +0.49 | +0.60 | 0.22 |
+| 3b | Retained surveys as ratios: after minus before | 8 | +1.11 | +1.36 | +0.97 | 0.42 |
+| 3c | Retained surveys as ratios: slope over after years x 10 | 19 | +1.54 | +1.42 | +1.40 | 0.37 |
+| 3a | Retained surveys as ratios: inside against outside, after years (offset doubled) | 19 | +0.55 | +0.44 | +0.56 | 0.21 |
+| 3b | Retained surveys as ratios: after minus before (offset doubled) | 8 | +1.01 | +1.29 | +0.89 | 0.39 |
+| 3c | Retained surveys as ratios: slope over after years x 10 (offset doubled) | 19 | +1.51 | +1.42 | +1.32 | 0.35 |
+| 3a | Retained surveys as ratios: inside against outside, after years (offset halved) | 19 | +0.64 | +0.61 | +0.63 | 0.22 |
+| 3b | Retained surveys as ratios: after minus before (offset halved) | 8 | +1.22 | +1.37 | +1.04 | 0.44 |
+| 3c | Retained surveys as ratios: slope over after years x 10 (offset halved) | 19 | +1.55 | +1.42 | +1.47 | 0.39 |
 | 4 | Joint model (trend carries forward): siting difference at designation (average over reserves, log scale per station; not a ratio of means) | 13 |  |  | -0.34 | 0.54 |
 | 4 | Joint model (trend carries forward): effect at ten years | 13 |  |  | +0.96 | 0.58 |
 | 5 | Joint model (trend carries forward): effect at ten years, before-and-after reserves only | 7 |  |  | +0.82 | 0.83 |

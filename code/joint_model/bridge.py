@@ -2,8 +2,8 @@
 
   python3 code/joint_model/bridge.py [uses parquet] [validation folder] [output folder]
 
-Reads tables/table_02_meta_analysis.csv, data/sumstats_final.csv, data/harmonized/harmonized_response_ratios.csv (paper)
-and the joint model's survey table and fits. Writes REPORT_bridge.md and validation/bridge_steps.csv (pooled values only).
+Reads tables/table_02_meta_analysis.csv, data/sumstats_final.csv, data/harmonized/harmonized_response_ratios.csv (paper),
+the retained survey-unit table and joint-model fit summaries. Writes REPORT_bridge.md and validation/bridge_steps.csv.
 """
 import json, sys
 from pathlib import Path
@@ -89,12 +89,23 @@ for g, (short, full, name) in TAXA.items():
         for k, v in acc.items():
             if v: add(k, f"Paper's annual ratios: {LAB[k]}", g, R, pool([a for a, _ in v], [b for _, b in v]))
 
-# ---------------------------------------------------------------- step 3: joint model's survey data, same quantities
-from data import build
+# ---------------------------------------------------------------- step 3: retained survey data, same quantities
+# Use the retained source membership rows rather than D['cells']. The likelihood
+# stores each physical reference station once and gives it one home MPA for
+# indexing, but Arroyo Quemado serves both Campus Point and Naples. A
+# comparison-level descriptive ratio needs both memberships. Within any one
+# MPA/history, each physical survey unit is still counted only once.
+source = pd.read_parquet(USES)
 for g, (short, full, name) in TAXA.items():
-    D = build(USES, short, regions="three"); c = D["cells"].copy()
-    c["dens"] = c.y / (c.area * c.n)
-    sy = c.groupby(["MPA", "Source", "station", "status", "year", "T"], as_index=False).agg(y=("y", "sum"), A=("area", lambda a: float((a * c.loc[a.index, "n"]).sum())))
+    response = "Bio" if g == "kelp" else "Den"
+    c = source[(source.Taxa == short) & (source.Resp == response) & source.Source.ne("Landsat") & source.density.notna()].copy()
+    c["MPA"] = c.series_id.str.split("|").str[0]
+    c["station"] = c.Source + "|" + c.site
+    c["T"] = c.MPA_Start
+    assert not c.duplicated(["MPA", "unit_id"]).any(), f"duplicate physical unit within {g} comparison"
+    assert c.area.gt(0).all()
+    c["count"] = np.round(c.density * c.area)
+    sy = c.groupby(["MPA", "Source", "station", "status", "year", "T"], as_index=False).agg(y=("count", "sum"), A=("area", "sum"))
     sy["dens"] = sy.y / sy.A
     c0 = 0.5 * sy.dens[sy.dens > 0].min()
     for mult, tag in ((1.0, ""), (2.0, " (offset doubled)"), (0.5, " (offset halved)")):
@@ -109,7 +120,7 @@ for g, (short, full, name) in TAXA.items():
             h["after"] = h.year >= T; h["age"] = h.year - T
             for k, v in three(h).items(): acc[k].append(v)
         for k, v in acc.items():
-            if v: add("3" + k[1], f"Joint model's surveys as ratios: {LAB[k]}{tag}", g, "Den", pool([a for a, _ in v], [b for _, b in v]))
+            if v: add("3" + k[1], f"Retained surveys as ratios: {LAB[k]}{tag}", g, "Den", pool([a for a, _ in v], [b for _, b in v]))
 
 # ---------------------------------------------------------------- step 4-5: joint model
 def load(p):

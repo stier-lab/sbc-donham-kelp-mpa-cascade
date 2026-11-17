@@ -1,0 +1,120 @@
+{
+  "ok": true,
+  "taxon": "lob",
+  "family": "hurdle",
+  "curve": "piecewise",
+  "source_units": 11156,
+  "n_draws": 2,
+  "one_chain_seconds": 157.4850471019745,
+  "unaffected_mean_max_difference": 0.0,
+  "observed_all": {
+    "KFM": {
+      "n": 5280,
+      "zero_share": 0.8793560606060606,
+      "q99_count": 9.0
+    },
+    "LTER": {
+      "n": 1296,
+      "zero_share": 0.3773148148148148,
+      "q99_count": 60.049999999999955
+    },
+    "PISCO": {
+      "n": 4580,
+      "zero_share": 0.7910480349344978,
+      "q99_count": 10.0
+    }
+  },
+  "observed_unaffected": {
+    "KFM": {
+      "n": 3768,
+      "zero_share": 0.9278131634819533,
+      "q99_count": 3.0
+    },
+    "LTER": {
+      "n": 480,
+      "zero_share": 0.5208333333333334,
+      "q99_count": 49.20999999999998
+    },
+    "PISCO": {
+      "n": 2873,
+      "zero_share": 0.8687782805429864,
+      "q99_count": 6.0
+    }
+  },
+  "null_replicas": [
+    {
+      "all": {
+        "KFM": {
+          "n": 5280,
+          "zero_share": 0.9223484848484849,
+          "q99_count": 4.0
+        },
+        "LTER": {
+          "n": 1296,
+          "zero_share": 0.5501543209876543,
+          "q99_count": 39.049999999999955
+        },
+        "PISCO": {
+          "n": 4580,
+          "zero_share": 0.8655021834061135,
+          "q99_count": 6.0
+        }
+      },
+      "unaffected": {
+        "KFM": {
+          "n": 3768,
+          "zero_share": 0.921443736730361,
+          "q99_count": 4.0
+        },
+        "LTER": {
+          "n": 480,
+          "zero_share": 0.5166666666666667,
+          "q99_count": 53.679999999999836
+        },
+        "PISCO": {
+          "n": 2873,
+          "zero_share": 0.8646014618865298,
+          "q99_count": 6.0
+        }
+      }
+    },
+    {
+      "all": {
+        "KFM": {
+          "n": 5280,
+          "zero_share": 0.9024621212121212,
+          "q99_count": 6.0
+        },
+        "LTER": {
+          "n": 1296,
+          "zero_share": 0.5979938271604939,
+          "q99_count": 32.0
+        },
+        "PISCO": {
+          "n": 4580,
+          "zero_share": 0.8115720524017467,
+          "q99_count": 11.0
+        }
+      },
+      "unaffected": {
+        "KFM": {
+          "n": 3768,
+          "zero_share": 0.927547770700637,
+          "q99_count": 3.0
+        },
+        "LTER": {
+          "n": 480,
+          "zero_share": 0.5104166666666666,
+          "q99_count": 46.62999999999994
+        },
+        "PISCO": {
+          "n": 2873,
+          "zero_share": 0.8562478245736165,
+          "q99_count": 6.0
+        }
+      }
+    }
+  ],
+  "null_source_file": "null_source_smoke_lob.npz",
+  "null_source_sha256": "45135ca9cbb84c2edc11740203146f48f972747116305570fa2b1164802fdb1b"
+}

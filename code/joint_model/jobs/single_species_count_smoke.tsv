@@ -1,0 +1,3 @@
+sscount_lob_smoke.json	fit --taxa lob --no-paths --curve rw --count-obs nb --count-ppc 10 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+sscount_shp_smoke.json	fit --taxa shp --no-paths --curve rw --count-obs nb --count-ppc 10 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+sscount_kelp_smoke.json	fit --taxa kelp --no-paths --curve rw --count-obs nb --count-ppc 10 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11

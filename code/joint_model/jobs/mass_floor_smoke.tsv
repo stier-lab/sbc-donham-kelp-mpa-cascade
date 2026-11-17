@@ -1,0 +1,2 @@
+mass_floor_smoke_pur_gamma.json	fit --taxa pur --no-paths --mass --mass-drop LTER --mass-obs gamma --mass-ppc 5 --mass-holdout 101 --curve rw --seed 1 --cpus 1 --chains 1 --warmup 25 --samples 30 --depth 11
+mass_floor_smoke_pur_gamma_floor.json	fit --taxa pur --no-paths --mass --mass-drop LTER --mass-obs gamma_floor --mass-ppc 5 --mass-holdout 101 --curve rw --seed 1 --cpus 1 --chains 1 --warmup 25 --samples 30 --depth 11

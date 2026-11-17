@@ -3,14 +3,16 @@
 A "mass group" is a set of n animals (or plants) measured together whose mean mass is known:
   - a size pool (KFM and PISCO urchins, PISCO lobster, KFM kelp): animals measured at one site, date and zone.
     Taken from the integrated review's size_pool_inventory.csv (pool mean and number measured; no individual records);
-  - one survey unit whose counted animals were all sized on the same record (sheephead; LTER lobster; PISCO kelp
-    plants with stipe counts) or carry a recorded size-class mean (LTER urchins). Mean mass = biomass / density.
+  - one survey unit whose counted animals were sized on the same record (sheephead; LTER lobster; PISCO kelp
+    plants with stipe counts) or carry a recorded average length for a count group (LTER urchins). Mean mass =
+    biomass / density. For LTER urchins this is mass converted from average length, not the observed average of
+    individual masses, so the Gamma group-mean likelihood is only an approximation for those rows.
 Only animals measured at the station itself are used. Borrowed and calibrated sizes are left out: the model's station
 and region-year terms do the borrowing instead. LTER kelp is left out: LTER counts stipes and each stipe has a fixed
 converted mass, so it carries no information on mass per plant.
 
-Under a Gamma model for individual mass with shape k and mean M, the mean of n animals is Gamma(n k, mean M) exactly,
-so group means with n are all the likelihood needs.
+Under a Gamma model for individual mass with shape k and mean M, the mean of n observed individual masses is
+Gamma(n k, mean M) exactly. This does not hold exactly for converted group-average lengths, as in LTER urchins.
 """
 from pathlib import Path
 import numpy as np
@@ -19,6 +21,17 @@ from data import age_basis
 
 SAME_RECORD = {"same_record_fish_length", "same_record_lobster_length", "same_record_stipes", "same_quadrat_size_class_mean"}
 ZMAP = {"INNER": 0, "MID": 1, "OUTER": 2, "DEEP": 3, "OUTER MIDDLE": 2, "INMID": 1, "OUTMID": 2}
+URCHIN_MASS_COEF = {"S. purpuratus": (.00059, 2.870), "M. franciscanus": (.00059, 2.917)}
+
+
+def pisco_size_floor(groups, taxon):
+    """Mass at a conservative 24.5-mm edge below the PISCO 25-mm inclusion threshold; zero elsewhere."""
+    floor = np.zeros(len(groups), dtype=float)
+    if taxon in URCHIN_MASS_COEF:
+        a, b = URCHIN_MASS_COEF[taxon]
+        floor[groups.station.str.startswith("PISCO|").to_numpy()] = a * 24.5 ** b
+    assert np.all(groups["mean"].to_numpy() > floor), "group mean is outside shifted mass support"
+    return floor
 
 
 def inventory_path(uses_path):
@@ -44,7 +57,7 @@ def mass_groups(uses_path, taxon, inv_path=None, variant="main", drop=()):
     Preferred source: mass_groups.parquet from prep_mass.py (recomputed from source rows and checked against the
     integrated review; adds KFM sheephead roving-diver sizes, allometry-exponent variants and the >= 25 mm subset).
     variant: "main"; "b_lo" / "b_hi" (allometric exponent - 0.1 / + 0.1); "ge25" (urchins: only animals >= 25 mm
-    test diameter in KFM and LTER groups, the size range PISCO measures).
+    test diameter in KFM and LTER groups, matching the PISCO biomass-preparation filter).
     drop: programs, or "KFM-roving", whose mass groups are left out (sensitivities).
     Fallback when that file is absent: pool means from size_pool_inventory.csv and unit means from the survey-unit
     table (same values for every group both sources hold; no KFM sheephead, no variants)."""
@@ -121,10 +134,12 @@ def build_mass(uses_path, D, taxon, min_before=3, inv_path=None, variant="main",
     extra = dict(g_post=(g_year >= T_st[g.s.values]).astype(float), g_prot=st_prot[g.s.values], g_age=(g_year - T_st[g.s.values]).astype(float))
     if len(held):
         extra.update(h_s=held.s.values.astype(int), h_t=held.t.values.astype(int), h_n=held.n.values.astype(float),
-                     h_mean=held["mean"].values.astype(float), h_prog=prog[held.s.values], h_zone=held.zone.map(ZMAP).fillna(0).values.astype(int))
+                     h_mean=held["mean"].values.astype(float), h_prog=prog[held.s.values], h_zone=held.zone.map(ZMAP).fillna(0).values.astype(int),
+                     h_floor=pisco_size_floor(held, taxon))
     return dict(**extra, n_heldout=int(len(held)),
         mass_stations=[D["stations"][i] for i in keep], dens_index=keep, n_groups=int(len(g)),
         g_s=g.s.values.astype(int), g_t=g.t.values.astype(int), g_n=g.n.values.astype(float), g_mean=g["mean"].values.astype(float),
+        g_floor=pisco_size_floor(g, taxon),
         g_prog=prog[g.s.values], g_zone=g.zone.map(ZMAP).fillna(0).values.astype(int),
         st_prog=prog, st_mpa=st_mpa, st_prot=st_prot, st_region=np.asarray(D["st_region"])[keep],
         span_first=first, span_inside=inside, span=first + inside,

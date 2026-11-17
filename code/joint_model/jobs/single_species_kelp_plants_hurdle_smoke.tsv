@@ -1,0 +1,1 @@
+kelp_plants_hurdle_smoke.json	fit --taxa kelp --no-paths --curve piecewise --count-obs hurdle --count-ppc 10 --omit-station 'LTER|ABUR' --omit-station 'LTER|GOLB' --omit-station 'LTER|IVEE' --omit-station 'LTER|MOHK' --omit-station 'LTER|AQUE' --omit-station 'LTER|NAPL' --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11

@@ -1,0 +1,2 @@
+sskelp_hurdle_smoke.json	fit --taxa kelp --no-paths --curve rw --count-obs hurdle --count-ppc 10 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+sskelp_varyphi_smoke.json	fit --taxa kelp --no-paths --curve rw --count-obs hurdle_varyphi --count-ppc 10 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11

@@ -1,0 +1,2 @@
+mass_floor_pur_rw_h101_gamma_floor_probe.json	fit --taxa pur --no-paths --mass --mass-drop LTER --mass-obs gamma_floor --mass-ppc 5 --mass-holdout 101 --curve rw --seed 1 --cpus 1 --chains 1 --warmup 500 --samples 1000 --thin 2 --depth 11
+mass_floor_red_rw_h101_gamma_floor_probe.json	fit --taxa red --no-paths --mass --mass-drop LTER --mass-obs gamma_floor --mass-ppc 5 --mass-holdout 101 --curve rw --seed 1 --cpus 1 --chains 1 --warmup 500 --samples 1000 --thin 2 --depth 11

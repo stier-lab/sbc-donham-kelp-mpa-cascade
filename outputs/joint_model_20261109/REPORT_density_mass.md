@@ -107,7 +107,7 @@ Average shift in log mean mass from the exponent change (it moves levels a lot a
 
 ### 5.2 One size definition for urchins (25 mm and larger)
 
-PISCO counts and measures urchins of 25 mm and up; KFM and LTER count all sizes. These fits put KFM and LTER on the PISCO definition: mean mass from measured animals of 25 mm and up, and density scaled by the share of measured animals of 25 mm and up at that station and year. Shares of measured animals at 25 mm and up: M. franciscanus KFM 83%; M. franciscanus LTER 97%; S. purpuratus KFM 56%; S. purpuratus LTER 88%.
+The PISCO swath count protocol is for conspicuous urchins of roughly 25 mm and up, but its exact boundary still needs checking. The received PISCO size file also contains smaller animals, which biomass preparation excludes. KFM and LTER counts and size summaries include smaller animals. This sensitivity puts their mass and density on the 25 mm and up definition, scaling density by the measured share at that station and year. The measured share is an estimate, not an observed size threshold for every counted urchin. Shares of measured animals at 25 mm and up: M. franciscanus KFM 83%; M. franciscanus LTER 97%; S. purpuratus KFM 56%; S. purpuratus LTER 88%.
 
 | Taxon | Change | Density | Mean mass | Biomass | Shift in biomass effect | Converged |
 |---|---|---|---|---|---|---|

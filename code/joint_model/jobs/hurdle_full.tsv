@@ -1,0 +1,4 @@
+hurdle_pur_rw_s1.json	fit --taxa pur --no-paths --count-obs hurdle --curve rw --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --count-ppc 50
+hurdle_pur_pw_s1.json	fit --taxa pur --no-paths --count-obs hurdle --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --count-ppc 50
+hurdle_red_rw_s1.json	fit --taxa red --no-paths --count-obs hurdle --curve rw --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --count-ppc 50
+hurdle_red_pw_s1.json	fit --taxa red --no-paths --count-obs hurdle --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --count-ppc 50

@@ -1,0 +1,7 @@
+ssfollow_smoke_lob_hurdle.json	fit --taxa lob --no-paths --pretrend --curve rw --count-obs hurdle --count-ppc 5 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+ssfollow_smoke_lob_hurdle_varyphi.json	fit --taxa lob --no-paths --pretrend --curve rw --count-obs hurdle_varyphi --count-ppc 5 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+ssfollow_smoke_lob_hold.json	fit --taxa lob --no-paths --pretrend --curve rw --count-obs hurdle_varyphi --count-holdout 103 --count-holdout-draws 5 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+ssfollow_smoke_shp_hurdle.json	fit --taxa shp --no-paths --pretrend --curve rw --count-obs hurdle --count-ppc 5 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+ssfollow_smoke_shp_hurdle_varyphi.json	fit --taxa shp --no-paths --pretrend --curve rw --count-obs hurdle_varyphi --count-ppc 5 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+ssfollow_smoke_shp_hold.json	fit --taxa shp --no-paths --pretrend --curve rw --count-obs hurdle_varyphi --count-holdout 103 --count-holdout-draws 5 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+ssfollow_smoke_kelp_bridge.json	fit --taxa kelp --no-paths --curve rw --count-obs hurdle_varyphi --level-bridge 3 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11

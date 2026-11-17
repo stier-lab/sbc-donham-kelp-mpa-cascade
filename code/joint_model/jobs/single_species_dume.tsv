@@ -1,0 +1,8 @@
+ssdume_lob_rw_all.json	fit --taxa lob --no-paths --pretrend --curve rw --count-obs nb --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+ssdume_lob_rw_omit.json	fit --taxa lob --no-paths --pretrend --curve rw --count-obs nb --omit-mpa 'Point Dume SMCA' --omit-mpa 'Point Dume SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+ssdume_lob_pw_all.json	fit --taxa lob --no-paths --pretrend --curve piecewise --count-obs nb --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+ssdume_lob_pw_omit.json	fit --taxa lob --no-paths --pretrend --curve piecewise --count-obs nb --omit-mpa 'Point Dume SMCA' --omit-mpa 'Point Dume SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+ssdume_shp_rw_all.json	fit --taxa shp --no-paths --pretrend --curve rw --count-obs nb --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+ssdume_shp_rw_omit.json	fit --taxa shp --no-paths --pretrend --curve rw --count-obs nb --omit-mpa 'Point Dume SMCA' --omit-mpa 'Point Dume SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+ssdume_shp_pw_all.json	fit --taxa shp --no-paths --pretrend --curve piecewise --count-obs nb --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+ssdume_shp_pw_omit.json	fit --taxa shp --no-paths --pretrend --curve piecewise --count-obs nb --omit-mpa 'Point Dume SMCA' --omit-mpa 'Point Dume SMR' --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11

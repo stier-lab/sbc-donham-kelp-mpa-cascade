@@ -127,6 +127,22 @@ for p in sorted((V / "c_loo").glob("can_loo_*.json")):
 status["C7 leave one MPA out"] = "INCOMPLETE" if len(shifts) < 18 else "FAIL" if rev else "PASS"
 L += ["", f"{len(shifts)} of 18 done; largest shift {max(map(abs, shifts)) if shifts else float('nan'):.2f}. **{status['C7 leave one MPA out']}.**", ""]
 
+L += ["## Predictive check of canopy absence and positive density", "",
+      "This diagnostic was named in the canopy plan but no pass threshold was set before fitting. It is reported without promoting the model.", "",
+      "| Statistic | Observed | Random walk replicate 90% interval | Independent-increment replicate 90% interval |",
+      "|---|---:|---:|---:|"]
+ppc = {c: fit(f"spring_{c}_ppc") for c in PRI}
+stats = sorted(set().union(*(set((r or {}).get("canopy_ppc", {}).get("can", {})) for r in ppc.values())))
+for name in stats:
+    entry = [((ppc[c] or {}).get("canopy_ppc", {}).get("can", {}) or {}).get(name) for c in PRI]
+    observed = next((v["observed"] for v in entry if v), None)
+    interval = ["—" if v is None else f"{v['rep_q05']:.3f} to {v['rep_q95']:.3f}" for v in entry]
+    L.append(f"| {name.replace('|', ', ')} | {'—' if observed is None else f'{observed:.3f}'} | {interval[0]} | {interval[1]} |")
+status["C9 canopy predictive diagnostic"] = "REPORTED" if all(ppc.values()) else "NOT RUN"
+if not stats:
+    L.append("| No predictive fit available yet | — | — | — |")
+L.append("")
+
 head = ["# Landsat kelp canopy as its own response", "",
         "Rules and limits on inference were fixed in `CANOPY_PLAN.md` before the full runs. Review only; nothing is adopted. Effects are log "
         "changes in spring canopy density ten years after designation (18 frozen comparisons, 48 polygons, 1984-2021); intervals are 90%.", "",

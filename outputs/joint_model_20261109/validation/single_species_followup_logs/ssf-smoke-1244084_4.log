@@ -1,0 +1,1 @@
+RUN hpc-05 2026-11-16T07:06:11-08:00 :: ssfollow_smoke_shp_hurdle_varyphi.json :: fit --taxa shp --no-paths --pretrend --curve rw --count-obs hurdle_varyphi --count-ppc 5 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11

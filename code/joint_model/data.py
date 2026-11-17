@@ -36,7 +36,8 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
     """
     u = pd.read_parquet(uses_path)
     # Kelp has no density series in the review table: its diver counts sit on the biomass rows (KFM and PISCO count
-    # plants, LTER counts stipes; program baselines absorb the difference in level). Exploratory use only.
+    # plants, LTER counts stipes. Separate program baselines allow a level difference but do not
+    # establish that stipes per plant is constant over time). Exploratory use only.
     resp = "Bio" if taxon == "M. pyrifera" else "Den"
     u = u[(u.Resp == resp) & (u.Taxa == taxon) & (u.Source != "Landsat") & u.density.notna()].copy()
     u["MPA"] = u.series_id.str.split("|").str[0]
@@ -97,9 +98,11 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
         units.loc[m, "count"] = pisco_cap; capped = int(m.sum())
     adjusted = 0
     if size25 is not None and taxon in ("S. purpuratus", "M. franciscanus"):
-        # Common density definition (design 4.2, sensitivity): PISCO counts urchins >= 25 mm only, KFM and LTER count
-        # all sizes. A KFM or LTER count of all sizes has mean (density >= 25 mm) * area / q, where q is the share of
-        # measured animals >= 25 mm, so the unit's area is divided by q. q comes from the station-year when at least
+        # Approximate common-size sensitivity: PISCO swaths target conspicuous urchins around 25 mm and up, but the
+        # exact count cutoff is unresolved. KFM and LTER counts include smaller animals. We assume a KFM/LTER
+        # all-size count has mean (density >= 25 mm) * area / q, where q is the measured share >= 25 mm, so the
+        # unit's area is divided by q. This assumption is tested, not imposed on the main fit. q comes from the
+        # station-year when at least
         # 30 animals were measured there, otherwise from all years at that station, otherwise from the program.
         q = pd.read_csv(size25); q = q[q.Taxa == taxon].copy(); q["station"] = q.Source + "|" + q.site
         sy = q[q.n >= 30].set_index(["station", "year"]).share25
@@ -126,11 +129,26 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
     cells["visit"] = cells.station + "|" + cells.date.astype(str)
     visits = sorted(cells.visit.unique()); v_ix = {v: i for i, v in enumerate(visits)}
     st = home.loc[stations]
-    # before-after status per MPA: >= min_before years before designation with both roles observed
-    sy = cells.drop_duplicates(["station", "year"])
+    # A physical reference station can serve two MPAs. Keep its observation
+    # once, but retain every comparison membership for the optional local
+    # cluster drift. Equal weights prevent an alphabetical home-MPA choice
+    # from assigning the entire local trajectory to one comparison.
+    memberships = u[["station", "MPA"]].drop_duplicates()
+    memberships = memberships[memberships.station.isin(stations) & memberships.MPA.isin(mpas)]
+    cluster_weights = np.zeros((len(stations), len(mpas)), dtype=float)
+    for row in memberships.itertuples(index=False):
+        cluster_weights[s_ix[row.station], m_ix[row.MPA]] = 1.0
+    assert np.all(cluster_weights.sum(1) > 0), "station without MPA membership"
+    cluster_weights /= cluster_weights.sum(1, keepdims=True)
+    assert all(len({reg[m] for m in memberships[memberships.station.eq(s)].MPA}) == 1 for s in stations), \
+        "shared reference station crosses proposed model regions"
+    # Before-after eligibility uses the comparison membership table, before
+    # physical reference units are deduplicated for the likelihood. Otherwise
+    # a shared reference can disappear from one MPA's baseline count.
+    sy = u.drop_duplicates(["MPA", "station", "year"])
     ba = {}
     for m in mpas:
-        d = sy[(sy.MPA == m) & (sy.year < sy["T"])]
+        d = sy[(sy.MPA == m) & (sy.year < sy.MPA_Start)]
         both = d.groupby("year").status.nunique()
         ba[m] = int((both == 2).sum() >= min_before)
     zone_ix = cells.zone.map({"none": 0, "INNER": 0, "MID": 1, "OUTER": 2, "DEEP": 3}).values
@@ -142,6 +160,7 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
     span_inside = ((yy > span["min"].values[None, :]) & (yy <= span["max"].values[None, :])).astype(float)
     D = dict(
         span_first=span_first, span_inside=span_inside, stations_removed=int(removed), relabelled=relabelled, units_capped=capped, units_size25_adjusted=adjusted,
+        unit_id=units.unit_id.astype(str).values,
         unit_station=units.station.map(s_ix).values, unit_year=units.year.values.astype(int), unit_area=units.area.values.astype(float),
         taxon=taxon, stations=stations, mpas=mpas, programs=programs, regions=regions, years=years, knots=KNOTS,
         y=units["count"].values.astype(int), unit_cell=units.cell.values, unit_prog=units.Source.map(p_ix).values,
@@ -150,6 +169,7 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
         zone=zone_ix, month=(cells.month - 1).values.astype(int),
         obs_prog=cells.Source.map(p_ix).values,
         st_prog=st.Source.map(p_ix).values, st_mpa=st.MPA.map(m_ix).values,
+        st_cluster_weights=cluster_weights,
         st_region=st.MPA.map(reg).map(r_ix).values, st_prot=(st.status == "mpa").values.astype(float),
         after=(cells.year >= cells["T"]).values.astype(float) * (cells.status == "mpa").values.astype(float),
         prot=(cells.status == "mpa").values.astype(float), age=age,

@@ -122,10 +122,15 @@ def attach_counts(D, y):
     """Sufficient statistics of unit counts y: cell totals, and distinct (count, program) pairs with multiplicity."""
     y = np.asarray(y)
     uq, mult = np.unique(np.stack([y, D["unit_prog"]], 1), axis=0, return_counts=True)
+    uc, cell_mult = np.unique(np.stack([y, D["unit_cell"]], 1), axis=0, return_counts=True)
+    count_center = np.array([np.log1p(np.median(y[D["unit_prog"] == pi]))
+                             for pi in range(len(D["programs"]))])
     D.update(cell_y=np.bincount(D["unit_cell"], weights=y, minlength=len(D["log_area"])),
              cell_nzero=np.bincount(D["unit_cell"], weights=(y == 0).astype(float), minlength=len(D["log_area"])),
              cell_npos=np.bincount(D["unit_cell"], weights=(y > 0).astype(float), minlength=len(D["log_area"])),
              uniq_y=uq[:, 0].astype(float), uniq_prog=uq[:, 1], uniq_mult=mult.astype(float),
+             uniq_cell_y=uc[:, 0].astype(float), uniq_cell_ix=uc[:, 1].astype(int),
+             uniq_cell_mult=cell_mult.astype(float), logcount_center=count_center,
              prog_units=np.bincount(D["unit_prog"], minlength=len(D["programs"])).astype(float))
     return D
 
@@ -156,7 +161,7 @@ def fit(D, B, y, curve="rw", shock=True, warmup=600, samples=600, chains=4, seed
     return mc, time.time() - t0, D, kw, ex
 
 
-def summarize(mc, ex, keys=KEYS):
+def summarize(mc, ex, keys=KEYS, depth=10):
     from numpyro.diagnostics import summary
     grouped = mc.get_samples(group_by_chain=True)
     s = summary({k: v for k, v in grouped.items() if k in keys}, prob=0.9, group_by_chain=True)
@@ -174,6 +179,7 @@ def summarize(mc, ex, keys=KEYS):
     pc["potential_energy"] = np.asarray(ex["potential_energy"]).mean(1).round(1).tolist()
     pc["step_size"] = np.asarray(ex["adapt_state.step_size"])[:, -1].round(5).tolist()
     pc["mean_leapfrog_steps"] = np.asarray(ex["num_steps"]).mean(1).round(0).tolist()
+    pc["fraction_at_tree_depth_ceiling"] = (np.asarray(ex["num_steps"]) == 2 ** depth - 1).mean(1).round(4).tolist()
     pc["divergences"] = np.asarray(ex["diverging"]).sum(1).tolist()
     out["per_chain"] = pc
     return out
@@ -287,7 +293,7 @@ def main():
         name = a.name or f"sim_{tag}_{a.scenario}_{a.curve}_seed{a.seed}"
         y, truth = simulate(D, B, a.scenario, a.seed, a.truth, a.trend, a.trend_sd)
         mc, secs, D2, kw, ex = fit(D, B, y, **opts)
-        full = summarize(mc, ex)
+        full = summarize(mc, ex, depth=a.depth)
         res = {k: full[k] for k in ("E10", "sigma_drift", "sigma_drift_region", "g_knots", "tau_D", "tau_L", "sigma_shock", "rho", "sigma_process", "sigma_region_year",
                                     "sigma_visit", "inv_sqrt_phi", "mu_lambda", "divergences", "worst_rhat", "min_neff") if k in full}
         res["truth"] = truth; res["scenario"] = a.scenario; res["truth_set"] = a.truth
@@ -299,7 +305,7 @@ def main():
         kind = "placebo" if (a.placebo_year or a.space_placebo_seed is not None) else "fit"
         name = a.name or f"{kind}_{tag}_{a.curve}{'_noshock' if a.no_shock else ''}{'_leveldev' if a.level_dev else ''}"
         mc, secs, D2, kw, ex = fit(D, B, D["y"], **opts)
-        res = summarize(mc, ex)
+        res = summarize(mc, ex, depth=a.depth)
         res["mpas"] = D["mpas"]; res["mpa_before_after"] = D["mpa_ba"].tolist(); res["years"] = D["years"].tolist()
         post = mc.get_samples(); e10 = np.asarray(post["E10"])
         res["E10_prob_negative"] = float((e10 < 0).mean()); res["E10_prob_beyond_0.22"] = float((np.abs(e10) > 0.223).mean())

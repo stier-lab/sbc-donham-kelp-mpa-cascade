@@ -165,9 +165,11 @@ def main():
         L += ["Average shift in log mean mass from the exponent change (it moves levels a lot and contrasts little): "
               + "; ".join(f"{t} {v['minus']:+.2f} / {v['plus']:+.2f}" for t, v in chk["exponent_shift_log_mean"].items()) + ".", ""]
     L += block("5.2 One size definition for urchins (25 mm and larger)",
-               "PISCO counts and measures urchins of 25 mm and up; KFM and LTER count all sizes. These fits put KFM and LTER on the "
-               "PISCO definition: mean mass from measured animals of 25 mm and up, and density scaled by the share of measured animals "
-               "of 25 mm and up at that station and year."
+               "The PISCO swath count protocol is for conspicuous urchins of roughly 25 mm and up, but its exact boundary "
+               "still needs checking. The received PISCO size file also contains smaller animals, which biomass preparation "
+               "excludes. KFM and LTER counts and size summaries include smaller animals. This sensitivity puts their mass "
+               "and density on the 25 mm and up definition, scaling density by the measured share at that station and year. "
+               "The measured share is an estimate, not an observed size threshold for every counted urchin."
                + (" Shares of measured animals at 25 mm and up: " + "; ".join(f"{k.replace('|', ' ')} {v['animal_weighted_share']:.0%}" for k, v in chk["share25"].items()) + "." if chk else ""),
                [(g, "25 mm and up, " + c, f"mx_{g}_{k}_ge25", main_fit(F, g, c)) for g in ("pur", "red") for c, k in (("rw", "rw"), ("piecewise", "pw"))])
     L += block("5.3 LTER urchin sizes are group means",

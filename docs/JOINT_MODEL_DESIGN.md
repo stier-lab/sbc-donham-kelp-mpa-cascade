@@ -1,6 +1,6 @@
 # Joint hierarchical model: architecture, priors and assumptions (v2)
 
-Status: design v2, 2026-11-09. No model has been fitted. Nothing here changes the frozen paper pipeline or the integrated review.
+Status: historical design v2, written 2026-11-09 before the review fits. For current validation and unresolved choices, use `docs/JOINT_MODEL_READINESS_20261113.md`. Nothing here changes the frozen paper pipeline or the integrated review.
 Evidence: `outputs/joint_model_design_20261109/` (data profile, `profile_joint_model_data.py`) and
 `design_checks.json` (`code/tools/check_joint_model_design.py`). All checks use density histories from the integrated review.
 
@@ -12,7 +12,7 @@ Evidence: `outputs/joint_model_design_20261109/` (data profile, `profile_joint_m
 | 2 | MPA effects independent given the model | A **protected × year shock shared across MPAs** | Detrended post-protection residuals correlate between MPAs: mean r = 0.05 (red urchin), 0.07 (lobster), 0.10 (sheephead), −0.02 (purple urchin). With 13 MPAs, r = 0.05–0.10 inflates the variance of a pooled annual mean 1.6–2.2×. Ignoring it makes pooled intervals too narrow. |
 | 3 | AR(1) with one ρ prior, N(0.3, 0.3), read off the data | **AR(1) process plus white noise, taxon-specific ρ**, program-specific noise | Lag-1 autocorrelation: purple urchin 0.49, red urchin 0.25, sheephead 0.07, lobster −0.12. By program: KFM 0.32, LTER 0.31, PISCO 0.02. PISCO histories are dominated by sampling noise (median 4 transects per visit). A single ρ is wrong, and the white-noise share differs by program. |
 | 4 | Lognormal lengths, allometry priors "from published SEs" | **Mean mass modelled directly** (Gamma likelihood on individual mass, mean-parameterized); allometry fixed, exponent varied in a sensitivity | Biomass needs the arithmetic mean mass. A mean-parameterized likelihood estimates it consistently even when sizes are bimodal (KFM). The repository stores allometry coefficients without standard errors, so v1's prior had no source. Exponent uncertainty barely matters for contrasts (§4.2). |
-| 5 | "Density" treated as one quantity | **Density is defined per program**, with an optional common ≥25 mm definition | PISCO counts and measures urchins ≥25 mm only; KFM and LTER count all sizes. Recruitment pulses enter KFM density and not PISCO density. |
+| 5 | "Density" treated as one quantity | **Density is defined per program**, with an optional common ≥25 mm definition | The PISCO swath protocol targets conspicuous urchins of roughly 25 mm and up, while the received size file includes smaller animals that biomass preparation excludes. KFM and LTER include smaller animals in their count and size summaries. The exact PISCO count boundary remains to be checked. |
 | 6 | Visit effect "only identified with multiple visits" | Visit term is the white-noise component for every visit | It is identified from the autocovariance of long series (KFM has 18–21 before-years), not only from repeat visits. v1 was wrong on this. |
 | 7 | Units aggregated to visits | Aggregated to **visit × zone** | Negative-binomial sums are exact only when units share a mean. Zones differ. |
 | 8 | Siting difference λ centred on zero | **Mean siting difference estimated** from MPAs with before data; post-only MPAs get a free intercept | A non-zero mean is Bob Miller's siting concern. The model can estimate it directly instead of assuming it away. |
@@ -23,7 +23,7 @@ Evidence: `outputs/joint_model_design_20261109/` (data profile, `profile_joint_m
 
 Checked and dropped: a "take allowed" covariate. Where recorded, no retained MPA allows lobster or urchin take (`mpa_metadata.csv`). The record is blank for 14 of 22 MPAs; fill those before relying on it.
 
-Not verified (the connection to Adrian's computer dropped): whether PISCO swath counts were subsampled in the field and scaled up. If they were, the negative binomial must use the area actually searched (§6, item 13).
+Source check completed: PISCO spatially subsampled dense urchins and extrapolated counts to the full transect. The delivered files do not identify the area actually searched, so the count likelihood cannot use the unobserved raw count and searched area. The cap-90 and cap-30 bounds preserve density and changed the rounded ten-year urchin estimates by at most 0.02 log units in the initial fits, but they do not validate count uncertainty (see `outputs/joint_model_20261109/REPORT.md`, gate 7).
 
 ## 1. Estimands
 
@@ -155,7 +155,7 @@ Not testable here; stated and bounded:
 10. **Missing at random** given station, year, region, month.
 11. **Stable survey footprint within station × zone.**
 12. **No spillover** to references (if present, effects are biased toward zero).
-13. **Counts are complete counts of the stated area.** Unverified for PISCO swaths, where the field protocol may allow subsampling dense species. If the delivered counts were scaled up, use the searched area and raw count.
+13. **Counts are complete counts of the stated area.** This assumption fails for some dense PISCO urchin swaths: the protocol permits spatial subsampling and extrapolation. The delivered data lack searched area and unscaled count. Use the cap-based bounds as a sensitivity, and retain the observation-model limitation in any interpretation of urchin effects.
 14. **Each protected station represents its MPA.** With one station per MPA this is an assumption, not a result.
 15. **Allometry form** holds across sites and years.
 

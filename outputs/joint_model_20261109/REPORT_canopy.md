@@ -18,6 +18,7 @@ Input check: the quarterly table reproduces Tom Bell's delivered annual-maximum 
 | C4 shuffled labels: interval calibration (R1b) | FAIL |
 | C5 time placebo | PASS |
 | C7 leave one MPA out | PASS |
+| C9 canopy predictive diagnostic | REPORTED |
 
 ## Main result: spring canopy (January-June quarters), all depths, flat baseline
 
@@ -102,4 +103,19 @@ Intervals covering zero: random walk 4 of 4, independent increments 4 of 4 (rule
 | Swamis SMCA | +0.58 [+0.04, +1.15] | +0.09 |
 
 18 of 18 done; largest shift 0.14. **PASS.**
+
+## Predictive check of canopy absence and positive density
+
+This diagnostic was named in the canopy plan but no pass threshold was set before fitting. It is reported without promoting the model.
+
+| Statistic | Observed | Random walk replicate 90% interval | Independent-increment replicate 90% interval |
+|---|---:|---:|---:|
+| absent_share, all | 0.173 | 0.162 to 0.184 | 0.162 to 0.185 |
+| absent_share, protected_after | 0.108 | 0.098 to 0.136 | 0.096 to 0.140 |
+| absent_share, protected_before | 0.161 | 0.131 to 0.168 | 0.129 to 0.169 |
+| absent_share, reference_after | 0.156 | 0.159 to 0.200 | 0.163 to 0.201 |
+| absent_share, reference_before | 0.215 | 0.186 to 0.222 | 0.189 to 0.223 |
+| positive_log_q05, all | -6.087 | -5.848 to -5.513 | -5.849 to -5.526 |
+| positive_log_q95, all | 0.437 | 0.913 to 1.163 | 0.908 to 1.204 |
+| positive_log_sd, all | 2.030 | 2.013 to 2.143 | 2.003 to 2.142 |
 

@@ -1,0 +1,9 @@
+roster,family,curve,units,rhat,divergences,max_depth_fraction,missed,out_of,missed_labels
+all programs,nb,rw,13940,1.0021,0,0.0,7,9,"zero_share|KFM, q99_count|KFM, zero_share|LTER, q99_count|LTER, mixed_visit_share|LTER, zero_share|PISCO, q99_count|PISCO"
+all programs,hurdle,rw,13940,1.0042,0,0.0,2,9,"mixed_visit_share|KFM, q99_count|LTER"
+all programs,hurdle_varyphi,rw,13940,1.0036,0,0.0,2,9,"mixed_visit_share|LTER, q99_count|PISCO"
+plants only,nb,rw,11660,1.0085,0,0.0,4,6,"zero_share|KFM, q99_count|KFM, zero_share|PISCO, q99_count|PISCO"
+all programs,nb,piecewise,13940,1.0032,0,0.0,7,9,"zero_share|KFM, q99_count|KFM, zero_share|LTER, q99_count|LTER, mixed_visit_share|LTER, zero_share|PISCO, q99_count|PISCO"
+all programs,hurdle,piecewise,13940,1.0033,0,0.0003,1,9,q99_count|LTER
+all programs,hurdle_varyphi,piecewise,13940,1.0073,0,0.001,3,9,"mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO"
+plants only,nb,piecewise,11660,1.0097,0,0.0,4,6,"zero_share|KFM, q99_count|KFM, zero_share|PISCO, q99_count|PISCO"

@@ -1,0 +1,2 @@
+depth_lob_pw_a95.json	fit --taxa lob --mass --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 10 --accept 0.95
+depth_lob_pw_a99.json	fit --taxa lob --mass --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 10 --accept 0.99

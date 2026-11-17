@@ -1,0 +1,29 @@
+# Urchin count-dispersion trial
+
+Written 13 November 2026 before this alternative is fitted. Review only. Keep the retained units, researcher exclusions, survey areas, both curve priors and model response structure fixed.
+
+## Reason for the trial
+
+The original negative-binomial fits underpredict empty units and overpredict high counts. The hurdle likelihood improves empty-unit prediction for red urchins but still overpredicts the upper count tail. A source-level check conditioned on the total count within each site/date/zone/area group found that the fitted model spreads high counts among repeated units more than the observations do in KFM, LTER and PISCO. This pattern suggests that one dispersion parameter per program may be inadequate.
+
+## Candidate and comparator
+
+Keep the hurdle zero process and let the positive-count negative-binomial dispersion increase or decrease with expected unit count. The proposed form was `log(phi_cell) = log(phi_p) + slope_p * log1p(mu_cell)`, with a zero-centered normal prior on each slope. Zero slope reproduces the existing hurdle model. Fit the candidate and the existing hurdle model to exactly the same units under the random-walk and independent-increment response curves. The extra slope is a measurement property, not a protection term.
+
+**Implementation detail to retain in the record:** the fitted code centers `log1p(mu_cell)` at `log1p` of the program's median observed count before applying the slope, so `phi_p` describes dispersion near a typical observed count. It also clips the slope contribution to ±8 for numerical stability. These details were added during implementation and change the joint prior on intercept and slope relative to the uncentered expression above; they must be reported when interpreting the trial. They do not change the retained observations or the zero-slope comparison with the existing hurdle model.
+
+First verify likelihood arithmetic independently and run a small compile-and-predict smoke test. Then use four-chain full fits with the same warmup, samples and count predictive draws as the existing comparison. Check convergence, the source-statistic gate, empty-unit share, upper 99th percentile and mixed visits by program. Also check observed/predicted within-visit conditional variance across count quartiles. Report differences in latent protection estimates but do not choose the likelihood by effect direction or interval width.
+
+The hurdle `E10_total` is a latent-intensity effect, not an observed-density effect. If the candidate passes the survey checks, derive the observed-count protection effect and repeat known-zero calibration and held-out prediction before considering it for the paper. A lower count of predictive misses alone is insufficient. Do not update the manuscript or main pipeline from this trial.
+
+## Execution record
+
+The independent SciPy likelihood and expected-count calculations match the new cell-specific implementation. A one-chain, short-run software smoke (job `1237969`) completed and its nine observed diagnostic values match the source-unit audit; its R-hat of 1.22 cannot support inference. The original negative-binomial branch still matches the single-taxon likelihood for all five taxa under both curve priors. Batch job `1237999` also passed the independent size and canopy likelihood checks.
+
+The matched NB/hurdle comparison has now finished. All eight full fits pass the source-statistic and basic convergence checks. Across the four hurdle fits, all 12 empty-unit checks fall within the replicated 90% range, while all 12 upper-count-tail observations fall below it. This is a consistent remaining mismatch across both urchins, all three programs and both curve priors. The new dispersion candidate addresses that measurement pattern; its protection estimates are not a selection criterion.
+
+Four full candidate fits are job `1237988`, using the same two urchins, two curve priors, 3,000 warmup steps, 6,000 samples, four chain processes and 50 count-predictive draws per chain as the completed hurdle comparison. The isolated staged code lives under `/home/hpc-scratch/astier/mpa-joint-varyphi`; task-list SHA-256 `318aaf15c1f2e92269aebb247025df59299426b4760f981e8a968b2572554d2c`. The staged `run.py`, `run_multi.py` and `model_multi.py` hashes were checked against the local files before submission. A later local runner edit adds an exact tree-depth diagnostic; it is not in this active job snapshot. No result is interpreted until source agreement, convergence and the same survey predictive checks are reviewed.
+
+The baseline parity suite run from an interactive SSH session matched all five single-taxon density likelihoods under both curve priors, but the session ran out of memory while starting the mass checks. This was a test-environment failure. Batch job `1237999` with 32 GB then passed all density parity, independent mass-likelihood and independent canopy-likelihood checks. The candidate fits use separate four-chain jobs with 24 GB each and have not reported memory errors.
+
+All four candidate fits completed. They match the same retained units and source count summaries as the NB and hurdle comparators; R-hat is at most 1.009, minimum effective sample at least 846 and there are no divergences. Across both taxa, three programs and two curve priors, the candidate brings all 12 empty-unit checks inside the replicated 90% ranges but still misses eight of 12 upper-count-tail checks and four of 12 mixed-visit checks. Purple PISCO upper tails remain too high in both priors, while red KFM tails are slightly too low. The candidate therefore fails the observed count gate. Per the prewritten held-out plan, do not launch its 24-fit paired holdout batch to rescue it. No count likelihood has been chosen; see `REPORT_varyphi_trial.md` and `validation/varyphi_trial_detail.csv`.

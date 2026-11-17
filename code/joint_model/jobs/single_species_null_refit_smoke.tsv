@@ -1,0 +1,1 @@
+null_refit_smoke_lob.json	simulate --taxa lob --no-paths --scenario nopaths --sim-strict-null --null-source /home/hpc-scratch/astier/mpa-posterior-null-source-20261116/out/smoke/null_source_smoke_lob.npz --null-index 0 --count-obs hurdle --pretrend --curve piecewise --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11

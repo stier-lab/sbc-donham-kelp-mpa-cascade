@@ -1,0 +1,7 @@
+ssnull_kelp_rw_s108_flat_repair.json	simulate --taxa kelp --no-paths --sim-strict-null --scenario nopaths --curve rw --sim-pretrend 0.5 0.3 --seed 108 --cpus 4 --chains 4 --warmup 3000 --samples 3000 --depth 12
+ssnull_kelp_rw_s110_flat_repair.json	simulate --taxa kelp --no-paths --sim-strict-null --scenario nopaths --curve rw --sim-pretrend 0.5 0.3 --seed 110 --cpus 4 --chains 4 --warmup 3000 --samples 3000 --depth 12
+ssnull_kelp_rw_s110_pretrend_repair.json	simulate --taxa kelp --no-paths --sim-strict-null --scenario nopaths --curve rw --sim-pretrend 0.5 0.3 --pretrend --seed 110 --cpus 4 --chains 4 --warmup 3000 --samples 3000 --depth 12
+ssnull_kelp_rw_s111_flat_repair.json	simulate --taxa kelp --no-paths --sim-strict-null --scenario nopaths --curve rw --sim-pretrend 0.5 0.3 --seed 111 --cpus 4 --chains 4 --warmup 3000 --samples 3000 --depth 12
+ssnull_kelp_rw_s115_pretrend_repair.json	simulate --taxa kelp --no-paths --sim-strict-null --scenario nopaths --curve rw --sim-pretrend 0.5 0.3 --pretrend --seed 115 --cpus 4 --chains 4 --warmup 3000 --samples 3000 --depth 12
+ssnull_kelp_piecewise_s108_flat_repair.json	simulate --taxa kelp --no-paths --sim-strict-null --scenario nopaths --curve piecewise --sim-pretrend 0.5 0.3 --seed 108 --cpus 4 --chains 4 --warmup 3000 --samples 3000 --depth 12
+ssnull_kelp_piecewise_s111_pretrend_repair.json	simulate --taxa kelp --no-paths --sim-strict-null --scenario nopaths --curve piecewise --sim-pretrend 0.5 0.3 --pretrend --seed 111 --cpus 4 --chains 4 --warmup 3000 --samples 3000 --depth 12

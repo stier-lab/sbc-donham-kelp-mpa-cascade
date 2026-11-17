@@ -140,7 +140,8 @@ def latent(D, curve="rw", shock=True, centered=True, level_dev=False, marg_b=Tru
         s_c = numpyro.sample("sigma_cluster", HN(0.3))
         chi = jnp.cumsum(s_c * numpyro.sample("z_cluster", dist.Normal(0, 1).expand([M, T])), axis=1)
         chi = chi - chi.mean(1, keepdims=True)
-        local = chi[m].T
+        w = jnp.asarray(D.get("st_cluster_weights", jnp.eye(M)[m]))
+        local = chi.T @ w.T
     if station_trend:
         # Station slope: every station may drift on its own (log units per decade), so that one station's long-run
         # drift is not read as a protection effect unless protected stations depart from the spread of all stations.
@@ -160,7 +161,7 @@ def latent(D, curve="rw", shock=True, centered=True, level_dev=False, marg_b=Tru
     return dict(level=level, gam=gam, F=F, inc=inc, local=local, trend=trend)
 
 
-def observe(D, state):
+def observe(D, state, count_obs="nb", expose=False):
     """Count likelihood for one taxon given its latent log density on the grid (region-year effect included)."""
     P, V = len(D["programs"]), len(D["visit_prog"])
     s, t = D["s"], D["t"]
@@ -173,11 +174,46 @@ def observe(D, state):
     phi = 1.0 / jnp.clip(inv_sqrt_phi, 1e-4, None) ** 2      # numerical guard, see model.py
     eta = state[t, s] + nu[D["v"]] + zeta[D["zone"]] + mon[D["month"]]
     mean = jnp.exp(eta + D["log_area"])
-    ph = phi[D["obs_prog"]]
+    if expose:
+        numpyro.deterministic("count_mean", mean)
+    vary_phi = count_obs == "hurdle_varyphi"
+    if vary_phi:
+        slope = numpyro.sample("count_phi_slope", dist.Normal(0, 0.5).expand([P]))
+        centred = jnp.log1p(mean) - D["logcount_center"][D["obs_prog"]]
+        ph = phi[D["obs_prog"]] * jnp.exp(jnp.clip(slope[D["obs_prog"]] * centred, -8, 8))
+    else:
+        ph = phi[D["obs_prog"]]
+    if expose:
+        numpyro.deterministic("count_phi", ph)
     lpm = jnp.log(ph + mean)
     log_nb0 = -ph * jnp.log1p(mean / ph)
-    ll_cells = D["n_units"] * log_nb0 + D["cell_y"] * (eta + D["log_area"] - lpm)
-    ll_disp = jnp.sum(D["uniq_mult"] * gammaln(D["uniq_y"] + phi[D["uniq_prog"]])) - jnp.sum(D["prog_units"] * gammaln(phi))
+    if count_obs in ("hurdle", "hurdle_varyphi"):
+        # Separate the chance of an empty survey unit from the distribution of
+        # positive counts. Both depend on the expected count, so zeros still
+        # inform the latent abundance. This lets the positive tail have its own
+        # dispersion rather than forcing one NB parameter to explain both.
+        a = numpyro.sample("count_zero_intercept", dist.Normal(0, 2).expand([P]))
+        b = numpyro.sample("count_zero_slope", HN(2.0))
+        logit0 = a[D["obs_prog"]] - b * jnp.log1p(mean)
+        log_pos_nb = jnp.log(-jnp.expm1(log_nb0))
+        if expose:
+            # The latent NB mean is not the hurdle model's expected observed count.
+            numpyro.deterministic("count_expected", jnp.exp(eta + D["log_area"]
+                                  + jax.nn.log_sigmoid(-logit0) - log_pos_nb))
+        ll_cells = (D["cell_nzero"] * jax.nn.log_sigmoid(logit0)
+                    + D["cell_npos"] * (jax.nn.log_sigmoid(-logit0) + log_nb0 - log_pos_nb)
+                    + D["cell_y"] * (eta + D["log_area"] - lpm))
+    elif count_obs == "nb":
+        if expose:
+            numpyro.deterministic("count_expected", mean)
+        ll_cells = D["n_units"] * log_nb0 + D["cell_y"] * (eta + D["log_area"] - lpm)
+    else:
+        raise ValueError(f"unknown count observation model: {count_obs}")
+    if vary_phi:
+        ll_disp = (jnp.sum(D["uniq_cell_mult"] * gammaln(D["uniq_cell_y"] + ph[D["uniq_cell_ix"]]))
+                   - jnp.sum(D["n_units"] * gammaln(ph)))
+    else:
+        ll_disp = jnp.sum(D["uniq_mult"] * gammaln(D["uniq_y"] + phi[D["uniq_prog"]])) - jnp.sum(D["prog_units"] * gammaln(phi))
     numpyro.factor("y", jnp.sum(ll_cells) + ll_disp)
 
 
@@ -246,15 +282,22 @@ def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expos
     else:
         k = numpyro.sample("m_shape", dist.LogNormal(0.0, 1.0).expand([P]))
         conc = M["g_n"] * k[M["g_prog"]]
-        numpyro.sample("m_obs", dist.Gamma(conc, conc / mean), obs=M["g_mean"])
+        if mass_obs == "gamma_floor":
+            excess = jnp.maximum(mean - M["g_floor"], 1e-6)
+            numpyro.sample("m_obs", dist.Gamma(conc, conc / excess), obs=M["g_mean"] - M["g_floor"])
+        else:
+            numpyro.sample("m_obs", dist.Gamma(conc, conc / mean), obs=M["g_mean"])
     if expose:   # for predictive checks: expected mean mass of every fitted group and of every held-out group
-        numpyro.deterministic("m_mu_groups", mean)
+        numpyro.deterministic("m_mu_groups", M["g_floor"] + excess if mass_obs == "gamma_floor" else mean)
         if "h_s" in M and len(M["h_s"]):
-            numpyro.deterministic("m_mu_holdout", jnp.exp(logM[M["h_t"], M["h_s"]] + zeta[M["h_zone"]]))
+            held_mean = jnp.exp(logM[M["h_t"], M["h_s"]] + zeta[M["h_zone"]])
+            if mass_obs == "gamma_floor":
+                held_mean = M["h_floor"] + jnp.maximum(held_mean - M["h_floor"], 1e-6)
+            numpyro.deterministic("m_mu_holdout", held_mean)
     return inc
 
 
-def observe_canopy(D, state, expose=False):
+def observe_canopy(D, state, expose=False, polygon_detection=False):
     """Landsat canopy likelihood for one polygon-quarter given the latent log canopy density (kg wet per m2) of that
     polygon and year (region-year effect included).
 
@@ -278,11 +321,17 @@ def observe_canopy(D, state, expose=False):
     if expose:
         numpyro.deterministic("c_mu", mu)
     logit = a + b * (mu + D["c_logpix"] - D["c_centre"])
+    if polygon_detection:
+        sigma_poly = numpyro.sample("c_sigma_det_poly", HN(1.0))
+        z_poly = numpyro.sample("c_z_det_poly", dist.Normal(0, 1).expand([len(D["stations"])]))
+        logit = logit + sigma_poly * (z_poly[D["c_s"]] - jnp.mean(z_poly))
+    if expose:
+        numpyro.deterministic("c_logit", logit)
     ll = D["c_pos"] * (jax.nn.log_sigmoid(logit) + dist.StudentT(5.0, mu, sd).log_prob(D["c_logy"])) + (1 - D["c_pos"]) * jax.nn.log_sigmoid(-logit)
     numpyro.factor("y", jnp.sum(ll))
 
 
-def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, split=False, mass=None, mass_scale=1.0, mass_link=False, expose=False, mass_obs="gamma", **common):
+def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, split=False, mass=None, mass_scale=1.0, mass_link=False, expose=False, mass_obs="gamma", count_obs="nb", canopy_polygon_detection=False, counterfactual_zero=False, **common):
     """data: {tag: inputs}; edges: [(target, source, link)]; config: {tag: dict(centered=, level_dev=)}.
     paths=False fits the taxa side by side with no links (must reproduce the single-taxon fits).
     split=True gives every link two coefficients instead of one:
@@ -301,6 +350,7 @@ def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, sp
     for g, D in data.items():
         with scope(prefix=g, divider=":"):
             L = latent(D, curve=curve, **config[g], **common)
+        F = jnp.zeros_like(L["F"]) if counterfactual_zero else L["F"]
         path = jnp.zeros_like(L["F"]); path_p = jnp.zeros_like(L["F"]); via = {}
         if paths:
             for e, (k, j, lk) in enumerate(edges):
@@ -311,27 +361,28 @@ def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, sp
                     via[j] = beta_p[e]
         n = jnp.sum(D["span"], 0)
         if split:
-            prot[g] = L["F"] + path_p
+            prot[g] = F + path_p
             d = L["level"] + L["trend"] + path
             dev[g] = D["span"] * (d - jnp.sum(D["span"] * d, 0) / jnp.where(n > 0, n, 1.0))
             d = d + prot[g]
         else:
-            d = L["level"] + L["trend"] + L["F"] + path
+            d = L["level"] + L["trend"] + F + path
             dev[g] = D["span"] * (d - jnp.sum(D["span"] * d, 0) / jnp.where(n > 0, n, 1.0))
-        inc[g] = L["inc"]
+        inc[g] = jnp.zeros_like(L["inc"]) if counterfactual_zero else L["inc"]
         # regional mean effect of protection at a given age: direct curve plus what the sources carry
         def tot(age, g=g, via=via):
             return jnp.asarray(basis_row(age)) @ inc[g] + sum(bj * total[j](max(age - lag, 0.0)) for j, bj in via.items())
         total[g] = tot
         with scope(prefix=g, divider=":"):
-            numpyro.deterministic("E10_direct", jnp.asarray(basis_row(10.0)) @ L["inc"])
+            numpyro.deterministic("E10_direct", jnp.asarray(basis_row(10.0)) @ inc[g])
             numpyro.deterministic("E10_total", tot(10.0))
             for j, bj in via.items():
                 numpyro.deterministic(f"E10_via_{j}", bj * total[j](10.0 - lag))
             if D.get("canopy"):
-                observe_canopy(D, d + L["local"] + L["gam"][D["st_region"]].T, expose=expose)
+                observe_canopy(D, d + L["local"] + L["gam"][D["st_region"]].T, expose=expose,
+                               polygon_detection=canopy_polygon_detection)
             else:
-                observe(D, d + L["local"] + L["gam"][D["st_region"]].T)
+                observe(D, d + L["local"] + L["gam"][D["st_region"]].T, count_obs=count_obs, expose=expose)
             # mean individual mass and biomass (design 4.2): log biomass effect = log density effect + log mass effect
             if mass is not None and mass.get(g) is not None:
                 lv = L["level"]

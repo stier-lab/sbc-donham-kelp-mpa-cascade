@@ -1,0 +1,5 @@
+RUN hpc-05 2026-11-16T07:06:11-08:00 :: ssfollow_smoke_shp_hurdle.json :: fit --taxa shp --no-paths --pretrend --curve rw --count-obs hurdle --count-ppc 5 --seed 1 --cpus 1 --chains 1 --warmup 100 --samples 100 --depth 11
+/home/hpc-scratch/astier/mpa-joint/venv/lib/python3.12/site-packages/numpyro/diagnostics.py:207: RuntimeWarning: invalid value encountered in divide
+  rho_k = 1.0 - (var_within - gamma_k_c.mean(axis=0)) / var_estimator
+ssfollow_smoke_shp_hurdle seconds 145 div 0 worst_rhat 1.2462 shp:rho min_neff 11.4 beta None beta_prot None
+DONE ssfollow_smoke_shp_hurdle.json 2026-11-16T07:08:52-08:00

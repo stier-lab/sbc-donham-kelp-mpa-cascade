@@ -16,12 +16,12 @@ Rules were fixed in `VALIDATION_PLAN_v2.md` before the runs. Review only; nothin
 | A1 Gamma: hold-out (M8) | FAIL |
 | A1 lognormal: predictive check (M7) | FAIL |
 | A1 lognormal: hold-out (M8) | FAIL |
-| A1 lognormal: calibration on Gamma-generated data | INCOMPLETE |
+| A1 lognormal: calibration on Gamma-generated data | PASS |
 | A2 sheephead shuffles with local trend (R1a, R1b) | FAIL |
 
 ## R1. Shuffled-label placebo
 
-Within each MPA and its reference stations the protected label is dealt at random to the same number of stations; all stations and surveys are kept. If the model is unbiased the shuffled effects centre on zero. Density only.
+Within each MPA and its reference stations the protected label is dealt at random to the same number of stations; all stations and surveys are kept. These are descriptive stress tests, not a causal randomization test: protected sites were not randomly chosen and the old shuffle collapses two Arroyo Quemado stations shared by Campus Point and Naples. Its shifts cannot be attributed to model bias alone. Density only.
 
 | Taxon | Prior | Shuffles (usable) | Mean of shuffled effects | SD | Mean ÷ SE | 90% intervals covering zero | Real effect | Shuffles at least as extreme | Randomization p |
 |---|---|---|---|---|---|---|---|---|---|
@@ -36,7 +36,7 @@ Within each MPA and its reference stations the protected label is dealt at rando
 | Kelp | random walk | 40 (40) | -0.27 ✗ | 0.30 | -5.7 | 100% ✗ | +0.96 [+0.00, +1.91] | 0 of 40 | 0.024 |
 | Kelp | independent increments | 40 (40) | -0.04 | 0.16 | -1.6 | 100% ✗ | +0.60 [-0.23, +1.53] | 0 of 40 | 0.024 |
 
-✗ marks a failed rule: R1a, the mean of the shuffled effects is within 2 standard errors of zero; R1b, between 80% and 97% of the shuffled 90% intervals cover zero. The randomization p is reported, not gated.
+✗ marks a failed prespecified rule: R1a, the mean of the shuffled effects is within 2 standard errors of zero; R1b, between 80% and 97% of the shuffled 90% intervals cover zero. The last column is the empirical tail area for these shuffles, not a valid causal randomization p-value. Use the known-zero source-design simulations in `docs/JOINT_MODEL_NULL_CALIBRATION_20261113.md` for calibration.
 
 **R1a: FAIL** (fails: lob_rw, lob_pw, shp_rw, shp_pw, pur_rw, pur_pw, red_pw, kelp_rw). **R1b: FAIL** (fails: lob_rw, lob_pw, shp_pw, pur_rw, pur_pw, red_rw, red_pw, kelp_rw, kelp_pw). 10 of 10 taxon-prior sets complete.
 
@@ -156,11 +156,21 @@ Rules as written for the Gamma family (M7: no contrast statistic outside its 90%
 | Kelp | Gamma | +0.96 [+0.00, +1.91] | +0.01 [-0.21, +0.22] | +0.96 [-0.00, +1.92] | 3 of 8 ✗ | none | 91%, 91% | yes (1.003 / 0) |
 | Kelp | lognormal | +0.96 [-0.03, +1.88] | +0.02 [-0.19, +0.22] | +0.97 [+0.03, +1.97] | 3 of 8 ✗ | none | 93%, 92% | yes (1.002 / 0) |
 
-Simulated data generated from the Gamma model and fitted with the lognormal one: 64 intervals (mass and biomass) from 32 data sets, coverage 91% (rule: at least 84%; 50 data sets planned).
+Simulated data generated from the Gamma model and fitted with the lognormal one. All 50 scheduled runs wrote files, but only converged runs count toward the prespecified 50-data-set calibration check.
+
+| Taxon | Files | Usable fits | Mass interval coverage | Biomass interval coverage |
+|---|---:|---:|---:|---:|
+| Lobster | 10 | 10 | 9/10 | 10/10 |
+| Sheephead | 10 | 10 | 9/10 | 9/10 |
+| Purple urchin | 10 | 10 | 10/10 | 9/10 |
+| Red urchin | 10 | 10 | 9/10 | 9/10 |
+| Kelp | 10 | 10 | 10/10 | 7/10 |
+
+Overall: 100 intervals from 50 usable data sets; coverage 91%. Rule: at least 84% with 50 usable data sets. Runs with R-hat above 1.05 or divergences above 1% are excluded, not counted as calibration failures.
 
 ## A2. Sheephead shuffles with a local trend per MPA cluster
 
-The same shuffles as R1 with `--cluster-drift` (a random walk shared by an MPA's protected and reference stations). Diagnostic; the option is not adopted.
+The same shuffles as R1 with `--cluster-drift` (a random walk shared by an MPA's protected and reference stations). Historical diagnostic; the option is not adopted. These fits preceded the shared-reference correction that gives Arroyo Quemado half-weight membership in Campus Point and Naples for this optional trend. The old shuffles also collapsed that shared-reference graph. Do not treat this comparison as a current model gate.
 
 | Model | Shuffles (usable) | Mean of shuffled effects | SD | Mean ÷ SE | 90% intervals covering zero | Real effect (same sampler settings) | Shuffles at least as extreme | Randomization p |
 |---|---|---|---|---|---|---|---|---|

@@ -13,6 +13,10 @@ Generated 2026-11-09. Paths are stable because dated reports cite scripts by pat
 | `code/tools/check_current_decisions.py` | Verify current decision tables against their sources. |
 | `code/tools/check_documentation_consolidation.py` | Check guide links, archive manifests and status assertions. |
 | `code/tools/profile_joint_model_data.py` | Data profile and prior predictive check for the joint hierarchical model design. |
+| `code/joint_model/audit_single_taxon_counts.py` | Rebuild source count summaries for the five diver responses; current single-species review. |
+| `code/joint_model/check_single_taxon_count_ppc.py` | Compare fitted observed count summaries with retained source units before reading predictive intervals. |
+| `code/joint_model/jobs/make_single_species_null.py` | Recreate the fixed lobster, sheephead and diver-kelp known-zero task lists. |
+| `code/joint_model/report_single_species.py` | Source-check retrieved species fits and build count-prediction and known-zero status reports; pending jobs remain pending. |
 | `code/R/run_all.R` | Frozen manuscript pipeline (current paper results). |
 | `code/R/run_figures_only.R` | Regenerate paper figures from the cached snapshot. |
 | `code/R/run_resilience.R` | Resilience suite; membership in code/R/resilience_modules.R. |

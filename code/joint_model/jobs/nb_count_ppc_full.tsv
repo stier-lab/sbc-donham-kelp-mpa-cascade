@@ -1,0 +1,4 @@
+nb_count_pur_rw_s1.json	fit --taxa pur --no-paths --count-obs nb --curve rw --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --count-ppc 50
+nb_count_pur_pw_s1.json	fit --taxa pur --no-paths --count-obs nb --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --count-ppc 50
+nb_count_red_rw_s1.json	fit --taxa red --no-paths --count-obs nb --curve rw --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --count-ppc 50
+nb_count_red_pw_s1.json	fit --taxa red --no-paths --count-obs nb --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --count-ppc 50

@@ -1,0 +1,2 @@
+mass_strata_pur_rw.json	fit --taxa pur --no-paths --mass --mass-obs gamma --curve rw --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --mass-ppc 100
+mass_strata_red_rw.json	fit --taxa red --no-paths --mass --mass-obs gamma --curve rw --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --mass-ppc 100

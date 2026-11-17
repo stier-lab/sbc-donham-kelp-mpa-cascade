@@ -52,7 +52,9 @@ status = {}
 # ---------------------------------------------------------------- R1
 L += ["## R1. Shuffled-label placebo", "",
       "Within each MPA and its reference stations the protected label is dealt at random to the same number of stations; all "
-      "stations and surveys are kept. If the model is unbiased the shuffled effects centre on zero. Density only.", "",
+      "stations and surveys are kept. These are descriptive stress tests, not a causal randomization test: protected "
+      "sites were not randomly chosen and the old shuffle collapses two Arroyo Quemado stations shared by Campus Point "
+      "and Naples. Its shifts cannot be attributed to model bias alone. Density only.", "",
       "| Taxon | Prior | Shuffles (usable) | Mean of shuffled effects | SD | Mean ÷ SE | 90% intervals covering zero | Real effect | Shuffles at least as extreme | Randomization p |",
       "|---|---|---|---|---|---|---|---|---|---|"]
 r1 = {}
@@ -76,8 +78,10 @@ for g, name in TAXA.items():
         L.append(f"| {name} | {cn} | {len(fits)}{'' if done else ' of 40'} ({n}) | {m.mean():+.2f}{'' if a else ' ✗'} | {m.std(ddof=1):.2f} | {m.mean() / se:+.1f} | "
                  f"{cov:.0%}{'' if b else ' ✗'} | {f(real)} | {ext if real else '—'} of {n} | {p:.3f} |" if real else
                  f"| {name} | {cn} | {len(fits)} ({n}) | {m.mean():+.2f} | {m.std(ddof=1):.2f} | {m.mean() / se:+.1f} | {cov:.0%} | — | — | — |")
-L += ["", "✗ marks a failed rule: R1a, the mean of the shuffled effects is within 2 standard errors of zero; R1b, between 80% and 97% of "
-      "the shuffled 90% intervals cover zero. The randomization p is reported, not gated.", ""]
+L += ["", "✗ marks a failed prespecified rule: R1a, the mean of the shuffled effects is within 2 standard errors of zero; "
+      "R1b, between 80% and 97% of the shuffled 90% intervals cover zero. The last column is the empirical tail area "
+      "for these shuffles, not a valid causal randomization p-value. Use the known-zero source-design simulations in "
+      "`docs/JOINT_MODEL_NULL_CALIBRATION_20261113.md` for calibration.", ""]
 full = [v for v in r1.values() if isinstance(v, dict) and v["complete"]]
 status["R1a bias"] = ("INCOMPLETE" if len(full) < 10 else "PASS" if all(v["R1a"] == "PASS" for v in full) else "FAIL") if full else "INCOMPLETE"
 status["R1b calibration"] = ("INCOMPLETE" if len(full) < 10 else "PASS" if all(v["R1b"] == "PASS" for v in full) else "FAIL") if full else "INCOMPLETE"
@@ -213,14 +217,26 @@ for g, name in TAXA.items():
                  f"{'not finished' if po is None else f'{po[0]} of {po[1]}' + ('' if m7 else ' ✗')} | {'' if po is None else (', '.join(po[2]) or 'none')} | "
                  f"{'not finished' if len(hc) < 2 else ', '.join(f'{x:.0%}' for x in hc) + ('' if m8 else ' ✗')} | {conv(r)} |")
 ls = {}
+ls_counts = {}
 for g in TAXA:
-    fits = [r for r in (load(p_) for p_ in sorted((V / "v3_lsim").glob(f"l3_sim_std_{g}_s*.json"))) if r and ok(r)]
+    found = [load(p_) for p_ in sorted((V / "v3_lsim").glob(f"l3_sim_std_{g}_s*.json"))]
+    fits = [r for r in found if r and ok(r)]
+    ls_counts[g] = (len(found), len(fits))
     for k in ("E10_mass", "E10_biomass"):
         if fits:
             ls[f"{g}_{k}"] = [bool(e(r, g, k)[1] <= r["truth"][g][k] <= e(r, g, k)[2]) for r in fits]
 tot = sum(len(v) for v in ls.values()); cov = sum(sum(v) for v in ls.values()) / tot if tot else None
-L += ["", f"Simulated data generated from the Gamma model and fitted with the lognormal one: {tot} intervals (mass and biomass) from "
-      f"{sum(len(v) for k, v in ls.items() if k.endswith('E10_mass'))} data sets, coverage {'not finished' if cov is None else f'{cov:.0%}'} (rule: at least 84%; 50 data sets planned).", ""]
+L += ["", "Simulated data generated from the Gamma model and fitted with the lognormal one. All 50 scheduled runs wrote files, "
+      "but only converged runs count toward the prespecified 50-data-set calibration check.", "",
+      "| Taxon | Files | Usable fits | Mass interval coverage | Biomass interval coverage |",
+      "|---|---:|---:|---:|---:|"]
+for g, name in TAXA.items():
+    a, b = ls_counts[g]
+    mc, bc = ls.get(f"{g}_E10_mass", []), ls.get(f"{g}_E10_biomass", [])
+    L.append(f"| {name} | {a} | {b} | {sum(mc)}/{len(mc)} | {sum(bc)}/{len(bc)} |")
+L += ["", f"Overall: {tot} intervals from {sum(v[1] for v in ls_counts.values())} usable data sets; "
+      f"coverage {'not estimable' if cov is None else f'{cov:.0%}'}. Rule: at least 84% with 50 usable data sets. "
+      "Runs with R-hat above 1.05 or divergences above 1% are excluded, not counted as calibration failures.", ""]
 for fam in ("Gamma", "lognormal"):
     v7 = [a1[f"{g}_{fam}"]["M7"] for g in TAXA]; v8 = [a1[f"{g}_{fam}"]["M8"] for g in TAXA]
     status[f"A1 {fam}: predictive check (M7)"] = "INCOMPLETE" if None in v7 and all(x in (None, True) for x in v7) else "PASS" if all(v7) else "FAIL"
@@ -230,7 +246,9 @@ status["A1 lognormal: calibration on Gamma-generated data"] = "INCOMPLETE" if to
 # ---------------------------------------------------------------- A2 sheephead local trend
 L += ["## A2. Sheephead shuffles with a local trend per MPA cluster", "",
       "The same shuffles as R1 with `--cluster-drift` (a random walk shared by an MPA's protected and reference stations). "
-      "Diagnostic; the option is not adopted.", "",
+      "Historical diagnostic; the option is not adopted. These fits preceded the shared-reference correction that gives "
+      "Arroyo Quemado half-weight membership in Campus Point and Naples for this optional trend. The old shuffles also "
+      "collapsed that shared-reference graph. Do not treat this comparison as a current model gate.", "",
       "| Model | Shuffles (usable) | Mean of shuffled effects | SD | Mean ÷ SE | 90% intervals covering zero | Real effect (same sampler settings) | Shuffles at least as extreme | Randomization p |",
       "|---|---|---|---|---|---|---|---|---|"]
 a2 = {}

@@ -1,9 +1,13 @@
-## Reading of the tables (written 2026-11-12 after the first run; interpretation, not a rule)
+## Reading of the tables (rechecked 2026-11-13 after restoring shared reference memberships)
 
-**1. The two data sets agree.** When the same plain quantity is computed from the paper's annual ratios (step 2) and from
-the joint model's surveys (step 3), the answers are close for every species: lobster after-minus-before +1.54 against
-+1.44; purple urchin −0.88 against −0.82; red urchin slope −0.70 against −0.87; sheephead inside-against-outside +0.44
-against +0.55. The different survey rules (stations, months, years) are not what separates the paper from the joint model.
+**1. The plain contrasts are broadly similar, but coverage matters.** The paper's annual ratios (step 2) and the
+retained surveys (step 3) give lobster before-and-after changes of +1.54 and +1.44, and purple urchin changes of
+−0.88 and −0.82. Sheephead's after-protection protected/reference level is +0.44 and +0.61; red urchin's after-period
+slope is −0.70 and −0.84. These differences include different site and year coverage. Step 3 now uses the two Arroyo
+Quemado stations in both Campus Point and Naples comparisons, as the source table specifies; it counts each physical
+survey only once within a comparison. The simple pooling step does not estimate covariance between comparisons that
+share a reference. The much larger gap between some Table 2 values and the joint model still involves different
+estimands and pooling models.
 
 **2. What is being estimated is what separates them.** The paper's pooled number mixes three quantities, in different
 proportions for each species (step 1). They differ a lot within a species:
@@ -21,8 +25,8 @@ proportions for each species (step 1). They differ a lot within a species:
   where little has changed. The before-and-after histories give +1.5 in both data sets. The joint model's +1.75 is an
   effect at year ten rather than an average over the first decade, so it sits above +1.5. The gap is the estimand.
 - **Purple urchin.** The paper's −1.56 is mostly the fall of the ratio over the after years (9 of 13 histories, pooled
-  −1.63). That trend is in both data sets. The joint model shrinks it to −0.91, or −0.28 when each step must earn its
-  change, because the reserves with before surveys show about half as much.
+  −1.63). A downward after-period trend is also present in the retained surveys (−1.34). The joint model gives −0.91,
+  or −0.28 under the alternative curve prior; the before-and-after subset has a smaller change than the post-only subset.
 - **Red urchin.** For density the paper and the joint model agree in sign and roughly in size. For biomass the paper is
   +0.57 and the joint model −0.22. Nine of the paper's 14 biomass histories are inside-against-outside levels (+0.62):
   protected sites hold larger red urchins. The trend after designation is downward (−0.39). The joint model reports the
@@ -33,10 +37,10 @@ proportions for each species (step 1). They differ a lot within a species:
   The joint model's diver estimate (+0.96) and its separate canopy estimate (+0.49) are both lower than the paper's
   pooled +1.14, which is pulled up by the before-and-after KFM and LTER histories.
 
-**3. One number in Table 2 does not follow from its own histories.** Sheephead density is −0.25 in Table 2. Of the 20
-histories behind it, 15 are positive; their plain average is +0.39, their median +0.27, and both a fixed and a
-random-effects average are positive (+0.23, +0.34). The other species' Table 2 values are within about 0.2 of the simple
-pooling. The paper's model shares one random effect per reserve and one per program across all species and has no
-separate term for differences among histories, so a few very precise histories and the other species at the same
-reserves can pull a species' average. That is the likely cause; I have not rerun the frozen pipeline to confirm it.
-This is about Table 2 as it stands in the repository and is worth a look whatever happens with the joint model.
+**3. The sheephead Table 2 value is sensitive to the pooling model.** Sheephead density is −0.25 in Table 2. Of its 20
+histories, 15 are positive; their plain average is +0.39, median +0.27 and simple random-effects average +0.34.
+An independent refit of the paper's exact multilevel specification gives −0.24807457, matching Table 2's −0.2480746.
+With the same histories but no survey-program random intercept, the coefficient is +0.0565; with neither the program
+nor MPA intercept, it is +0.2291. These are separately refitted models, so the differences cannot be added up as
+component effects. The negative value is reproducible, but the contrast shows that it depends on the shared grouping
+structure. See `code/joint_model/table2_reproduction.R` and `validation/table2_sheephead_reproduction.csv`.

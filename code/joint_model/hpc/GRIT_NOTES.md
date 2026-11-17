@@ -1,6 +1,9 @@
 # Running Python (NumPyro + JAX) on GRIT: what I learned, 2026-11-10
 
-For Adrian to fold into the `grit-cluster` skill. Verified on this project's runs unless marked otherwise.
+**Folded into `~/.claude/skills/grit-cluster/SKILL.md` on 2026-11-16** (account limits, node excludes, the
+Python/NumPyro track, BeeGFS write behaviour, the task-list array pattern and these helper scripts). Kept here
+as the project-side record; add new findings to both, or to the skill alone if they are not project-specific.
+Verified on this project's runs unless marked otherwise.
 
 ## Limits that bite
 - **Per-user QOS `grit_normal`: 300 cores, 1,200 GB memory, 150 running jobs, 5,000 submitted.**
@@ -38,6 +41,18 @@ For Adrian to fold into the `grit-cluster` skill. Verified on this project's run
 ## Workflow notes
 - `sbatch` copies the batch script at submission, so restaging code while an array runs is safe for running tasks, but
   tasks that start later pick up the new code. Record which code version each batch used.
+- **The submit directory, not `MPA_JOINT_BASE`, decides which `array.slurm` and therefore which code runs.** On
+  2026-11-16 the kelp arm of `single_species_null_refit_full.tsv` was submitted from `mpa-joint`, whose staged
+  `array.slurm` was an old copy with `B=` hardcoded. All 40 tasks failed in seconds with
+  `run_multi.py: error: unrecognized arguments: --sim-strict-null …` because they ran `mpa-joint`'s stale
+  `run_multi.py`. Resubmitting with `cd mpa-null-refit-20261116` first worked unchanged. Submit from the snapshot
+  you mean to run, and `sha256sum` the staged `array.slurm` and entry point against the Mac after any instant failure.
+- **`sacct -j <id> -n -P -o JobID,SubmitLine` returns a finished job's full `sbatch` line**, every `--export`
+  included. Use it to submit a sibling arm with identical settings instead of rebuilding the flags by hand.
+- **Isolated snapshots break `pull.sh` silently.** Each batch directory has its own `code/ jobs/ out/`; a pull with
+  no `SNAP=` reads `mpa-joint/out/<gate>` instead, finds nothing and still prints a count. 89 finished results sat on
+  the cluster for hours this way. `pull.sh` now takes `SNAP=<snapshot>` and `<gate>[:<local dir>]`; after each batch,
+  diff remote and local result file names rather than trusting the pull's output.
 - A task-list array (`<result name><TAB><arguments>` per line) with skip-if-valid made every rerun cheap: resubmit the
   whole array and only missing results run.
 - Make every task exit non-zero when its result file is missing or fails to parse; `sacct` state alone hid nothing then.

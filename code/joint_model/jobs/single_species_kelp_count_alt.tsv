@@ -1,0 +1,4 @@
+sskelp_hurdle_rw.json	fit --taxa kelp --no-paths --curve rw --count-obs hurdle --count-ppc 50 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+sskelp_hurdle_pw.json	fit --taxa kelp --no-paths --curve piecewise --count-obs hurdle --count-ppc 50 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+sskelp_varyphi_rw.json	fit --taxa kelp --no-paths --curve rw --count-obs hurdle_varyphi --count-ppc 50 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+sskelp_varyphi_pw.json	fit --taxa kelp --no-paths --curve piecewise --count-obs hurdle_varyphi --count-ppc 50 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11

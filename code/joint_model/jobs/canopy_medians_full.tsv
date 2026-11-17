@@ -1,0 +1,2 @@
+can_median_rw.json	fit --taxa can --canopy-season spring --curve rw --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --canopy-ppc 50
+can_median_pw.json	fit --taxa can --canopy-season spring --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --canopy-ppc 50

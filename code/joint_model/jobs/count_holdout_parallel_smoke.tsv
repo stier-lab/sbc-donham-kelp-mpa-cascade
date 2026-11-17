@@ -1,0 +1,3 @@
+count_holdout_smoke_red_rw_nb.json	fit --taxa red --no-paths --count-obs nb --curve rw --count-holdout 101 --count-holdout-draws 5 --seed 1 --cpus 1 --chains 1 --warmup 25 --samples 30
+count_holdout_smoke_red_rw_hurdle.json	fit --taxa red --no-paths --count-obs hurdle --curve rw --count-holdout 101 --count-holdout-draws 5 --seed 1 --cpus 1 --chains 1 --warmup 25 --samples 30
+count_holdout_smoke_red_rw_hurdle_varyphi.json	fit --taxa red --no-paths --count-obs hurdle_varyphi --curve rw --count-holdout 101 --count-holdout-draws 5 --seed 1 --cpus 1 --chains 1 --warmup 25 --samples 30

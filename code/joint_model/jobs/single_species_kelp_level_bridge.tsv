@@ -1,0 +1,2 @@
+sskelp_bridge_pw_nb.json	fit --taxa kelp --no-paths --curve piecewise --count-obs nb --level-bridge 50 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11
+sskelp_bridge_pw_hurdle.json	fit --taxa kelp --no-paths --curve piecewise --count-obs hurdle --level-bridge 50 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 11

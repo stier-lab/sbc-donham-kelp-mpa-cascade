@@ -6,7 +6,7 @@ Examples (from the repository root):
   python3 code/joint_model/run_multi.py simulate --scenario paths --seed 1  # known path strengths, real design
   python3 code/joint_model/run_multi.py fit --taxa lob,pur                  # two taxa only
 """
-import argparse, json, sys, time
+import argparse, hashlib, json, sys, time
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
@@ -19,8 +19,9 @@ from data_multi import build_multi, TAXA, EDGES, CONFIG
 from data_mass import build_mass, find_beside
 from data_canopy import attach_canopy
 from model_multi import model, basis_row
+from count_holdout import partition as partition_count_holdout, draws as count_holdout_draws, summarize as summarize_count_holdout
 
-SITES = ["c_quarter", "c_det0", "c_det_slope", "c_sd", "sigma_cluster", "sigma_trend", "mu_pretrend", "sigma_pretrend", "pretrend", "E10_mass", "E10_biomass", "m_g_knots", "m_rho", "m_sigma_process", "m_sigma_region_year", "m_sigma_drift", "m_sigma_drift_region",
+SITES = ["c_quarter", "c_det0", "c_det_slope", "c_sd", "c_sigma_det_poly", "c_z_det_poly", "count_zero_intercept", "count_zero_slope", "count_phi_slope", "sigma_cluster", "sigma_trend", "mu_pretrend", "sigma_pretrend", "pretrend", "E10_mass", "E10_biomass", "m_g_knots", "m_rho", "m_sigma_process", "m_sigma_region_year", "m_sigma_drift", "m_sigma_drift_region",
          "m_sigma_station", "m_shape", "m_sd_log", "m_tau_D", "m_mu_lambda", "m_sigma_lambda", "m_sigma_curve", "m_zone", "m_theta",
          "E10_direct", "E10_total", "g_knots", "rho", "sigma_process", "sigma_region_year", "sigma_drift", "sigma_drift_region",
          "sigma_visit", "sigma_b", "inv_sqrt_phi", "tau_D", "tau_L", "sigma_shock", "mu_lambda", "sigma_lambda", "sigma_curve"]
@@ -38,10 +39,14 @@ SIM_DRIFT = dict(sigma_drift=0.10, sigma_drift_region=0.10)
 FLUCT = {}      # simulated station-level density fluctuation per taxon (for the coupled mass scenario)
 
 
-def simulate(data, edges, scenario, seed, lag=1, direct=True, common_sd=0.0, station_trend_sd=0.0, cluster_trend_sd=0.0, pretrend=(0.0, 0.0)):
+def simulate(data, edges, scenario, seed, lag=1, direct=True, common_sd=0.0, station_trend_sd=0.0, cluster_trend_sd=0.0, pretrend=(0.0, 0.0), strict_null=False, sim_count_obs="nb"):
     """Independent NumPy simulator of the linked model on the real survey designs.
     common_sd > 0 adds a station-level AR(1) driver shared by every taxon (enters each taxon's log density with a
-    loading 1); the fitted model has no such term."""
+    loading 1); the fitted model has no such term. strict_null removes all protection response terms, including
+    reserve-level deviations and the shared after-year shock, while retaining siting and other site histories.
+    For a true zero, use it with scenario=nopaths or confounded."""
+    if strict_null and scenario == "paths":
+        raise ValueError("strict-null requires a scenario with no protection-carrying paths")
     rng = np.random.default_rng(seed)
     betas = SIM_BETA[scenario]; dev, truth = {}, {}
     all_st = sorted({s for D in data.values() for s in D["stations"]})
@@ -56,7 +61,7 @@ def simulate(data, edges, scenario, seed, lag=1, direct=True, common_sd=0.0, sta
     for g, D in data.items():
         tr = TRUTHS[SIM_TRUTH[g]]
         S, M, R, T = len(D["stations"]), len(D["mpas"]), len(D["regions"]), len(D["years"])
-        inc = np.array(SIM_DIRECT[g], dtype=float) * (1.0 if direct else 0.0)
+        inc = np.array(SIM_DIRECT[g], dtype=float) * (0.0 if strict_null else 1.0 if direct else 0.0)
         lam = np.where(D["mpa_ba"] == 1, tr["mu_lambda"] + tr["sigma_lambda"] * rng.normal(size=M), rng.normal(0, 1.0, size=M))
         b = D["log_mean_density"] + tr["level"] + tr["sigma_b"] * rng.normal(size=S) + D["st_prot"] * lam[D["st_mpa"]]
         gam = tr["sigma_region_year"] * rng.normal(size=(R, T))
@@ -65,7 +70,9 @@ def simulate(data, edges, scenario, seed, lag=1, direct=True, common_sd=0.0, sta
         delta = np.zeros((T, S)); delta[0] = rng.normal(0, tr["sigma_process"] / np.sqrt(1 - tr["rho"] ** 2), size=S)
         for t in range(1, T):
             delta[t] = tr["rho"] * delta[t - 1] + tr["sigma_process"] * rng.normal(size=S)
-        Dm = tr["tau_D"] * rng.normal(size=M); Lm = tr["tau_L"] * rng.normal(size=M); omega = tr["sigma_shock"] * rng.normal(size=T)
+        Dm = np.zeros(M) if strict_null else tr["tau_D"] * rng.normal(size=M)
+        Lm = np.zeros(M) if strict_null else tr["tau_L"] * rng.normal(size=M)
+        omega = np.zeros(T) if strict_null else tr["sigma_shock"] * rng.normal(size=T)
         m = D["st_mpa"]
         F = D["grid_after"] * (D["grid_B"] @ inc + Lm[m][None, :] + Dm[m][None, :] * D["grid_age"] / 10.0 + omega[:, None])
         path = np.zeros((T, S))
@@ -76,7 +83,9 @@ def simulate(data, edges, scenario, seed, lag=1, direct=True, common_sd=0.0, sta
         # heterogeneity the recommended structure has no term for (tests of the v3 structure options)
         yrs = np.asarray(D["years"], dtype=float)
         st_tr = station_trend_sd * rng.normal(size=S)[None, :] * ((yrs - yrs.mean()) / 10.0)[:, None]
-        chi = np.cumsum(cluster_trend_sd * rng.normal(size=(M, T)), axis=1); chi = (chi - chi.mean(1, keepdims=True))[D["st_mpa"]].T
+        chi = np.cumsum(cluster_trend_sd * rng.normal(size=(M, T)), axis=1); chi = chi - chi.mean(1, keepdims=True)
+        w = D.get("st_cluster_weights", np.eye(M)[D["st_mpa"]])
+        chi = chi.T @ w.T
         # differential linear trend at protected stations of before-and-after MPAs (mean, SD across MPAs; per decade)
         pre = (pretrend[0] + pretrend[1] * rng.normal(size=M))[D["st_mpa"]][None, :] * D["grid_rel"] if any(pretrend) else 0.0
         d = b[None, :] + delta + F + path + cm + st_tr + chi + pre
@@ -87,8 +96,21 @@ def simulate(data, edges, scenario, seed, lag=1, direct=True, common_sd=0.0, sta
         nu = tr["sigma_visit"] * rng.normal(size=len(D["visit_prog"]))
         eta = d[D["t"], D["s"]] + gam[D["st_region"][D["s"]], D["t"]] + nu[D["v"]] + np.array(tr["zeta"])[D["zone"]]
         mu = np.exp(eta + D["log_area"])[D["unit_cell"]]; phi = 1.0 / tr["inv_sqrt_phi"] ** 2
-        ys[g] = rng.negative_binomial(phi, phi / (phi + mu))
-        truth[g] = dict(inc=inc.tolist(), zero_fraction=float((ys[g] == 0).mean()))
+        if sim_count_obs == "hurdle":
+            from hurdle_simulation import KELP, sample_count
+            assert g == "kelp" and list(D["programs"]) == ["KFM", "LTER", "PISCO"]
+            ys[g] = sample_count(mu, D["unit_prog"], rng, KELP)
+        else:
+            ys[g] = rng.negative_binomial(phi, phi / (phi + mu))
+        truth[g] = dict(inc=inc.tolist(), zero_fraction=float((ys[g] == 0).mean()), sim_count_obs=sim_count_obs)
+        if sim_count_obs == "hurdle":
+            by_program = {}
+            for pi, name in enumerate(D["programs"]):
+                z = ys[g][D["unit_prog"] == pi]
+                assert len(z)
+                by_program[name] = dict(zero_share=float((z == 0).mean()),
+                                        q99_count=float(np.quantile(z, .99)))
+            truth[g]["sim_count_by_program"] = by_program
     # true direct and total effects at ten years
     def tot(g, age):
         return float(basis_row(age) @ np.array(truth[g]["inc"])
@@ -98,6 +120,7 @@ def simulate(data, edges, scenario, seed, lag=1, direct=True, common_sd=0.0, sta
     truth["beta"] = [betas.get((k, j), 0.0) for k, j, _ in edges]
     truth["common_sd"] = common_sd
     truth["station_trend_sd"] = station_trend_sd; truth["cluster_trend_sd"] = cluster_trend_sd; truth["pretrend"] = list(pretrend)
+    truth["strict_null"] = bool(strict_null)
     return ys, truth
 
 
@@ -217,18 +240,26 @@ def mass_checks(mc, data, edges, config, kw, n_draws, seed):
         M = mass[g]; mu = np.asarray(pred[f"{g}:m_mu_groups"]); logn = kw.get("mass_obs", "gamma") == "lognormal"
         k = np.asarray(thin[f"{g}:m_sd_log" if logn else f"{g}:m_shape"])
 
-        def draw(mu_, n_, prog_):          # replicate group means from the fitted observation model
+        def draw(mu_, n_, prog_, floor_):          # replicate group means from the fitted observation model
             if logn:
                 s2 = np.log1p(np.expm1(k[:, prog_] ** 2) / n_[None, :])
                 return np.exp(np.log(mu_) - 0.5 * s2 + np.sqrt(s2) * rng.normal(size=mu_.shape))
             c_ = n_[None, :] * k[:, prog_]
-            return np.maximum(rng.gamma(c_, mu_ / c_), 1e-12)
+            shift = floor_[None, :] if kw.get("mass_obs") == "gamma_floor" else 0.0
+            return shift + np.maximum(rng.gamma(c_, np.maximum(mu_ - shift, 1e-6) / c_), 1e-12)
         progs = sorted(set(M["g_prog"].tolist())); w = M["g_n"]; prot = M["g_prot"] > 0; post_ = M["g_post"] > 0; age = M["g_age"]
+
+        size_strata = [(pi, label, (M["g_prog"] == pi) & mask)
+                       for pi in progs
+                       for label, mask in (("n1", w == 1), ("n2to9", (w >= 2) & (w < 10)), ("n10plus", w >= 10))
+                       if ((M["g_prog"] == pi) & mask).sum() >= 20]
 
         def stats(y):
             ly = np.log(y); o = []
             for p_ in progs:
                 m = M["g_prog"] == p_
+                o += [ly[m].std(), np.quantile(ly[m], .05), np.quantile(ly[m], .95)]
+            for _, _, m in size_strata:
                 o += [ly[m].std(), np.quantile(ly[m], .05), np.quantile(ly[m], .95)]
             def lr(mask):
                 a_, b_ = mask & prot, mask & ~prot
@@ -237,22 +268,237 @@ def mass_checks(mc, data, edges, config, kw, n_draws, seed):
                 return np.average(ly[a_], weights=w[a_]) - np.average(ly[b_], weights=w[b_])
             o += [lr(post_) - lr(~post_), lr(age >= 10) - lr((age >= 0) & (age <= 5))]
             return o
-        names = [f"{s_}|prog{p_}" for p_ in progs for s_ in ("sd_log", "q05_log", "q95_log")] + ["contrast_after_minus_before", "contrast_age10plus_minus_age0to5"]
-        yrep = draw(mu, w, M["g_prog"])
+        names = ([f"{s_}|prog{p_}" for p_ in progs for s_ in ("sd_log", "q05_log", "q95_log")]
+                 + [f"{s_}_{label}|prog{pi}" for pi, label, _ in size_strata for s_ in ("sd_log", "q05_log", "q95_log")]
+                 + ["contrast_after_minus_before", "contrast_age10plus_minus_age0to5"])
+        yrep = draw(mu, w, M["g_prog"], M["g_floor"])
         reps = np.array([stats(yrep[d]) for d in range(len(idx))])
         out[f"{g}|names"] = np.array(names); out[f"{g}|obs"] = np.array(stats(M["g_mean"])); out[f"{g}|reps"] = reps
         if "h_s" in M:
             mh = np.asarray(pred[f"{g}:m_mu_holdout"])
-            yh = draw(mh, M["h_n"], M["h_prog"])
+            yh = draw(mh, M["h_n"], M["h_prog"], M["h_floor"])
             out[f"{g}|h_below"] = (yh < M["h_mean"][None, :]).sum(0).astype(float); out[f"{g}|h_draws"] = np.array([float(len(idx))])
             out[f"{g}|h_prog"] = M["h_prog"].astype(float)
+    return out
+
+
+def count_checks(mc, data, edges, config, kw, n_draws, seed):
+    """Replicate empty units, upper tails and mixed visits from the fitted count likelihood."""
+    from numpyro.infer import Predictive
+    from scipy.special import expit
+    from scipy.stats import nbinom
+    tags = [g for g, D in data.items() if not D.get("canopy")]
+    if not tags:
+        return {}
+    post = mc.get_samples(); n = len(next(iter(post.values())))
+    idx = np.linspace(0, n - 1, min(n_draws, n)).astype(int)
+    thin = {k: v[idx] for k, v in post.items()}
+    sites = [f"{g}:count_mean" for g in tags]
+    if kw.get("count_obs") == "hurdle_varyphi":
+        sites += [f"{g}:count_phi" for g in tags]
+    pred = Predictive(model, posterior_samples=thin, return_sites=sites)(
+        jax.random.PRNGKey(seed + 71), data, edges, config, **{**kw, "expose": True})
+    rng = np.random.default_rng(seed + 73); out = {}
+    for g in tags:
+        D = data[g]; p = D["unit_prog"]; c = D["unit_cell"]
+        # The source repeat-survey diagnostic groups units within a site,
+        # date and depth zone. The model's visit effect spans all zones on a
+        # date; grouping those zones here would inflate the mixed-visit rate.
+        zone = np.asarray(D["zone"])[c]
+        assert zone.min() >= 0 and zone.max() < 8
+        _, first, v = np.unique(np.asarray(D["v"])[c] * 8 + zone, return_index=True, return_inverse=True)
+        vp = p[first]
+        mu = np.asarray(pred[f"{g}:count_mean"])[:, c]
+        if kw.get("count_obs") == "hurdle_varyphi":
+            phi = np.asarray(pred[f"{g}:count_phi"])[:, c]
+        else:
+            inv = np.asarray(thin[f"{g}:inv_sqrt_phi"])
+            phi = 1.0 / np.clip(inv[:, p], 1e-4, None) ** 2
+        prob = phi / (phi + mu)
+        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi"):
+            a = np.asarray(thin[f"{g}:count_zero_intercept"])
+            b = np.asarray(thin[f"{g}:count_zero_slope"])
+            p0 = expit(a[:, p] - b[:, None] * np.log1p(mu))
+            is_zero = rng.random(mu.shape) < p0
+            nb0 = np.exp(phi * np.log(prob))
+            q = np.minimum(nb0 + (1 - nb0) * rng.random(mu.shape), np.nextafter(1.0, 0.0))
+            yrep = np.where(is_zero, 0, np.maximum(1, nbinom.ppf(q, phi, prob)))
+        else:
+            yrep = rng.negative_binomial(phi, prob)
+        yobs = np.asarray(D["y"])
+        q90 = {pi: np.quantile(yobs[p == pi], .90) for pi in range(len(D["programs"]))}
+        names = [f"{stat}|{src}" for src in D["programs"] for stat in ("zero_share", "q99_count", "mixed_visit_share")]
+
+        def stats(y):
+            vals = []
+            for pi in range(len(D["programs"])):
+                z = y[p == pi]
+                ix = np.where(vp == pi)[0]
+                nv = np.bincount(v, minlength=len(vp))
+                nz = np.bincount(v, weights=(y == 0), minlength=len(vp))
+                mx = np.zeros(len(vp)); np.maximum.at(mx, v, y)
+                ok = ix[nv[ix] >= 2]
+                mixed = (nz[ok] > 0) & (mx[ok] > q90[pi])
+                vals += [float((z == 0).mean()), float(np.quantile(z, .99)),
+                         float(mixed.mean()) if len(ok) else np.nan]
+            return vals
+        out[f"{g}|c_names"] = np.array(names)
+        out[f"{g}|c_obs"] = np.array(stats(yobs))
+        out[f"{g}|c_reps"] = np.array([stats(y) for y in yrep])
+    return out
+
+
+def merge_count_checks(parts):
+    out = {}
+    for g in sorted({k.split("|")[0] for k in parts[0] if k.endswith("|c_names")}):
+        names = [str(x) for x in parts[0][f"{g}|c_names"]]
+        obs = parts[0][f"{g}|c_obs"]
+        reps = np.concatenate([p[f"{g}|c_reps"] for p in parts], 0)
+        out[g] = {nm: dict(observed=round(float(obs[i]), 4), rep_q05=round(float(np.nanquantile(reps[:, i], .05)), 4),
+                           rep_median=round(float(np.nanmedian(reps[:, i])), 4),
+                           rep_q95=round(float(np.nanquantile(reps[:, i], .95)), 4)) for i, nm in enumerate(names)}
+    return out
+
+
+def canopy_checks(mc, data, edges, config, kw, n_draws, seed):
+    """Posterior predictive absence and positive-canopy checks on the original polygon-quarters."""
+    from numpyro.infer import Predictive
+    from scipy.special import expit
+    tags = [g for g, D in data.items() if D.get("canopy")]
+    if not tags:
+        return {}
+    post = mc.get_samples(); n = len(next(iter(post.values())))
+    idx = np.linspace(0, n - 1, min(n_draws, n)).astype(int)
+    thin = {k: v[idx] for k, v in post.items()}
+    pred = Predictive(model, posterior_samples=thin, return_sites=[f"{g}:c_mu" for g in tags] +
+                      [f"{g}:c_logit" for g in tags])(
+        jax.random.PRNGKey(seed + 81), data, edges, config, **{**kw, "expose": True})
+    rng = np.random.default_rng(seed + 83); out = {}
+    for g in tags:
+        D = data[g]; mu = np.asarray(pred[f"{g}:c_mu"])
+        sd = np.asarray(thin[f"{g}:c_sd"])
+        prob = expit(np.asarray(pred[f"{g}:c_logit"]))
+        pos = rng.random(mu.shape) < prob
+        logy = mu + sd[:, None] * rng.standard_t(5, size=mu.shape)
+        prot = D["st_prot"][D["c_s"]] > 0
+        post_ = D["years"][D["c_t"]] >= D["mpa_T"][D["st_mpa"][D["c_s"]]] + D["after_shift"]
+        masks = {"all": np.ones(len(prot), dtype=bool)}
+        for role, rm in (("protected", prot), ("reference", ~prot)):
+            for period, pm in (("before", ~post_), ("after", post_)):
+                masks[f"{role}_{period}"] = rm & pm
+        for q in D["quarters"]:
+            masks[f"quarter_{q}"] = np.asarray(D["quarters"])[D["c_q"]] == q
+        names = [f"absent_share|{k}" for k in masks]
+        positive_masks = {"all": masks["all"]}
+        positive_masks.update({k: v for k, v in masks.items() if k.startswith("quarter_")})
+        positive_masks.update({k: v for k, v in masks.items() if k.startswith(("protected_", "reference_"))})
+        station_masks = {f"station_{s}": np.asarray(D["c_s"]) == s
+                         for s in range(len(D["stations"]))}
+        station_masks = {k: m for k, m in station_masks.items()
+                         if np.count_nonzero((np.asarray(D["c_pos"]) > 0) & m) >= 20}
+        positive_specs = [(k, m, stat) for k, m in positive_masks.items()
+                          for stat in ("sd", "q05", "q50", "q95")]
+        positive_specs += [(k, m, "q50") for k, m in station_masks.items()]
+        names += [f"positive_log_{stat}|{k}" for k, _, stat in positive_specs]
+
+        def stats(detected, ly):
+            vals = [float((~detected[m]).mean()) if m.any() else np.nan for m in masks.values()]
+            for _, m, stat in positive_specs:
+                x = ly[detected & m]
+                vals.append(float(np.std(x) if stat == "sd" else
+                                  np.quantile(x, {"q05": .05, "q50": .5, "q95": .95}[stat]))
+                            if len(x) else np.nan)
+            return vals
+        observed = D["c_pos"] > 0
+        out[f"{g}|can_names"] = np.array(names)
+        out[f"{g}|can_obs"] = np.array(stats(observed, D["c_logy"]))
+        out[f"{g}|can_reps"] = np.array([stats(p, l) for p, l in zip(pos, logy)])
+    return out
+
+
+def merge_canopy_checks(parts):
+    out = {}
+    for g in sorted({k.split("|")[0] for k in parts[0] if k.endswith("|can_names")}):
+        names = [str(x) for x in parts[0][f"{g}|can_names"]]
+        obs = parts[0][f"{g}|can_obs"]
+        reps = np.concatenate([p[f"{g}|can_reps"] for p in parts], 0)
+        out[g] = {nm: dict(observed=round(float(obs[i]), 4), rep_q05=round(float(np.nanquantile(reps[:, i], .05)), 4),
+                           rep_median=round(float(np.nanmedian(reps[:, i])), 4),
+                           rep_q95=round(float(np.nanquantile(reps[:, i], .95)), 4)) for i, nm in enumerate(names)}
+    return out
+
+
+def level_bridge_checks(mc, data, edges, config, kw, n_draws, seed, uses_path, counterfactual=False):
+    """Model expected inside/outside levels on each retained comparison's exact survey roster.
+
+    A shared reference's expected physical count enters both comparison ratios,
+    preserving their posterior dependence without duplicating its likelihood.
+    """
+    import pandas as pd
+    from numpyro.infer import Predictive
+    from level_bridge import design, levels
+
+    tags = [g for g, D in data.items() if not D.get("canopy")]
+    if not tags:
+        return {}
+    post = mc.get_samples(); n = len(next(iter(post.values())))
+    idx = np.linspace(0, n - 1, min(n_draws, n)).astype(int)
+    thin = {k: v[idx] for k, v in post.items()}
+    pred = Predictive(model, posterior_samples=thin, return_sites=[f"{g}:count_expected" for g in tags])(
+        jax.random.PRNGKey(seed + 91), data, edges, config, **{**kw, "expose": True})
+    zero = (Predictive(model, posterior_samples=thin, return_sites=[f"{g}:count_expected" for g in tags])(
+        jax.random.PRNGKey(seed + 92), data, edges, config,
+        **{**kw, "expose": True, "counterfactual_zero": True}) if counterfactual else None)
+    source = pd.read_parquet(uses_path)
+    out = {}
+    for g in tags:
+        D = data[g]
+        d = design(source, D["taxon"])
+        assert np.array_equal(d["units"].unit_id.astype(str).to_numpy(), D["unit_id"]), (g, "physical-unit order changed")
+        assert np.allclose(d["units"].area.to_numpy(), D["unit_area"]), (g, "unit area changed")
+        unit_mu = np.asarray(pred[f"{g}:count_expected"])[:, D["unit_cell"]]
+        histories, offset = levels(d, unit_mu)
+        names = np.array([f"{mpa}|{src}" for mpa, src, _ in histories])
+        values = np.stack([v for _, _, v in histories], axis=1)
+        if counterfactual:
+            zero_mu = np.asarray(zero[f"{g}:count_expected"])[:, D["unit_cell"]]
+            cell = np.asarray(D["unit_cell"], dtype=int)
+            unaffected = np.asarray(D["grid_after"])[np.asarray(D["t"])[cell], np.asarray(D["s"])[cell]] == 0
+            assert np.allclose(unit_mu[:, unaffected], zero_mu[:, unaffected], atol=1e-5)
+            zero_histories, zero_offset = levels(d, zero_mu)
+            assert np.array_equal(names, np.array([f"{mpa}|{src}" for mpa, src, _ in zero_histories]))
+            assert offset == zero_offset
+            values -= np.stack([v for _, _, v in zero_histories], axis=1)
+        assert np.isfinite(values).all()
+        prefix = "eb" if counterfactual else "lb"
+        out[f"{g}|{prefix}_names"] = names
+        out[f"{g}|{prefix}_values"] = values
+        out[f"{g}|{prefix}_offset"] = np.array([offset])
+    return out
+
+
+def merge_level_bridge(parts, prefix="lb"):
+    out = {}
+    for g in sorted({k.split("|")[0] for k in parts[0] if k.endswith(f"|{prefix}_names")}):
+        names = [str(x) for x in parts[0][f"{g}|{prefix}_names"]]
+        assert all([str(x) for x in p[f"{g}|{prefix}_names"]] == names for p in parts)
+        assert all(float(p[f"{g}|{prefix}_offset"][0]) == float(parts[0][f"{g}|{prefix}_offset"][0]) for p in parts)
+        values = np.concatenate([p[f"{g}|{prefix}_values"] for p in parts], axis=0)
+        assert values.shape[1] == len(names)
+        pooled = values.mean(axis=1)
+        interval = lambda x: dict(mean=round(float(x.mean()), 4), low=round(float(np.quantile(x, .05)), 4),
+                                  high=round(float(np.quantile(x, .95)), 4))
+        out[g] = dict(histories=len(names), posterior_draws=len(values),
+                      offset=float(parts[0][f"{g}|{prefix}_offset"][0]),
+                      equal_history_mean=interval(pooled),
+                      per_history={name: interval(values[:, i]) for i, name in enumerate(names)})
     return out
 
 
 def merge_checks(parts, programs):
     """Combine per-chain predictive checks into the tables stored in the result file."""
     ppc, hold = {}, {}
-    tags = sorted({k.split("|")[0] for k in parts[0]})
+    tags = sorted({k.split("|")[0] for k in parts[0] if k.endswith("|names")})
     for g in tags:
         names = [str(x) for x in parts[0][f"{g}|names"]]; obs = parts[0][f"{g}|obs"]; reps = np.concatenate([p[f"{g}|reps"] for p in parts], 0)
         ppc[g] = {}
@@ -294,12 +540,12 @@ def keep_sites(mc):
     return keep, extra
 
 
-def summarize(keep, ex, edges):
+def summarize(keep, ex, edges, depth):
     from numpyro.diagnostics import summary
     s = summary({k: v for k, v in keep.items() if not k.endswith("increments")}, prob=0.9, group_by_chain=True)
     out = {}; worst, least = 1.0, np.inf; worst_site = None
     for k, v in s.items():
-        out[k] = {f: np.asarray(v[f]).round(4).tolist() for f in ("mean", "5.0%", "95.0%", "n_eff", "r_hat")}
+        out[k] = {f: np.asarray(v[f]).round(4).tolist() for f in ("mean", "std", "5.0%", "95.0%", "n_eff", "r_hat")}
         r = float(np.nanmax(v["r_hat"]))
         if r > worst:
             worst, worst_site = r, k
@@ -319,6 +565,7 @@ def summarize(keep, ex, edges):
     pc["potential_energy"] = ex["potential_energy"].mean(1).round(1).tolist()
     pc["step_size"] = ex["step_size"].round(5).tolist()
     pc["mean_leapfrog_steps"] = ex["num_steps"].mean(1).round(0).tolist()
+    pc["fraction_at_tree_depth_ceiling"] = (ex["num_steps"] == 2 ** depth - 1).mean(1).round(4).tolist()
     pc["divergences"] = ex["diverging"].sum(1).tolist()
     out["per_chain"] = pc
     return out
@@ -371,6 +618,7 @@ def main():
     ap.add_argument("--canopy-season", default="spring", choices=["spring", "autumn", "all", "q2", "max"], help="quarters used for the canopy response (tag can)")
     ap.add_argument("--canopy-after", default="designation", choices=["designation", "next"], help="canopy: is the designation year after (designation) or before (next)")
     ap.add_argument("--canopy-depth", default="all", choices=["all", "to10m", "over10m"], help="canopy: pixels of this depth band only")
+    ap.add_argument("--canopy-polygon-detection", action="store_true", help="trial: polygon-level detection intercept with unchanged positive canopy likelihood")
     ap.add_argument("--sim-null", action="store_true", help="simulate (canopy): no protection effect")
     ap.add_argument("--pretrend", action="store_true", help="sensitivity: differential linear trend at protected stations of before-and-after MPAs, extended through the after years")
     ap.add_argument("--evidence", default="all", choices=["all", "ba", "post"],
@@ -378,8 +626,16 @@ def main():
     ap.add_argument("--permute-seed", type=int, default=None, help="randomization placebo: deal the protected labels out at random within each MPA and its references")
     ap.add_argument("--space-placebo-seed", type=int, default=None, help="space placebo: reference stations only, one relabelled as protected per MPA")
     ap.add_argument("--mass-scale", type=float, default=1.0, help="multiplier on the prior scale of the mass response increments")
-    ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal"], help="distribution of a group's mean mass (lognormal: test option, 2026-11-12)")
+    ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal", "gamma_floor"], help="group mean mass distribution; gamma_floor: PISCO urchin size-floor trial")
+    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi"],
+                    help="experimental count observation model; hurdle_varyphi lets positive-count dispersion vary with expected count")
     ap.add_argument("--mass-link", action="store_true", help="let mean mass depend on the same-year fluctuation of the taxon's density")
+    ap.add_argument("--count-ppc", type=int, default=0, help="posterior predictive draws per chain for count diagnostics")
+    ap.add_argument("--count-holdout", type=int, default=None, help="seed: hold out 20%% of multi-unit-cell counts for predictive scoring")
+    ap.add_argument("--count-holdout-draws", type=int, default=50, help="posterior predictive draws per chain for count holdout")
+    ap.add_argument("--canopy-ppc", type=int, default=0, help="posterior predictive draws per chain for canopy absence and positive density")
+    ap.add_argument("--level-bridge", type=int, default=0, help="posterior draws per chain for expected protected/reference levels on the retained survey roster; main fit only")
+    ap.add_argument("--effect-bridge", type=int, default=0, help="posterior draws per chain for the expected-count protection contribution on the retained survey roster; main fit only")
     ap.add_argument("--lag", type=int, default=1, choices=[0, 1, 2])
     ap.add_argument("--beta-scale", type=float, default=0.5, help="prior SD of the path coefficients")
     ap.add_argument("--curve", default="rw", choices=["piecewise", "rw"])
@@ -393,6 +649,11 @@ def main():
     ap.add_argument("--regions", default="three", choices=["seven", "three", "one"])
     ap.add_argument("--scenario", default="paths", choices=list(SIM_BETA))
     ap.add_argument("--no-direct", action="store_true", help="simulate: no direct protection effects")
+    ap.add_argument("--sim-strict-null", action="store_true", help="simulate: no protection curve, MPA deviations or after-year shock; keep siting and site histories")
+    ap.add_argument("--sim-count-obs", default="nb", choices=["nb", "hurdle"],
+                    help="simulate: exploratory hurdle generator; its current kelp program-level source realism fails (see REPORT_hurdle_null_source.md)")
+    ap.add_argument("--null-source", default=None, help="simulate: file of posterior-conditioned known-zero counts on the retained physical-unit order")
+    ap.add_argument("--null-index", type=int, default=None, help="zero-based replicate in --null-source")
     ap.add_argument("--common-sd", type=float, default=0.0, help="simulate: SD of a local driver shared by all taxa")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--warmup", type=int, default=600)
@@ -412,6 +673,20 @@ def main():
     ap.add_argument("--uses", default=USES)
     ap.add_argument("--out", default="outputs/joint_model_20261109")
     a = ap.parse_args()
+    if a.sim_count_obs == "hurdle" and (a.mode != "simulate" or a.taxa != "kelp" or a.count_obs != "hurdle"):
+        ap.error("--sim-count-obs hurdle requires simulate --taxa kelp --count-obs hurdle")
+    if a.sim_count_obs == "hurdle" and a.chains > 1:
+        ap.error("hurdle null generator fails the program-level source check; full calibration is disabled")
+    if (a.null_source is None) != (a.null_index is None):
+        ap.error("--null-source and --null-index must be supplied together")
+    if a.null_source and (a.mode != "simulate" or len(a.taxa.split(",")) != 1 or a.mass or
+                          not a.sim_strict_null or a.scenario != "nopaths" or not a.no_paths):
+        ap.error("external null counts require one taxon and simulate --scenario nopaths --no-paths --sim-strict-null without mass")
+    if a.count_holdout is not None and (a.mode != "fit" or len(a.taxa.split(",")) != 1 or a.mass or
+                                        a.count_ppc or a.level_bridge or a.effect_bridge or a.taxa == "can"):
+        ap.error("--count-holdout requires a single non-canopy fitted count taxon without mass, count PPC or level bridge")
+    if (a.level_bridge or a.effect_bridge) and (a.mode != "fit" or a.evidence != "all" or a.omit_mpa or a.omit_station or a.permute_seed is not None or a.space_placebo_seed is not None or a.placebo_year is not None or a.size25):
+        ap.error("--level-bridge/--effect-bridge requires an unmodified main fit roster")
     tags = a.taxa.split(",")
     ed = None if a.edges is None else [tuple(e.split("<")) for e in a.edges.split(",") if e]
     s25 = None
@@ -428,17 +703,22 @@ def main():
     data, edges = build_multi(a.uses, tags, ed, lag=a.lag, regions=a.regions, omit_mpas=a.omit_mpa, omit_stations=a.omit_station, size25=s25,
                               placebo_year=a.placebo_year, space_placebo_seed=a.space_placebo_seed, permute_seed=a.permute_seed,
                               canopy=dict(path=a.canopy, season=a.canopy_season, after=a.canopy_after, depth_band=a.canopy_depth))
+    if a.count_holdout is not None:
+        data[tags[0]] = partition_count_holdout(data[tags[0]], a.count_holdout)
     mass = {g: (None if data[g].get("canopy") else build_mass(a.uses, data[g], TAXA[g], variant=a.mass_variant, drop=a.mass_drop, holdout_seed=a.mass_holdout)) for g in tags} if a.mass else None
     for D in data.values():
         D.pop("cells")
     config = {g: CONFIG[g] for g in tags}
-    opts = dict(curve=a.curve, lag=a.lag, beta_scale=a.beta_scale, paths=not a.no_paths, split=a.split, warmup=a.warmup, samples=a.samples,
+    opts = dict(curve=a.curve, lag=a.lag, beta_scale=a.beta_scale, paths=not a.no_paths, split=a.split, count_obs=a.count_obs,
+                canopy_polygon_detection=a.canopy_polygon_detection, warmup=a.warmup, samples=a.samples,
                 chains=a.chains, seed=a.seed, depth=a.depth, accept=a.accept, step0=a.step0, thin=a.thin, drift=a.drift, inc_scale=a.inc_scale, cluster_drift=a.cluster_drift, station_trend=a.station_trend, pretrend=a.pretrend)
     if mass is not None:
         opts.update(mass_scale=a.mass_scale, mass_link=a.mass_link, mass_obs=a.mass_obs)
     meta = dict(mode=a.mode, canopy={g: {k: D[k] for k in ("season", "after", "depth_band", "quarters")} | dict(zero_fraction=float((D["y"] == 0).mean())) for g, D in data.items() if D.get("canopy")}, evidence=a.evidence, permute_seed=a.permute_seed, placebo_year=a.placebo_year, space_placebo_seed=a.space_placebo_seed, relabelled={g: D["relabelled"] for g, D in data.items()},
-                mass_holdout_seed=a.mass_holdout, omit_station=a.omit_station, size25=bool(a.size25), stations_removed={g: D["stations_removed"] for g, D in data.items()},
-                units_size25_adjusted={g: D.get("units_size25_adjusted", 0) for g, D in data.items()}, chain_processes=(a.chains > 1 and not a.one_process), taxa={g: TAXA[g] for g in tags}, regions=a.regions, omit_mpa=a.omit_mpa,
+                mass_holdout_seed=a.mass_holdout, count_holdout_seed=a.count_holdout,
+                count_holdout_design={g: D["count_holdout_meta"] for g, D in data.items() if "count_holdout_meta" in D},
+                omit_station=a.omit_station, size25=bool(a.size25), stations_removed={g: D["stations_removed"] for g, D in data.items()},
+                units_size25_adjusted={g: D.get("units_size25_adjusted", 0) for g, D in data.items()}, chain_processes=(a.chains > 1 and not a.one_process), taxa={g: TAXA[g] for g in tags}, regions=a.regions, omit_mpa=a.omit_mpa, sim_count_obs=a.sim_count_obs,
                 links={f"{k}<-{j}": {x: lk[x] for x in ("n_target_station_years", "n_linked", "n_stations_linked")} for k, j, lk in edges},
                 n_units={g: int(len(D["y"])) for g, D in data.items()}, stations={g: len(D["stations"]) for g, D in data.items()}, **opts)
     if mass is not None:
@@ -446,18 +726,37 @@ def main():
                                  | dict(stations=len(M["mass_stations"]), mpas_before_after=int(M["mpa_ba"].sum()), n_heldout=M["n_heldout"])) for g, M in mass.items()}
     if a.mode == "simulate":
         name = a.name or f"msim_{a.scenario}_{a.curve}_seed{a.seed}"
-        if tags == ["can"]:
+        if a.null_source:
+            source_file = Path(a.null_source)
+            with np.load(source_file, allow_pickle=False) as source:
+                g = tags[0]
+                assert np.array_equal(source["unit_id"].astype(str), np.asarray(data[g]["unit_id"]).astype(str)), "null-source physical-unit order differs"
+                assert 0 <= a.null_index < len(source["counts"]), "null-source replicate index out of range"
+                observed = np.asarray(source["counts"][a.null_index])
+                assert observed.shape == np.asarray(data[g]["y"]).shape and np.issubdtype(observed.dtype, np.integer)
+                assert (observed >= 0).all()
+                source_family = str(source["source_family"][0])
+            ys = {g: observed}
+            source_hash = hashlib.sha256(source_file.read_bytes()).hexdigest()
+            truth = {g: dict(inc=[0.0] * 5, E10_direct=0.0, E10_total=0.0,
+                             source_family=source_family, strict_null=True),
+                     "strict_null": True, "source_index": a.null_index, "source_sha256": source_hash}
+            meta.update(null_source_sha256=source_hash, null_index=a.null_index, null_source_family=source_family)
+        elif tags == ["can"]:
             yc, tc = simulate_canopy(data["can"], a.seed, null=a.sim_null, pretrend=tuple(a.sim_pretrend))
             ys, truth = {"can": yc}, {"can": tc}
         else:
             ys, truth = simulate(data, edges, a.scenario, a.seed, lag=a.lag, direct=not a.no_direct, common_sd=a.common_sd,
-                                 station_trend_sd=a.sim_station_trend, cluster_trend_sd=a.sim_cluster_trend, pretrend=tuple(a.sim_pretrend))
+                                 station_trend_sd=a.sim_station_trend, cluster_trend_sd=a.sim_cluster_trend,
+                                 pretrend=tuple(a.sim_pretrend), strict_null=a.sim_strict_null,
+                                 sim_count_obs=a.sim_count_obs)
         if mass is not None:
             mass = simulate_mass(mass, truth, a.seed, a.mass_scenario)
     else:
         name = a.name or f"mfit_{a.curve}{'_nopaths' if a.no_paths else ''}"
         ys = {g: D["y"] for g, D in data.items()}
-    want_checks = mass is not None and (a.mass_ppc > 0 or a.mass_holdout is not None)
+    want_mass_checks = mass is not None and (a.mass_ppc > 0 or a.mass_holdout is not None)
+    want_checks = want_mass_checks or a.count_ppc > 0 or a.count_holdout is not None or a.canopy_ppc > 0 or a.level_bridge > 0 or a.effect_bridge > 0
     nd = a.mass_ppc or 200
     if a.worker is not None:          # one chain, own seed; hand the kept draws back to the parent process
         opts.update(chains=1, seed=a.seed * 1000 + a.worker)
@@ -465,17 +764,56 @@ def main():
         keep, ex = keep_sites(mc)
         np.savez(Path(a.worker_dir) / f"chain{a.worker}.npz", **keep, **{f"__{k}": v for k, v in ex.items()}, __seconds=np.array([secs]))
         if want_checks:
-            np.savez(Path(a.worker_dir) / f"checks{a.worker}.npz", **mass_checks(mc, data2, edges, config, kw, nd, a.seed * 1000 + a.worker))
+            checks_out = {}
+            if want_mass_checks:
+                checks_out.update(mass_checks(mc, data2, edges, config, kw, nd, a.seed * 1000 + a.worker))
+            if a.count_ppc:
+                checks_out.update(count_checks(mc, data2, edges, config, kw, a.count_ppc, a.seed * 1000 + a.worker))
+            if a.count_holdout is not None:
+                checks_out.update(count_holdout_draws(mc, data2, edges, config, kw, a.count_holdout_draws, a.seed * 1000 + a.worker))
+            if a.canopy_ppc:
+                checks_out.update(canopy_checks(mc, data2, edges, config, kw, a.canopy_ppc, a.seed * 1000 + a.worker))
+            if a.level_bridge:
+                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.level_bridge, a.seed * 1000 + a.worker, a.uses))
+            if a.effect_bridge:
+                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.effect_bridge, a.seed * 1000 + a.worker, a.uses, counterfactual=True))
+            np.savez(Path(a.worker_dir) / f"checks{a.worker}.npz", **checks_out)
         return
     if a.chains > 1 and not a.one_process:
         keep, ex, secs, checks = run_chains(a, data, edges, ys, config, opts)
     else:
         mc, secs, data2, kw = fit(data, edges, ys, config, mass=mass, **opts)
         keep, ex = keep_sites(mc)
-        checks = [mass_checks(mc, data2, edges, config, kw, nd, a.seed)] if want_checks else []
-    res = summarize(keep, ex, edges)
-    if checks and checks[0]:
+        if want_checks:
+            checks_out = {}
+            if want_mass_checks:
+                checks_out.update(mass_checks(mc, data2, edges, config, kw, nd, a.seed))
+            if a.count_ppc:
+                checks_out.update(count_checks(mc, data2, edges, config, kw, a.count_ppc, a.seed))
+            if a.count_holdout is not None:
+                checks_out.update(count_holdout_draws(mc, data2, edges, config, kw, a.count_holdout_draws, a.seed))
+            if a.canopy_ppc:
+                checks_out.update(canopy_checks(mc, data2, edges, config, kw, a.canopy_ppc, a.seed))
+            if a.level_bridge:
+                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.level_bridge, a.seed, a.uses))
+            if a.effect_bridge:
+                checks_out.update(level_bridge_checks(mc, data2, edges, config, kw, a.effect_bridge, a.seed, a.uses, counterfactual=True))
+            checks = [checks_out]
+        else:
+            checks = []
+    res = summarize(keep, ex, edges, a.depth)
+    if checks and any(k.endswith("|names") for k in checks[0]):
         res["mass_ppc"], res["mass_holdout"] = merge_checks(checks, {g: D["programs"] for g, D in data.items()})
+    if checks and any(k.endswith("|c_names") for k in checks[0]):
+        res["count_ppc"] = merge_count_checks(checks)
+    if checks and any(k.endswith("|h_logp") for k in checks[0]):
+        res["count_holdout"] = summarize_count_holdout(checks, {g: D["programs"] for g, D in data.items()})
+    if checks and any(k.endswith("|can_names") for k in checks[0]):
+        res["canopy_ppc"] = merge_canopy_checks(checks)
+    if checks and any(k.endswith("|lb_names") for k in checks[0]):
+        res["level_bridge"] = merge_level_bridge(checks)
+    if checks and any(k.endswith("|eb_names") for k in checks[0]):
+        res["effect_bridge"] = merge_level_bridge(checks, prefix="eb")
     if a.placebo_year is not None or a.space_placebo_seed is not None or a.permute_seed is not None:
         res["placebo"] = True
     if a.mode == "simulate":

@@ -1,0 +1,2 @@
+can_det_rw.json	fit --taxa can --canopy-season spring --canopy-polygon-detection --curve rw --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --canopy-ppc 50
+can_det_pw.json	fit --taxa can --canopy-season spring --canopy-polygon-detection --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --canopy-ppc 50
