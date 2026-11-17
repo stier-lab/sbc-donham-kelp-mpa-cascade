@@ -1,12 +1,13 @@
 """Job lists for fix F1 (count family hurdle_cell), 2026-11-17. See docs/FIXES_PLAN_20261117.md.
 
 Every list mirrors a 16-17 Nov batch line for line; only the count family, result names and (for refits) the source
-path change. Run from code/joint_model: python3 hpc/make_fix_jobs_20261117.py <snapshot base on GRIT>
+path change. Run from code/joint_model: python3 hpc/make_fix_jobs_20261117.py
 """
 import sys
 from pathlib import Path
 
-SNAP = sys.argv[1] if len(sys.argv) > 1 else "/home/hpc-scratch/astier/mpa-fix-20261117"
+SNAP = "/home/hpc-scratch/astier/mpa-fix-20261117"          # F1 snapshot
+SNAP_HH = "/home/hpc-scratch/astier/mpa-fix-hh-20261117"    # F2 snapshot (separate, so F1 tasks keep their code)
 J = Path("jobs")
 KELP = ("--omit-station 'LTER|ABUR' --omit-station 'LTER|GOLB' --omit-station 'LTER|IVEE' "
         "--omit-station 'LTER|MOHK' --omit-station 'LTER|AQUE' --omit-station 'LTER|NAPL'")
@@ -107,7 +108,7 @@ def from_lob(src, prefix, taxon):
     for n, a in lines(src, lambda a: "--taxa lob" in a or "--taxon lob" in a):
         a = a.replace("--taxa lob", f"--taxa {taxon}").replace("--taxon lob", f"--taxon {taxon}")
         a = a.replace("--count-obs hurdle ", "--count-obs hurdle_cell_heap ").replace("--family hurdle ", "--family hurdle_cell_heap ")
-        a = a.replace("--depth 11", f"--depth {UD}")
+        a = a.replace("--depth 11", f"--depth {UD}").replace("_lob_", f"_{taxon}_")
         rows.append((prefix + n.replace("_lob_", f"_{taxon}_"), a))
     return rows
 
@@ -116,7 +117,7 @@ write("fix_hh_permute", [r for t in U for r in from_lob("single_species_label_pe
 write("fix_hh_placebo", [r for t in U for r in from_lob("single_species_space_placebo", "hh_", t)])
 write("fix_hh_null_source", [r for t in U for r in from_lob("single_species_posterior_null_full", "hh_", t)])
 old_dir = "/home/hpc-scratch/astier/mpa-posterior-null-source-20261116/out/full/"
-write("fix_hh_null_refit", [(n, a.replace(old_dir, f"{SNAP}/out/fix_hh_null_source/hh_"))
+write("fix_hh_null_refit", [(n, a.replace(old_dir, f"{SNAP_HH}/out/fix_hh_null_source/hh_"))
                             for t in U for n, a in from_lob("single_species_null_refit_full", "hh_", t)])
 for f in ("fix_hh_main", "fix_hh_permute", "fix_hh_placebo", "fix_hh_null_source", "fix_hh_null_refit"):
     for line in (J / f"{f}.tsv").read_text().splitlines():
