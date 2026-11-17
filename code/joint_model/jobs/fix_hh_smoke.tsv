@@ -1,0 +1,2 @@
+hh_smoke_pur.json	fit --taxa pur --no-paths --count-obs hurdle_cell_heap --pretrend --curve rw --count-ppc 5 --seed 1 --cpus 1 --chains 1 --warmup 150 --samples 150 --depth 8
+hh_smoke_red_kl_hold.json	fit --taxa red --no-paths --count-obs hurdle_cell_heap --pretrend --curve piecewise --omit-station 'PISCO|*' --count-holdout 101 --count-holdout-draws 5 --seed 1 --cpus 1 --chains 1 --warmup 150 --samples 150 --depth 8

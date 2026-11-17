@@ -325,7 +325,23 @@ def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expos
         logM = logM + theta * fluct[:, M["dens_index"]]
     zeta = jnp.concatenate([jnp.zeros(1), numpyro.sample("m_zone", dist.Normal(0, 0.5).expand([3]))])
     mean = jnp.exp(logM[M["g_t"], M["g_s"]] + zeta[M["g_zone"]])
-    if mass_obs == "lognormal":
+    if mass_obs == "lognormal_ind":
+        # Fix plan 2026-11-17 F3: size model by source. Individual masses are lognormal with log-SD s[program] around
+        # a group mean M * zone * exp(eps_group); eps_group ~ N(0, tau[program]) is the visit-to-visit sampling
+        # variation of the animals measured. Groups of measured animals (KFM, PISCO, LTER fish and lobster) enter
+        # through their exact individual-level likelihood from n, sum log m and sum (log m)^2; groups with only a
+        # mean (LTER urchin average lengths, kelp) enter as the mean of n draws of the same distribution
+        # (Fenton-Wilkinson, as mass_obs="lognormal").
+        sd = numpyro.sample("m_sd_log", HN(1.0).expand([P]))[M["g_prog"]]
+        tau = numpyro.sample("m_sigma_group", HN(0.5).expand([P]))
+        eps = tau[M["g_prog"]] * numpyro.sample("m_z_group", dist.Normal(0, 1).expand([len(M["g_prog"])]))
+        lm = jnp.log(mean) + eps
+        n_ = M["g_n"]; mu_i = lm - 0.5 * sd ** 2
+        ll_ind = -n_ * jnp.log(sd) - (M["g_slog2"] - 2 * mu_i * M["g_slog"] + n_ * mu_i ** 2) / (2 * sd ** 2)
+        s2n = jnp.log1p(jnp.expm1(sd ** 2) / n_)
+        ll_mean = dist.LogNormal(lm - 0.5 * s2n, jnp.sqrt(s2n)).log_prob(M["g_mean"])
+        numpyro.factor("m_obs", jnp.sum(jnp.where(M["g_ind"] > 0, ll_ind, ll_mean)))
+    elif mass_obs == "lognormal":
         sd = numpyro.sample("m_sd_log", HN(1.0).expand([P]))
         s2n = jnp.log1p(jnp.expm1(sd[M["g_prog"]] ** 2) / M["g_n"])
         numpyro.sample("m_obs", dist.LogNormal(jnp.log(mean) - 0.5 * s2n, jnp.sqrt(s2n)), obs=M["g_mean"])

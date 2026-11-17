@@ -80,7 +80,9 @@ def mass_logp(M, P_, curve, mass_scale=1.0, obs="gamma"):
         lp += st.norm(0, 0.3 * mass_scale).logpdf(v("m_inc_first")) + st.halfnorm(scale=0.15 * mass_scale).logpdf(v("m_sigma_curve")) + st.norm.logpdf(v("m_z_curve")).sum()
         inc = v("m_inc_first") + np.concatenate([[0.0], np.cumsum(v("m_sigma_curve") * v("m_z_curve"))])
     lp += st.halfnorm(scale=0.5).logpdf(v("m_tau_D")) + st.norm.logpdf(v("m_z_D")).sum() + st.norm(0, 0.5).logpdf(v("m_zone")).sum()
-    lp += (st.halfnorm(scale=1.0).logpdf(v("m_sd_log")).sum() if obs == "lognormal" else st.lognorm(s=1.0, scale=1.0).logpdf(v("m_shape")).sum())
+    lp += (st.halfnorm(scale=1.0).logpdf(v("m_sd_log")).sum() if obs in ("lognormal", "lognormal_ind") else st.lognorm(s=1.0, scale=1.0).logpdf(v("m_shape")).sum())
+    if obs == "lognormal_ind":
+        lp += st.halfnorm(scale=0.5).logpdf(v("m_sigma_group")).sum() + st.norm.logpdf(v("m_z_group")).sum()
     c = v("m_mu")[M["st_prog"]] + v("m_sigma_station")[M["st_prog"]] * v("m_z_station")
     lam = np.where(M["mpa_ba"] == 1, v("m_mu_lambda") + v("m_sigma_lambda") * v("m_z_lambda"), 1.5 * v("m_z_lambda"))
     c = c + M["st_prot"] * lam[M["st_mpa"]]
@@ -106,7 +108,16 @@ def mass_logp(M, P_, curve, mass_scale=1.0, obs="gamma"):
         age = M["grid_age"][t_, s_]
         logM = c[s_] + gam[M["st_region"][s_], t_] + e[t_, s_] + M["grid_after"][t_, s_] * (basis_row(age) @ inc + Dm[M["st_mpa"][s_]] * age / 10.0)
         mean = np.exp(logM + zeta[M["g_zone"][i]])
-        if obs == "lognormal":                # mean of n lognormal animals, matched on mean and variance
+        if obs == "lognormal_ind":
+            sd_ = v("m_sd_log")[M["g_prog"][i]]; n_ = M["g_n"][i]
+            lm = np.log(mean) + v("m_sigma_group")[M["g_prog"][i]] * v("m_z_group")[i]
+            if M["g_ind"][i] > 0:             # individual log masses ~ Normal(lm - sd^2/2, sd), from the group's sums
+                mu_ = lm - sd_ ** 2 / 2
+                lik += -n_ * np.log(sd_) - (M["g_slog2"][i] - 2 * mu_ * M["g_slog"][i] + n_ * mu_ ** 2) / (2 * sd_ ** 2)
+            else:
+                s2 = np.log(1.0 + (np.exp(sd_ ** 2) - 1.0) / n_)
+                lik += st.lognorm(s=np.sqrt(s2), scale=np.exp(lm - 0.5 * s2)).logpdf(M["g_mean"][i])
+        elif obs == "lognormal":                # mean of n lognormal animals, matched on mean and variance
             var_one = np.exp(v("m_sd_log")[M["g_prog"][i]] ** 2) - 1.0
             s2 = np.log(1.0 + var_one / M["g_n"][i])
             lik += st.lognorm(s=np.sqrt(s2), scale=mean * np.exp(-0.5 * s2)).logpdf(M["g_mean"][i])
@@ -120,7 +131,7 @@ worst = 0.0
 for g in ("lob", "pur", "shp"):
     D = attach_counts(dict(data[g]), data[g]["y"]); D.pop("cells")
     M = build_mass(uses, data[g], TAXA[g])
-    for curve, obs in (("rw", "gamma"), ("piecewise", "gamma"), ("rw", "lognormal")):
+    for curve, obs in (("rw", "gamma"), ("piecewise", "gamma"), ("rw", "lognormal"), ("piecewise", "lognormal_ind")):
         args = ({g: D}, [], {g: CONFIG[g]}); kw = dict(curve=curve, paths=False, drift="regional", inc_scale=2.0)
         mk = dict(mass={g: M}, mass_obs=obs, **kw)
         i2 = initialize_model(jax.random.PRNGKey(5), mm.model, init_strategy=init_to_uniform(radius=0.5), model_args=args, model_kwargs=mk)

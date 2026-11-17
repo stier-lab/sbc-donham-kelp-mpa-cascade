@@ -36,10 +36,16 @@ for tx, (a, b) in COEF.items():          # the coefficients here must be the rev
 
 rows = []
 
-def add(tx, source, site, year, date, zone, kind, size, count, thr=None):
-    """One group from individual sizes (same units as the review passes to mass()) and their frequencies."""
+def add(tx, source, site, year, date, zone, kind, size, count, thr=None, individual=True):
+    """One group from individual sizes (same units as the review passes to mass()) and their frequencies.
+    individual: the sizes are measured animals (False for LTER urchin rows, whose SIZE is a recorded average length of
+    a count group). For individual groups the count-weighted sum and sum of squares of log mass are kept, so the
+    individual-level lognormal likelihood (mass_obs="lognormal_ind", fix plan 2026-11-17 F3) is exact from the group row."""
     size = np.asarray(size, dtype=float); count = np.asarray(count, dtype=float); n = count.sum()
+    lm = np.log(mvar(tx, size, 0))
     r = dict(Taxa=tx, Source=source, site=site, year=int(year), date=date, zone=zone, kind=kind, n=float(n),
+             individual=bool(individual), slog=float(count @ lm) if individual else np.nan,
+             slog2=float(count @ lm ** 2) if individual else np.nan,
              mean=float(np.average(mvar(tx, size, 0), weights=count)), mean_blo=float(np.average(mvar(tx, size, -.1), weights=count)),
              mean_bhi=float(np.average(mvar(tx, size, .1), weights=count)), n25=np.nan, mean25=np.nan)
     if thr is not None:
@@ -70,7 +76,8 @@ assert checks["pools"]["unmatched"] == 0 and checks["pools"]["max_rel_diff_mean"
 kk = inv[(inv.Taxa == "M. pyrifera") & (inv.Source == "KFM") & (inv.n_sized > 0) & (inv.mean_mass > 0)]
 for r in kk.itertuples():
     rows.append(dict(Taxa=r.Taxa, Source="KFM", site=r.site, year=int(r.year), date=r.date, zone=r.zone, kind="pool", n=float(r.n_sized),
-                     mean=r.mean_mass, mean_blo=r.mean_mass, mean_bhi=r.mean_mass, n25=np.nan, mean25=np.nan))
+                     mean=r.mean_mass, mean_blo=r.mean_mass, mean_bhi=r.mean_mass, n25=np.nan, mean25=np.nan,
+                     individual=False, slog=np.nan, slog2=np.nan))
 
 # 2. survey units whose counted animals carry sizes on the same source rows
 u = pd.read_parquet(REV / "private/supported_measurement_uses.parquet")
@@ -91,7 +98,8 @@ for sid_, (scol, ccol, mult, kw) in SPEC.items():
         ok = (c > 0) & (z > 0)
         if not ok.any():
             continue
-        add(r.Taxa, r.Source, r.site, r.year, r.date, r.zone, "unit", z[ok], c[ok], thr=25 if r.Taxa in URCHINS else None)
+        add(r.Taxa, r.Source, r.site, r.year, r.date, r.zone, "unit", z[ok], c[ok], thr=25 if r.Taxa in URCHINS else None,
+            individual=(sid_ != "lter_benthic_19_33"))
         d.append((abs(rows[-1]["mean"] / (r.biomass / r.density) - 1), abs(rows[-1]["n"] - r.density * r.area)))
     d = np.array(d); worst[sid_] = dict(units=int(len(d)), max_rel_diff_mean=float(d[:, 0].max()), max_diff_n=float(d[:, 1].max()))
     assert d[:, 0].max() < 1e-8 and d[:, 1].max() < 1e-6, (sid_, worst[sid_])
@@ -101,7 +109,8 @@ k = u[(u.Taxa == "M. pyrifera") & (u.Source == "PISCO") & (u.size_basis == "same
 for r in k.itertuples():
     mu = r.biomass / r.density
     rows.append(dict(Taxa=r.Taxa, Source="PISCO", site=r.site, year=int(r.year), date=r.date, zone=r.zone, kind="unit",
-                     n=float(np.round(r.density * r.area)), mean=mu, mean_blo=mu, mean_bhi=mu, n25=np.nan, mean25=np.nan))
+                     n=float(np.round(r.density * r.area)), mean=mu, mean_blo=mu, mean_bhi=mu, n25=np.nan, mean25=np.nan,
+                     individual=False, slog=np.nan, slog2=np.nan))
 
 # 3. KFM sheephead: roving-diver size surveys (Scott Gabara's 2026-11-02 export), all KFM sites, years through 2023
 paths = [Path(x["path"]) for x in json.loads((ROOT / "outputs/kfm_sheephead_biomass_20261103/inputs.json").read_text())]
@@ -124,6 +133,14 @@ assert checks["kfm_sheephead"]["unmatched"] == 0 and checks["kfm_sheephead"]["ma
 
 g = pd.DataFrame(rows)
 assert g["mean"].gt(0).all() and g.n.gt(0).all()
+ind = g.individual.astype(bool)
+# Jensen: the log of the mean mass is at least the mean log mass; within-group log variance is non-negative.
+assert (np.log(g.loc[ind, "mean"]) >= g.loc[ind, "slog"] / g.loc[ind, "n"] - 1e-9).all()
+assert (g.loc[ind, "slog2"] / g.loc[ind, "n"] - (g.loc[ind, "slog"] / g.loc[ind, "n"]) ** 2 >= -1e-9).all()
+checks["individual_groups"] = {f"{t}|{s}": dict(groups=int(len(x)), individual=int(x.individual.sum()),
+                               pooled_within_group_log_sd=float(np.sqrt(np.sum(x.slog2[x.individual] - x.slog[x.individual] ** 2 / x.n[x.individual])
+                                                                         / max(np.sum(x.n[x.individual] - 1), 1))) if x.individual.any() else None)
+                               for (t, s), x in g.groupby(["Taxa", "Source"])}
 assert not any(C.blocked(a, b, t) for a, b, t in zip(g.Source, g.site, g.Taxa))
 g.to_parquet(OUTP / "mass_groups.parquet", index=False)
 

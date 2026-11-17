@@ -122,3 +122,36 @@ write("fix_hh_null_refit", [(n, a.replace(old_dir, f"{SNAP_HH}/out/fix_hh_null_s
 for f in ("fix_hh_main", "fix_hh_permute", "fix_hh_placebo", "fix_hh_null_source", "fix_hh_null_refit"):
     for line in (J / f"{f}.tsv").read_text().splitlines():
         assert "hurdle_cell_heap" in line and " lob" not in line and "_lob_" not in line, (f, line)
+
+# ---- F3: size model by source (mass_obs lognormal_ind). Mirrors the 12 Nov mass-validation lists (M1-M9) line for
+# line; real-data fits use each taxon's fixed count family (F1/F2) and the kelp D4 roster; simulations keep the
+# negative-binomial density of 12 Nov so that only the mass layer changes in M3/M4. ----
+FAM = {"lob": "hurdle_cell", "shp": "hurdle_cell", "kelp": "hurdle_cell", "pur": "hurdle_cell_heap", "red": "hurdle_cell_heap"}
+
+
+def taxon_of(a):
+    return a.split("--taxa ")[1].split()[0]
+
+
+def ln_real(a):
+    t = taxon_of(a)
+    a = a + f" --mass-obs lognormal_ind --count-obs {FAM[t]}"
+    if t == "kelp":
+        a += " " + KELP
+    return a
+
+
+rows = []
+mf = [(n, a) for n, a in lines("m_mass_fit") if not any(x in n for x in ("_link", "_wide"))]
+mf = [(n.replace("mm_", "mx_") if n.startswith("mm_shp") else n, a) for n, a in mf]   # sheephead main fit is mx_ in the report
+rows += [("ln_" + n, ln_real(a)) for n, a in mf]
+rows += [("ln_" + n, ln_real(a)) for n, a in lines("v_chk") if not n.startswith("v_time_kelp")]
+rows += [("ln_" + n, ln_real(a)) for n, a in lines("v_chk2")]
+rows += [("ln_" + n, ln_real(a)) for n, a in lines("v_big")]
+write("fix_ln_real", rows)
+write("fix_ln_sim", [("ln_" + n, a + " --mass-obs lognormal_ind") for n, a in lines("v_sim")])
+for f in ("fix_ln_real", "fix_ln_sim"):
+    for line in (J / f"{f}.tsv").read_text().splitlines():
+        assert "--mass-obs lognormal_ind" in line and "--mass" in line, (f, line)
+        if "--taxa kelp" in line and f == "fix_ln_real":
+            assert "LTER|NAPL" in line, line

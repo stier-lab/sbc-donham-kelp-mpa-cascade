@@ -72,7 +72,11 @@ def mass_groups(uses_path, taxon, inv_path=None, variant="main", drop=()):
         g = g.assign(station=g.Source + "|" + g.site, year=g.year.astype(int))
         for d in drop:
             g = g[~((g.Source == "KFM") & (g.kind == "roving"))] if d == "KFM-roving" else g[g.Source != d]
-        g = g[["station", "year", "zone", "n", "mean", "kind"]]
+        if "individual" not in g:
+            g["individual"], g["slog"], g["slog2"] = False, np.nan, np.nan
+        if variant != "main":       # log-mass sums are kept for the adopted allometry and all animals only
+            g["individual"] = False
+        g = g[["station", "year", "zone", "n", "mean", "kind", "individual", "slog", "slog2"]]
         return g[(g.n > 0) & (g["mean"] > 0)], str(f.name)
     if variant != "main":
         raise FileNotFoundError("mass_groups.parquet (from prep_mass.py) is needed for variant " + variant)
@@ -87,7 +91,7 @@ def mass_groups(uses_path, taxon, inv_path=None, variant="main", drop=()):
     inv = inv[(inv.Taxa == taxon) & inv.Source.isin(["KFM", "PISCO"]) & (inv.n_sized > 0) & (inv.mean_mass > 0)]
     p = pd.DataFrame(dict(station=inv.Source + "|" + inv.site, year=inv.year.astype(int), zone=inv.zone, n=inv.n_sized.astype(float),
                           mean=inv.mean_mass, kind="pool"))
-    g = pd.concat([a, p], ignore_index=True)
+    g = pd.concat([a, p], ignore_index=True).assign(individual=False, slog=np.nan, slog2=np.nan)
     for d in drop:
         g = g[~g.station.str.startswith(d + "|")]
     return g[(g.n > 0) & (g["mean"] > 0)], "size_pool_inventory.csv + survey-unit table"
@@ -141,6 +145,8 @@ def build_mass(uses_path, D, taxon, min_before=3, inv_path=None, variant="main",
         g_s=g.s.values.astype(int), g_t=g.t.values.astype(int), g_n=g.n.values.astype(float), g_mean=g["mean"].values.astype(float),
         g_floor=pisco_size_floor(g, taxon),
         g_prog=prog[g.s.values], g_zone=g.zone.map(ZMAP).fillna(0).values.astype(int),
+        g_ind=g.individual.values.astype(float), g_slog=np.nan_to_num(g.slog.values.astype(float)),
+        g_slog2=np.nan_to_num(g.slog2.values.astype(float)),
         st_prog=prog, st_mpa=st_mpa, st_prot=st_prot, st_region=np.asarray(D["st_region"])[keep],
         span_first=first, span_inside=inside, span=first + inside,
         grid_after=np.asarray(D["grid_after"])[:, keep], grid_age=np.asarray(D["grid_age"])[:, keep],

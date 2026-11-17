@@ -160,13 +160,14 @@ def simulate_canopy(D, seed, null=False, pretrend=(0.0, 0.0)):
 SIM_MASS = {"lob": [0.10, 0.08, 0.04, 0.0, 0.0], "shp": [0.08, 0.06, 0.02, 0.0, 0.0], "pur": [-0.05, -0.05, 0.0, 0.0, 0.0],
             "red": [0.05, 0.05, 0.04, 0.0, 0.0], "kelp": [0.0, 0.0, 0.0, 0.0, 0.0]}
 MASS_TRUTH = dict(shape=1.5, sigma_station=0.4, mu_lambda=0.1, sigma_lambda=0.2, sigma_region_year=0.10, sigma_drift=0.04,
-                  sigma_drift_region=0.04, rho=0.7, sigma_process=0.2, tau_D=0.2, zone=[0.0, 0.05, 0.10, 0.15])
+                  sigma_drift_region=0.04, rho=0.7, sigma_process=0.2, tau_D=0.2, zone=[0.0, 0.05, 0.10, 0.15],
+                  sd_log=0.6, sigma_group=0.15)   # last two: individual log-SD and group effect for mass_obs="lognormal_ind"
 
 
 MASS_SCENARIOS = ["std", "null", "trend", "bimodal", "visitnoise", "coupled"]
 
 
-def simulate_mass(mass, truth, seed, scenario="std"):
+def simulate_mass(mass, truth, seed, scenario="std", obs="gamma"):
     """Simulate group mean masses on the real measurement design at known values.
     std: from the fitted mass model. null: same with no protection effect on mass.
     trend: no protection effect, but a secular trend in mean mass shared by protected and reference stations
@@ -207,13 +208,32 @@ def simulate_mass(mass, truth, seed, scenario="std"):
                     comp = rng.random(k) < pr[1]
                     y[i] = np.exp(mu[comp.astype(int)] + sd * rng.normal(size=k)).mean() * mean[i] / norm
                 return y
+            if obs == "lognormal_ind":
+                # individual lognormal masses around a group mean carrying its own group effect; the sufficient
+                # statistics are returned through ind_stats for groups the real data hold as individuals
+                gm = mean * np.exp(tr["sigma_group"] * rng.normal(size=len(n)))
+                y = np.empty(len(n)); sl = np.empty(len(n)); sl2 = np.empty(len(n))
+                for i, k in enumerate(np.maximum(np.round(n), 1).astype(int)):
+                    lx = np.log(gm[i]) - tr["sd_log"] ** 2 / 2 + tr["sd_log"] * rng.normal(size=k)
+                    if scenario == "bimodal":
+                        comp = rng.random(k) < 0.6
+                        lx = lx + np.where(comp, 1.5, 0.0) - np.log(0.4 + 0.6 * np.exp(1.5))
+                    y[i] = np.exp(lx).mean(); sl[i] = lx.sum(); sl2[i] = (lx ** 2).sum()
+                if scenario == "visitnoise":
+                    f = rng.normal(-0.25 ** 2 / 2, 0.25, size=len(y)); y = y * np.exp(f)
+                    sl2 = sl2 + 2 * f * sl + np.maximum(np.round(n), 1) * f ** 2; sl = sl + np.maximum(np.round(n), 1) * f
+                ind_stats.append((sl, sl2))
+                return np.maximum(y, 1e-9)
             conc = n * tr["shape"]
             y = rng.gamma(conc, mean / conc)
             if scenario == "visitnoise":
                 y = y * np.exp(rng.normal(-0.25 ** 2 / 2, 0.25, size=len(y)))
             return np.maximum(y, 1e-9)
 
+        ind_stats = []
         M2 = dict(M); M2["g_mean"] = draw(M["g_t"], M["g_s"], M["g_zone"], M["g_n"])
+        if obs == "lognormal_ind":
+            M2["g_slog"], M2["g_slog2"] = ind_stats[0]
         if "h_s" in M:
             M2["h_mean"] = draw(M["h_t"], M["h_s"], M["h_zone"], M["h_n"])
         out[g] = M2
@@ -237,10 +257,15 @@ def mass_checks(mc, data, edges, config, kw, n_draws, seed):
     pred = Predictive(model, posterior_samples=thin, return_sites=sites)(jax.random.PRNGKey(seed + 11), data, edges, config, **{**kw, "expose": True})
     rng = np.random.default_rng(seed + 13); out = {}
     for g in tags:
-        M = mass[g]; mu = np.asarray(pred[f"{g}:m_mu_groups"]); logn = kw.get("mass_obs", "gamma") == "lognormal"
+        M = mass[g]; mu = np.asarray(pred[f"{g}:m_mu_groups"]); logn = kw.get("mass_obs", "gamma") in ("lognormal", "lognormal_ind")
         k = np.asarray(thin[f"{g}:m_sd_log" if logn else f"{g}:m_shape"])
+        tau_g = np.asarray(thin[f"{g}:m_sigma_group"]) if kw.get("mass_obs") == "lognormal_ind" else None
 
         def draw(mu_, n_, prog_, floor_):          # replicate group means from the fitted observation model
+            if tau_g is not None:
+                # fresh group effects for every replicate (new sets of measured animals), then the mean of n
+                # individuals by Fenton-Wilkinson (exact for n = 1)
+                mu_ = mu_ * np.exp(tau_g[:, prog_] * rng.normal(size=mu_.shape))
             if logn:
                 s2 = np.log1p(np.expm1(k[:, prog_] ** 2) / n_[None, :])
                 return np.exp(np.log(mu_) - 0.5 * s2 + np.sqrt(s2) * rng.normal(size=mu_.shape))
@@ -711,7 +736,7 @@ def main():
     ap.add_argument("--permute-seed", type=int, default=None, help="randomization placebo: deal the protected labels out at random within each MPA and its references")
     ap.add_argument("--space-placebo-seed", type=int, default=None, help="space placebo: reference stations only, one relabelled as protected per MPA")
     ap.add_argument("--mass-scale", type=float, default=1.0, help="multiplier on the prior scale of the mass response increments")
-    ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal", "gamma_floor"], help="group mean mass distribution; gamma_floor: PISCO urchin size-floor trial")
+    ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal", "gamma_floor", "lognormal_ind"], help="group mean mass distribution; gamma_floor: PISCO urchin size-floor trial")
     ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap"],
                     help="experimental count observation model; hurdle_varyphi lets positive-count dispersion vary with expected count")
     ap.add_argument("--mass-link", action="store_true", help="let mean mass depend on the same-year fluctuation of the taxon's density")
@@ -836,7 +861,7 @@ def main():
                                  pretrend=tuple(a.sim_pretrend), strict_null=a.sim_strict_null,
                                  sim_count_obs=a.sim_count_obs)
         if mass is not None:
-            mass = simulate_mass(mass, truth, a.seed, a.mass_scenario)
+            mass = simulate_mass(mass, truth, a.seed, a.mass_scenario, obs=a.mass_obs)
     else:
         name = a.name or f"mfit_{a.curve}{'_nopaths' if a.no_paths else ''}"
         ys = {g: D["y"] for g, D in data.items()}

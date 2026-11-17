@@ -1,0 +1,2 @@
+ln_smoke_lob.json	fit --taxa lob --mass --curve rw --seed 1 --cpus 1 --chains 1 --warmup 150 --samples 150 --depth 8 --mass-holdout 1 --mass-ppc 5 --mass-obs lognormal_ind --count-obs hurdle_cell
+ln_smoke_sim_pur.json	simulate --taxa pur --mass --mass-scenario std --scenario nopaths --seed 101 --curve rw --cpus 1 --chains 1 --warmup 150 --samples 150 --depth 8 --mass-obs lognormal_ind
