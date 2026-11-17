@@ -44,7 +44,7 @@ def strict(d):          # M1 / C2 thresholds
 
 
 def e10(d, g):
-    x = d[f"{g}:E10_total"]
+    x = d["can:canp:E10_total"] if g == "canp" else d[f"{g}:E10_total"]   # the presence field is scoped inside "can"
     return x["mean"], x["5.0%"], x["95.0%"]
 
 

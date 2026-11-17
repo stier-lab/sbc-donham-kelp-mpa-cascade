@@ -180,7 +180,7 @@ else:
     i5 = initialize_model(jax.random.PRNGKey(9), mm.model, init_strategy=init_to_uniform(radius=0.5), model_args=args, model_kwargs=kw)
     rng = np.random.default_rng(17)
     con = constrain_fn(mm.model, args, kw, {k: 0.3 * rng.normal(size=np.shape(v_)) for k, v_ in sorted(i5.param_info.z.items())})
-    assert any(k.startswith("canp:") for k in con), "two-part model has no presence field"
+    assert any(k.startswith("can:canp:") for k in con), "two-part model has no presence field"
     full = float(log_density(mm.model, args, kw, con)[0])
     empty = dict(Dc, c_s=Dc["c_s"][:0], c_t=Dc["c_t"][:0], c_q=Dc["c_q"][:0], c_logpix=Dc["c_logpix"][:0], c_pos=Dc["c_pos"][:0], c_logy=Dc["c_logy"][:0])
     none = float(log_density(mm.model, ({"can": empty}, [], {"can": CONFIG["can"]}), kw, con)[0])
