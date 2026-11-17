@@ -84,7 +84,7 @@ def summaries(y, p, keep, programs):
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--taxon", required=True, choices=("lob", "shp", "kelp"))
-ap.add_argument("--family", default="hurdle", choices=("hurdle", "hurdle_varyphi"))
+ap.add_argument("--family", default="hurdle", choices=("hurdle", "hurdle_varyphi", "hurdle_cell"))
 ap.add_argument("--curve", default="piecewise", choices=("piecewise", "rw"))
 ap.add_argument("--uses", required=True)
 ap.add_argument("--out", required=True)
@@ -120,6 +120,11 @@ thin = {k: v[index] for k, v in posterior.items()}
 sites = [f"{a.taxon}:count_mean"]
 if a.family == "hurdle_varyphi":
     sites.append(f"{a.taxon}:count_phi")
+cellfx = a.family == "hurdle_cell"
+if cellfx:
+    # The source draws fresh visit x zone effects from the fitted scales; the latent field without them is used,
+    # so posterior cell effects (fitted to the observed counts) cannot carry protection signal into the source.
+    sites.append(f"{a.taxon}:count_mean_nocell")
 base_kw = {**kw, "expose": True}
 actual = Predictive(model, posterior_samples=thin, return_sites=sites)(
     jax.random.PRNGKey(a.seed + 1), data2, edges, config, **base_kw)
@@ -131,8 +136,9 @@ cell = np.asarray(D["unit_cell"], dtype=int)
 p = np.asarray(D["unit_prog"], dtype=int)
 unaffected = np.asarray(D["grid_after"])[np.asarray(D["t"])[cell],
                                            np.asarray(D["s"])[cell]] == 0
-mu_actual = np.asarray(actual[f"{a.taxon}:count_mean"])[:, cell]
-mu_null = np.asarray(null[f"{a.taxon}:count_mean"])[:, cell]
+mean_site = f"{a.taxon}:count_mean_nocell" if cellfx else f"{a.taxon}:count_mean"
+mu_actual = np.asarray(actual[mean_site])[:, cell]
+mu_null = np.asarray(null[mean_site])[:, cell]
 max_unchanged = float(np.max(np.abs(mu_actual[:, unaffected] - mu_null[:, unaffected])))
 assert max_unchanged < 1e-5, max_unchanged
 rng = np.random.default_rng(a.seed + 3)
@@ -141,13 +147,20 @@ counts = []
 assert not (a.keep_protection and a.family == "hurdle_varyphi")
 for i in range(draws):
     mu = (mu_actual if a.keep_protection else mu_null)[i]
+    zero_shift = 0.0
+    if cellfx:
+        vz, vzp = np.asarray(D["vz"], dtype=int), np.asarray(D["vz_prog"], dtype=int)
+        sc = np.asarray(thin[f"{a.taxon}:sigma_cell"])[i][vzp]
+        s0c = np.asarray(thin[f"{a.taxon}:sigma_cell_zero"])[i][vzp]
+        mu = mu * np.exp(sc * rng.standard_normal(len(vzp)))[vz][cell]
+        zero_shift = (s0c * rng.standard_normal(len(vzp)))[vz][cell]
     if a.family == "hurdle_varyphi":
         phi = np.asarray(null[f"{a.taxon}:count_phi"])[i, cell]
     else:
         phi = 1 / np.clip(np.asarray(thin[f"{a.taxon}:inv_sqrt_phi"])[i, p], 1e-4, None) ** 2
     intercept = np.asarray(thin[f"{a.taxon}:count_zero_intercept"])[i]
     slope = float(np.asarray(thin[f"{a.taxon}:count_zero_slope"])[i])
-    p_zero = expit(intercept[p] - slope * np.log1p(mu))
+    p_zero = expit(intercept[p] - slope * np.log1p(mu) + zero_shift)
     prob = phi / (phi + mu)
     nb_zero = nbinom.pmf(0, phi, prob)
     q = np.minimum(nb_zero + (1 - nb_zero) * rng.random(len(mu)), np.nextafter(1.0, 0.0))
@@ -169,8 +182,8 @@ result = dict(ok=True, taxon=a.taxon, family=a.family, curve=a.curve, source_uni
 if a.retained_signal:
     pre = a.taxon != "kelp"
     result["retained_signal"] = dict(
-        zeroed=retained_signal(np.asarray(null[f"{a.taxon}:count_mean"]), thin, D, a.taxon, pre),
-        fitted=retained_signal(np.asarray(actual[f"{a.taxon}:count_mean"]), thin, D, a.taxon, pre),
+        zeroed=retained_signal(np.asarray(null[mean_site]), thin, D, a.taxon, pre),
+        fitted=retained_signal(np.asarray(actual[mean_site]), thin, D, a.taxon, pre),
         E10_total=[round(float(x), 5) for x in np.asarray(thin[f"{a.taxon}:E10_total"])],
         mu_pretrend=([round(float(x), 5) for x in np.asarray(thin[f"{a.taxon}:mu_pretrend"])] if pre else None),
         sigma_curve=[round(float(x), 5) for x in np.asarray(thin[f"{a.taxon}:sigma_curve"])])

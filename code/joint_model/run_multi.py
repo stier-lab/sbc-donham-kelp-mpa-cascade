@@ -24,7 +24,7 @@ from count_holdout import partition as partition_count_holdout, draws as count_h
 SITES = ["c_quarter", "c_det0", "c_det_slope", "c_sd", "c_sigma_det_poly", "c_z_det_poly", "count_zero_intercept", "count_zero_slope", "count_phi_slope", "sigma_cluster", "sigma_trend", "mu_pretrend", "sigma_pretrend", "pretrend", "E10_mass", "E10_biomass", "m_g_knots", "m_rho", "m_sigma_process", "m_sigma_region_year", "m_sigma_drift", "m_sigma_drift_region",
          "m_sigma_station", "m_shape", "m_sd_log", "m_tau_D", "m_mu_lambda", "m_sigma_lambda", "m_sigma_curve", "m_zone", "m_theta",
          "E10_direct", "E10_total", "g_knots", "rho", "sigma_process", "sigma_region_year", "sigma_drift", "sigma_drift_region",
-         "sigma_visit", "sigma_b", "inv_sqrt_phi", "tau_D", "tau_L", "sigma_shock", "mu_lambda", "sigma_lambda", "sigma_curve"]
+         "sigma_visit", "sigma_visit_zero", "sigma_cell", "sigma_cell_zero", "sigma_b", "inv_sqrt_phi", "tau_D", "tau_L", "sigma_shock", "mu_lambda", "sigma_lambda", "sigma_curve"]
 
 # Simulation truths. Direct response increments per knot interval (0-4, 4-8, 8-12, 12-16, 16-20 years).
 SIM_TRUTH = {"lob": "lobster", "shp": "lobster", "pur": "urchin", "red": "urchin", "kelp": "urchin"}
@@ -296,6 +296,9 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
     sites = [f"{g}:count_mean" for g in tags]
     if kw.get("count_obs") == "hurdle_varyphi":
         sites += [f"{g}:count_phi" for g in tags]
+    cellfx = kw.get("count_obs") == "hurdle_cell"
+    if cellfx:
+        sites += [f"{g}:count_mean_nocell" for g in tags]
     pred = Predictive(model, posterior_samples=thin, return_sites=sites)(
         jax.random.PRNGKey(seed + 71), data, edges, config, **{**kw, "expose": True})
     rng = np.random.default_rng(seed + 73); out = {}
@@ -308,20 +311,32 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
         assert zone.min() >= 0 and zone.max() < 8
         _, first, v = np.unique(np.asarray(D["v"])[c] * 8 + zone, return_index=True, return_inverse=True)
         vp = p[first]
-        mu = np.asarray(pred[f"{g}:count_mean"])[:, c]
+        if cellfx:
+            # Mixed replication: the visit x zone effects are redrawn from their fitted scales for every replicate,
+            # so a replicate is a new set of surveys rather than the same visits again. Reusing the posterior cell
+            # effects would reproduce the observed clustering by construction and make the check trivial.
+            vz = np.asarray(D["vz"], dtype=int); vzp = np.asarray(D["vz_prog"], dtype=int)
+            sc = np.asarray(thin[f"{g}:sigma_cell"])[:, vzp]; s0c = np.asarray(thin[f"{g}:sigma_cell_zero"])[:, vzp]
+            zc = rng.standard_normal(sc.shape); z0c = rng.standard_normal(sc.shape)
+            mu = (np.asarray(pred[f"{g}:count_mean_nocell"]) * np.exp(sc * zc)[:, vz])[:, c]
+            cell0 = (s0c * z0c)[:, vz][:, c]
+        else:
+            mu = np.asarray(pred[f"{g}:count_mean"])[:, c]
         if kw.get("count_obs") == "hurdle_varyphi":
             phi = np.asarray(pred[f"{g}:count_phi"])[:, c]
         else:
             inv = np.asarray(thin[f"{g}:inv_sqrt_phi"])
             phi = 1.0 / np.clip(inv[:, p], 1e-4, None) ** 2
         prob = phi / (phi + mu)
-        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit"):
+        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell"):
             a = np.asarray(thin[f"{g}:count_zero_intercept"])
             b = np.asarray(thin[f"{g}:count_zero_slope"])
             logit0 = a[:, p] - b[:, None] * np.log1p(mu)
             if kw.get("count_obs") == "hurdle_visit":
                 s0 = np.asarray(thin[f"{g}:sigma_visit_zero"])[:, np.asarray(D["visit_prog"], dtype=int)]
                 logit0 = logit0 + (s0 * np.asarray(thin[f"{g}:z_visit_zero"]))[:, np.asarray(D["v"], dtype=int)[c]]
+            if cellfx:
+                logit0 = logit0 + cell0
             p0 = expit(logit0)
             is_zero = rng.random(mu.shape) < p0
             nb0 = np.exp(phi * np.log(prob))
@@ -683,7 +698,7 @@ def main():
     ap.add_argument("--space-placebo-seed", type=int, default=None, help="space placebo: reference stations only, one relabelled as protected per MPA")
     ap.add_argument("--mass-scale", type=float, default=1.0, help="multiplier on the prior scale of the mass response increments")
     ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal", "gamma_floor"], help="group mean mass distribution; gamma_floor: PISCO urchin size-floor trial")
-    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit"],
+    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell"],
                     help="experimental count observation model; hurdle_varyphi lets positive-count dispersion vary with expected count")
     ap.add_argument("--mass-link", action="store_true", help="let mean mass depend on the same-year fluctuation of the taxon's density")
     ap.add_argument("--count-ppc", type=int, default=0, help="posterior predictive draws per chain for count diagnostics")

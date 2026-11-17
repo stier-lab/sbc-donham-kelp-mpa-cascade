@@ -173,6 +173,16 @@ def observe(D, state, count_obs="nb", expose=False):
     inv_sqrt_phi = numpyro.sample("inv_sqrt_phi", HN(1.0).expand([P]))
     phi = 1.0 / jnp.clip(inv_sqrt_phi, 1e-4, None) ** 2      # numerical guard, see model.py
     eta = state[t, s] + nu[D["v"]] + zeta[D["zone"]] + mon[D["month"]]
+    if count_obs == "hurdle_cell":
+        # Fix plan 2026-11-17 (FIXES_PLAN_20261117.md, F1): the extended predictive checks showed counts cluster
+        # within a visit and depth zone beyond what the site-date visit effect implies (too few all-empty and too
+        # many mixed visit-zones, too few PISCO singletons in replicates). One effect per visit x zone on the mean,
+        # and one on the chance of an empty unit, both non-centred with a scale per program.
+        sc = numpyro.sample("sigma_cell", HN(1.0).expand([P]))
+        zc = numpyro.sample("z_cell", dist.Normal(0, 1).expand([len(D["vz_prog"])]))
+        if expose:
+            numpyro.deterministic("count_mean_nocell", jnp.exp(eta + D["log_area"]))
+        eta = eta + (sc[D["vz_prog"]] * zc)[D["vz"]]
     mean = jnp.exp(eta + D["log_area"])
     if expose:
         numpyro.deterministic("count_mean", mean)
@@ -187,7 +197,7 @@ def observe(D, state, count_obs="nb", expose=False):
         numpyro.deterministic("count_phi", ph)
     lpm = jnp.log(ph + mean)
     log_nb0 = -ph * jnp.log1p(mean / ph)
-    if count_obs in ("hurdle", "hurdle_varyphi", "hurdle_visit"):
+    if count_obs in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell"):
         # Separate the chance of an empty survey unit from the distribution of
         # positive counts. Both depend on the expected count, so zeros still
         # inform the latent abundance. This lets the positive tail have its own
@@ -202,6 +212,12 @@ def observe(D, state, count_obs="nb", expose=False):
             s0 = numpyro.sample("sigma_visit_zero", HN(1.0).expand([P]))
             z0 = numpyro.sample("z_visit_zero", dist.Normal(0, 1).expand([V]))
             logit0 = logit0 + (s0[D["visit_prog"]] * z0)[D["v"]]
+        if count_obs == "hurdle_cell":
+            s0 = numpyro.sample("sigma_cell_zero", HN(1.0).expand([P]))
+            z0 = numpyro.sample("z_cell_zero", dist.Normal(0, 1).expand([len(D["vz_prog"])]))
+            logit0 = logit0 + (s0[D["vz_prog"]] * z0)[D["vz"]]
+        if expose:
+            numpyro.deterministic("count_logit0", logit0)
         log_pos_nb = jnp.log(-jnp.expm1(log_nb0))
         if expose:
             # The latent NB mean is not the hurdle model's expected observed count.

@@ -57,7 +57,9 @@ def draws(mc, data, edges, config, kw, n_draws, seed):
     from model_multi import model
     pred = Predictive(model, posterior_samples=thin,
                       return_sites=[f"{g}:count_mean" for g in tags] +
-                                   [f"{g}:count_phi" for g in tags])(
+                                   [f"{g}:count_phi" for g in tags] +
+                                   ([f"{g}:count_logit0" for g in tags]
+                                    if kw.get("count_obs") in ("hurdle_visit", "hurdle_cell") else []))(
         jax.random.PRNGKey(seed + 191), data, edges, config, **{**kw, "expose": True})
     rng = np.random.default_rng(seed + 193)
     out = {}
@@ -70,10 +72,15 @@ def draws(mc, data, edges, config, kw, n_draws, seed):
         phi = np.asarray(pred[f"{g}:count_phi"])[:, c]
         prob = phi / (phi + mu)
         nb_log = nbinom.logpmf(y[None, :], phi, prob)
-        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi"):
-            a = np.asarray(thin[f"{g}:count_zero_intercept"])
-            b = np.asarray(thin[f"{g}:count_zero_slope"])
-            pzero = expit(a[:, p] - b[:, None] * np.log1p(mu))
+        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell"):
+            if kw.get("count_obs") in ("hurdle_visit", "hurdle_cell"):
+                # Held-out units share a visit-zone cell with training units, so the posterior visit or cell
+                # effects (already in count_mean and in the model's own zero logit) are used: a conditional score.
+                pzero = expit(np.asarray(pred[f"{g}:count_logit0"])[:, c])
+            else:
+                a = np.asarray(thin[f"{g}:count_zero_intercept"])
+                b = np.asarray(thin[f"{g}:count_zero_slope"])
+                pzero = expit(a[:, p] - b[:, None] * np.log1p(mu))
             nb0_log = nbinom.logpmf(0, phi, prob)
             logp = np.where(y[None, :] == 0, np.log(pzero),
                             np.log1p(-pzero) + nb_log - np.log(-np.expm1(nb0_log)))

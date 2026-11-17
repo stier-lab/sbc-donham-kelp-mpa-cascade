@@ -1,0 +1,85 @@
+"""Job lists for fix F1 (count family hurdle_cell), 2026-11-17. See docs/FIXES_PLAN_20261117.md.
+
+Every list mirrors a 16-17 Nov batch line for line; only the count family, result names and (for refits) the source
+path change. Run from code/joint_model: python3 hpc/make_fix_jobs_20261117.py <snapshot base on GRIT>
+"""
+import sys
+from pathlib import Path
+
+SNAP = sys.argv[1] if len(sys.argv) > 1 else "/home/hpc-scratch/astier/mpa-fix-20261117"
+J = Path("jobs")
+KELP = ("--omit-station 'LTER|ABUR' --omit-station 'LTER|GOLB' --omit-station 'LTER|IVEE' "
+        "--omit-station 'LTER|MOHK' --omit-station 'LTER|AQUE' --omit-station 'LTER|NAPL'")
+SAMPLER = "--seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2"
+DEPTH = {"lob": 11, "shp": 11, "kelp": 12}
+CURVES = {"rw": "rw", "pw": "piecewise"}
+
+
+def base(t, curve):
+    pre = "" if t == "kelp" else " --pretrend"
+    omit = f" {KELP}" if t == "kelp" else ""
+    return f"fit --taxa {t} --no-paths --count-obs hurdle_cell{pre} --curve {curve}{omit}"
+
+
+def write(name, rows):
+    (J / f"{name}.tsv").write_text("".join(f"{a}\t{b}\n" for a, b in rows))
+    print(name, len(rows))
+
+
+def swap(src, prefix):
+    rows = []
+    for line in (J / f"{src}.tsv").read_text().splitlines():
+        n, a = line.split("\t", 1)
+        assert " --count-obs hurdle " in a + " ", (src, a)
+        a = (a + " ").replace(" --count-obs hurdle ", " --count-obs hurdle_cell ").rstrip()
+        if " --taxa kelp " in a:
+            a = a.replace(" --depth 11", " --depth 12")
+        rows.append((prefix + n, a))
+    return rows
+
+
+TAXA = ("lob", "shp", "kelp")
+write("fix_hc_ppc", [(f"hc_ppc_{t}_{c}.json", f"{base(t, cv)} --count-ppc 100 {SAMPLER} --depth {DEPTH[t]}")
+                     for t in TAXA for c, cv in CURVES.items()])
+write("fix_hc_holdout", [(f"hc_hold_{t}_{c}_h{h}.json",
+                          f"{base(t, cv)} --count-holdout {h} --count-holdout-draws 50 {SAMPLER} --depth {DEPTH[t]}")
+                         for t in TAXA for c, cv in CURVES.items() for h in (101, 102, 103, 104)])
+for src, dst in (("single_species_label_permutation", "fix_hc_permute"), ("single_species_space_placebo", "fix_hc_placebo")):
+    rows = swap(src, "hc_")
+    assert all("LTER|NAPL" in a for _, a in rows if "--taxa kelp" in a), src
+    write(dst, rows)
+
+# Known-zero and known-effect sources: pilot_posterior_null_source.py lines (no "fit"); family flag swapped.
+# Kelp uses the D4 plants-only lists (kelp_plants_*), not the pooled-roster kelp lines of the single_species lists.
+def lines(src, keep=lambda a: True):
+    return [l.split("\t", 1) for l in (J / f"{src}.tsv").read_text().splitlines() if keep(l.split("\t", 1)[1])]
+
+
+not_kelp = lambda a: "--taxon kelp" not in a and "--taxa kelp" not in a
+for srcs, dst in (([("single_species_posterior_null_full", not_kelp), ("kelp_plants_null_source", lambda a: True)],
+                   "fix_hc_null_source"),
+                  ([("lobster_known_effect_source", lambda a: True)], "fix_hc_known_source")):
+    rows = []
+    for src, keep in srcs:
+        for n, a in lines(src, keep):
+            assert "--family hurdle " in a
+            rows.append(("hc_" + n, a.replace("--family hurdle ", "--family hurdle_cell ")))
+    write(dst, rows)
+
+# Refits: point at the new sources in this snapshot.
+for parts, dst in (
+        ([("single_species_null_refit_full", "/home/hpc-scratch/astier/mpa-posterior-null-source-20261116/out/full/", not_kelp),
+          ("kelp_plants_null_refit", "/home/hpc-scratch/astier/mpa-kelp-plants-completion-20261116/out/source/", lambda a: True)],
+         "fix_hc_null_refit"),
+        ([("lobster_known_effect_refit", "/home/hpc-scratch/astier/mpa-known-effect-20261116/out/source/", lambda a: True)],
+         "fix_hc_known_refit")):
+    rows = []
+    for src, old_dir, keep in parts:
+        for n, a in swap(src, "hc_"):
+            if not keep(a):
+                continue
+            assert old_dir in a, (src, a)
+            if "--taxa kelp" in a:
+                assert "LTER|NAPL" in a
+            rows.append((n, a.replace(old_dir, f"{SNAP}/out/{dst.replace('refit', 'source')}/hc_")))
+    write(dst, rows)

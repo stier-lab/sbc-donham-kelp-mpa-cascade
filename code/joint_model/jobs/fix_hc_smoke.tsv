@@ -1,0 +1,2 @@
+hc_smoke_lob.json	fit --taxa lob --no-paths --count-obs hurdle_cell --pretrend --curve rw --count-ppc 5 --seed 1 --cpus 1 --chains 1 --warmup 150 --samples 150 --depth 8
+hc_smoke_kelp_hold.json	fit --taxa kelp --no-paths --count-obs hurdle_cell --curve piecewise --omit-station 'LTER|ABUR' --omit-station 'LTER|GOLB' --omit-station 'LTER|IVEE' --omit-station 'LTER|MOHK' --omit-station 'LTER|AQUE' --omit-station 'LTER|NAPL' --count-holdout 101 --count-holdout-draws 5 --seed 1 --cpus 1 --chains 1 --warmup 150 --samples 150 --depth 8

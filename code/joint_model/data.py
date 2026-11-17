@@ -128,6 +128,9 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
     y0, y1 = int(cells.year.min()), int(cells.year.max()); years = np.arange(y0, y1 + 1)
     cells["visit"] = cells.station + "|" + cells.date.astype(str)
     visits = sorted(cells.visit.unique()); v_ix = {v: i for i, v in enumerate(visits)}
+    # visit x depth-zone groups (a cell can differ from these only by unit area), for count_obs="hurdle_cell"
+    cells["vz"] = cells.groupby(["visit", "zone"], sort=True).ngroup()
+    vz_prog = cells.groupby("vz").Source.first().map(lambda x: programs.index(x)).values
     st = home.loc[stations]
     # A physical reference station can serve two MPAs. Keep its observation
     # once, but retain every comparison membership for the optional local
@@ -175,6 +178,7 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
         prot=(cells.status == "mpa").values.astype(float), age=age,
         mpa_ba=np.array([ba[m] for m in mpas]), mpa_T=np.array([int(cells[cells.MPA == m]["T"].iloc[0]) for m in mpas]),
         visit_prog=np.array([p_ix[v.split("|")[0]] for v in visits]),
+        vz=cells.vz.values.astype(int), vz_prog=np.asarray(vz_prog, dtype=int), n_vz=int(cells.vz.max() + 1),
         log_mean_density=float(np.log(cells.y.sum() / cells.area.sum())),
         cells=cells[["station", "year", "date", "zone", "y", "area", "n", "MPA", "status", "Source", "T"]],
     )

@@ -79,3 +79,37 @@ assert abs((full2 - none2) - independent2.sum()) < 1e-5 * abs(independent2.sum()
 expected2 = (1 - p02) * mu2 / (1 - np.exp(nb02))
 assert np.allclose(np.asarray(tr2["count_expected"]["value"])[cell], expected2, rtol=1e-5)
 print("mean-dependent hurdle likelihood and expected counts match independent calculations")
+
+# Visit x zone cell effects (count_obs="hurdle_cell", fix plan 2026-11-17 F1). Two cells share a visit-zone here so
+# the shared effect is exercised; the independent calculation rebuilds both effects from the sampled values.
+D3 = dict(D, v=np.array([0, 0, 0]), zone=np.array([0, 0, 1]), vz=np.array([0, 0, 1]), vz_prog=np.array([0, 0]),
+          visit_prog=np.array([0]), obs_prog=np.array([0, 0, 0]))
+prog3 = np.zeros(len(y), int)
+uq3, mult3 = np.unique(np.stack([y, prog3], 1), axis=0, return_counts=True)
+D3.update(uniq_y=uq3[:, 0].astype(float), uniq_prog=uq3[:, 1], uniq_mult=mult3.astype(float),
+          prog_units=np.bincount(prog3, minlength=2).astype(float))
+kw3 = dict(count_obs="hurdle_cell", expose=True)
+tr3 = trace(seed(observe, jax.random.PRNGKey(43))).get_trace(D3, state, **kw3)
+pa3 = {k: v["value"] for k, v in tr3.items() if v["type"] == "sample" and k != "y"}
+full3 = float(log_density(observe, (D3, state), kw3, pa3)[0])
+empty3 = dict(D3, cell_nzero=np.zeros(3), cell_npos=np.zeros(3), cell_y=np.zeros(3),
+              uniq_mult=np.zeros(len(uq3)), prog_units=np.zeros(2))
+none3 = float(log_density(observe, (empty3, state), kw3, pa3)[0])
+g = lambda k: np.asarray(pa3[k])
+zeta3 = np.concatenate([[0.0], g("zone")]); mon3 = g("month_raw") - g("month_raw").mean()
+eta3 = (g("sigma_visit")[0] * g("z_visit"))[D3["v"]] + zeta3[D3["zone"]] + mon3[D3["month"]]
+nocell = np.exp(eta3 + D3["log_area"])
+assert np.allclose(np.asarray(tr3["count_mean_nocell"]["value"]), nocell, rtol=1e-5)
+mu3 = nocell * np.exp(g("sigma_cell")[0] * g("z_cell"))[D3["vz"]]
+assert np.allclose(np.asarray(tr3["count_mean"]["value"]), mu3, rtol=1e-5)
+lg3 = (g("count_zero_intercept")[0] - float(g("count_zero_slope")) * np.log1p(mu3)
+       + (g("sigma_cell_zero")[0] * g("z_cell_zero"))[D3["vz"]])
+assert np.allclose(np.asarray(tr3["count_logit0"]["value"]), lg3, rtol=1e-5)
+ph3 = 1.0 / np.clip(g("inv_sqrt_phi")[0], 1e-4, None) ** 2
+mu3u, p03 = mu3[cell], expit(lg3[cell])
+pr3 = ph3 / (ph3 + mu3u)
+ind3 = np.where(y == 0, np.log(p03), np.log1p(-p03) + nbinom.logpmf(y, ph3, pr3)
+                - np.log1p(-nbinom.pmf(0, ph3, pr3))) + gammaln(y + 1)
+print("cell-effect hurdle", full3 - none3, ind3.sum())
+assert abs((full3 - none3) - ind3.sum()) < 1e-5 * abs(ind3.sum())
+print("cell-effect hurdle likelihood, means and zero logit match independent calculations")
