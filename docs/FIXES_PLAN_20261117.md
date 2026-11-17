@@ -67,9 +67,24 @@ seeds 101–104, 20 label permutations and 10 reference-only placebos per curve,
 40 refits per taxon, and the KFM+LTER-only response (predictive check, both curves; `--omit-station 'PISCO|*'`).
 D1–D3, D7 apply as written. Urchin biomass is not part of F2.
 
-## F3. Size model rebuilt by source
-Individual lengths where they exist (KFM, PISCO) enter as individual observations; LTER group means enter as means of the
-same size distribution, not as individuals. Then M3, M7, M8 are rerun unchanged.
+## F3. Size model rebuilt by source (`--mass-obs lognormal_ind`)
+Individual lengths where they exist (KFM and PISCO pools, PISCO and LTER fish and lobster, KFM roving sheephead) enter
+as individual observations; LTER urchin rows (a recorded average length of a count group) and kelp (stipe-converted
+plant mass, no allometry) enter as means of the same distribution, not as individuals.
+
+Declared before any fit:
+- Individual masses are lognormal with a log-SD per program, around a group mean M x zone x exp(eps); eps is one
+  effect per measured group (visit-to-visit sampling of the animals) with a half-normal(0.5) scale per program. The
+  individual-level likelihood is exact from each group's n, sum of log mass and sum of squared log mass, which
+  `prep_mass.py` now writes from the source rows (no individual records leave the Mac). Mean-only groups use the
+  Fenton-Wilkinson mean of n draws of the same distribution.
+- Predictive checks and held-out predictions redraw the group effects (mixed replication).
+- All of M1–M9 are rerun, not only M3, M7 and M8, because the mass model changed: the 12 Nov lists line for line, with
+  `--mass-obs lognormal_ind`. Real-data fits use each taxon's F1/F2 count family and the kelp D4 roster.
+  Simulations (M3, M4) keep the 12 Nov negative-binomial density so that only the mass layer changes; density
+  calibration is the D2/D8 known-zero and known-effect work. M10 (`test_multi.py`) gains the new likelihood.
+- The 12 Nov rules are applied unchanged. Note: M4 `visitnoise` adds visit-level noise in mean size, which the new
+  group effect now models, so a pass there is expected by construction and is reported as such.
 
 ## F4. Canopy two-part model
 Separate latents for presence and for amount, each with its own protection effect; spring main season as before.

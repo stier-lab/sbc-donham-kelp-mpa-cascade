@@ -363,7 +363,7 @@ def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expos
     return inc
 
 
-def observe_canopy(D, state, expose=False, polygon_detection=False):
+def observe_canopy(D, state, expose=False, polygon_detection=False, presence_state=None):
     """Landsat canopy likelihood for one polygon-quarter given the latent log canopy density (kg wet per m2) of that
     polygon and year (region-year effect included).
 
@@ -386,7 +386,16 @@ def observe_canopy(D, state, expose=False, polygon_detection=False):
     mu = state[D["c_t"], D["c_s"]] + kq[D["c_q"]]
     if expose:
         numpyro.deterministic("c_mu", mu)
-    logit = a + b * (mu + D["c_logpix"] - D["c_centre"])
+    if presence_state is None:
+        logit = a + b * (mu + D["c_logpix"] - D["c_centre"])
+    else:
+        # two-part model: detection follows its own latent field (with its own quarter offsets), amount follows state
+        if Q > 1:
+            rp = numpyro.sample("c_quarter_p", dist.Normal(0, 1.0).expand([Q - 1]))
+            kp = jnp.concatenate([rp, -jnp.sum(rp, keepdims=True)])
+        else:
+            kp = jnp.zeros(1)
+        logit = a + b * (presence_state[D["c_t"], D["c_s"]] + kp[D["c_q"]] + D["c_logpix"] - D["c_centre"])
     if polygon_detection:
         sigma_poly = numpyro.sample("c_sigma_det_poly", HN(1.0))
         z_poly = numpyro.sample("c_z_det_poly", dist.Normal(0, 1).expand([len(D["stations"])]))
@@ -397,7 +406,7 @@ def observe_canopy(D, state, expose=False, polygon_detection=False):
     numpyro.factor("y", jnp.sum(ll))
 
 
-def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, split=False, mass=None, mass_scale=1.0, mass_link=False, expose=False, mass_obs="gamma", count_obs="nb", canopy_polygon_detection=False, counterfactual_zero=False, **common):
+def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, split=False, mass=None, mass_scale=1.0, mass_link=False, expose=False, mass_obs="gamma", count_obs="nb", canopy_polygon_detection=False, counterfactual_zero=False, canopy_two_part=False, **common):
     """data: {tag: inputs}; edges: [(target, source, link)]; config: {tag: dict(centered=, level_dev=)}.
     paths=False fits the taxa side by side with no links (must reproduce the single-taxon fits).
     split=True gives every link two coefficients instead of one:
@@ -444,7 +453,18 @@ def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, sp
             numpyro.deterministic("E10_total", tot(10.0))
             for j, bj in via.items():
                 numpyro.deterministic(f"E10_via_{j}", bj * total[j](10.0 - lag))
-            if D.get("canopy"):
+            if D.get("canopy") and canopy_two_part:
+                # Fix plan 2026-11-17 F4: presence gets its own latent field (own station levels, region-year
+                # effects, AR(1) deviations and protection curve) under the prefix "<tag>p"; the amount when present
+                # keeps the tag's field. Two ten-year effects, reported separately.
+                with scope(prefix=g + "p", divider=":"):
+                    Lp = latent(D, curve=curve, **config[g], **common)
+                    Fp = jnp.zeros_like(Lp["F"]) if counterfactual_zero else Lp["F"]
+                    numpyro.deterministic("E10_total", jnp.asarray(basis_row(10.0)) @ (jnp.zeros_like(Lp["inc"]) if counterfactual_zero else Lp["inc"]))
+                    pres = Lp["level"] + Lp["trend"] + Fp + Lp["local"] + Lp["gam"][D["st_region"]].T
+                observe_canopy(D, d + L["local"] + L["gam"][D["st_region"]].T, expose=expose,
+                               polygon_detection=canopy_polygon_detection, presence_state=pres)
+            elif D.get("canopy"):
                 observe_canopy(D, d + L["local"] + L["gam"][D["st_region"]].T, expose=expose,
                                polygon_detection=canopy_polygon_detection)
             else:

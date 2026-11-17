@@ -174,4 +174,22 @@ else:
         d = abs((full - none) - ind) / abs(ind)
         print(f"4. canopy {season:6s} observation term: model {full - none:.6f}  independent {ind:.6f}  ({len(mu)} polygon-quarters, {int((1 - Dc['c_pos']).sum())} without canopy)")
         assert d < 1e-9, d
+    # 4b. Two-part canopy (fix plan 2026-11-17 F4): detection uses the presence field's own logit, amount uses c_mu.
+    Dc = grid(build_canopy(cpath, season="spring")); Dc.pop("cells"); Dc = attach_canopy(Dc, Dc["y"])
+    args = ({"can": Dc}, [], {"can": CONFIG["can"]}); kw = dict(curve="piecewise", paths=False, drift="regional", inc_scale=2.0, canopy_two_part=True)
+    i5 = initialize_model(jax.random.PRNGKey(9), mm.model, init_strategy=init_to_uniform(radius=0.5), model_args=args, model_kwargs=kw)
+    rng = np.random.default_rng(17)
+    con = constrain_fn(mm.model, args, kw, {k: 0.3 * rng.normal(size=np.shape(v_)) for k, v_ in sorted(i5.param_info.z.items())})
+    assert any(k.startswith("canp:") for k in con), "two-part model has no presence field"
+    full = float(log_density(mm.model, args, kw, con)[0])
+    empty = dict(Dc, c_s=Dc["c_s"][:0], c_t=Dc["c_t"][:0], c_q=Dc["c_q"][:0], c_logpix=Dc["c_logpix"][:0], c_pos=Dc["c_pos"][:0], c_logy=Dc["c_logy"][:0])
+    none = float(log_density(mm.model, ({"can": empty}, [], {"can": CONFIG["can"]}), kw, con)[0])
+    tr5 = trace(substitute(mm.model, data=con)).get_trace(*args, **dict(kw, expose=True))
+    mu = np.asarray(tr5["can:c_mu"]["value"], dtype=float); lg = np.asarray(tr5["can:c_logit"]["value"], dtype=float)
+    sd_ = float(con["can:c_sd"]); ind = 0.0
+    for i in range(len(mu)):
+        ind += (-np.log1p(np.exp(-lg[i])) + st.t(df=5, loc=mu[i], scale=sd_).logpdf(Dc["c_logy"][i])) if Dc["c_pos"][i] else -np.log1p(np.exp(lg[i]))
+    d = abs((full - none) - ind) / abs(ind)
+    print(f"4b. two-part canopy observation term: model {full - none:.6f}  independent {ind:.6f}")
+    assert d < 1e-9, d
     print("ALL CHECKS PASSED (1-4)")

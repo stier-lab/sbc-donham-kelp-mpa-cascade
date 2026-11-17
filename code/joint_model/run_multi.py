@@ -130,7 +130,7 @@ SIM_CANOPY = dict(inc=[0.30, 0.20, 0.10, 0.0, 0.0], sigma_b=0.8, mu_lambda=0.1, 
                   tau_D=0.5, sigma_shock=0.2, quarter=0.5, det0=4.5, det_slope=1.0, sd=1.0)
 
 
-def simulate_canopy(D, seed, null=False, pretrend=(0.0, 0.0)):
+def simulate_canopy(D, seed, null=False, pretrend=(0.0, 0.0), two_part=False):
     """Independent NumPy simulator of the canopy response on the real polygon-quarter design (same generative steps as
     observe_canopy and latent, written separately). null=True: no protection effect."""
     rng = np.random.default_rng(seed); tr = SIM_CANOPY
@@ -151,10 +151,28 @@ def simulate_canopy(D, seed, null=False, pretrend=(0.0, 0.0)):
     eta = b[None, :] + delta + F + pre + gam[D["st_region"]].T
     kq = tr["quarter"] * rng.normal(size=len(D["quarters"])); kq = kq - kq.mean()
     mu = eta[D["c_t"], D["c_s"]] + kq[D["c_q"]]
-    p = 1.0 / (1.0 + np.exp(-(tr["det0"] + tr["det_slope"] * (mu + D["c_logpix"] - D["c_centre"]))))
-    y = np.where(rng.random(len(mu)) < p, np.exp(mu + tr["sd"] * rng.standard_t(5, size=len(mu))), 0.0)
     e10 = float(basis_row(10.0) @ inc)
-    return y, dict(inc=inc.tolist(), E10_direct=e10, E10_total=e10, zero_fraction=float((y == 0).mean()), pretrend=list(pretrend))
+    if two_part:
+        # presence field: same structure, drawn independently; protection effect on presence at half the amount truth
+        inc_p = 0.5 * inc
+        lam_p = tr["mu_lambda"] + tr["sigma_lambda"] * rng.normal(size=M)
+        b_p = D["log_mean_density"] + tr["sigma_b"] * rng.normal(size=S) + D["st_prot"] * lam_p[D["st_mpa"]]
+        gp = tr["sigma_region_year"] * rng.normal(size=(R, T))
+        dp = np.zeros((T, S)); dp[0] = rng.normal(0, tr["sigma_process"] / np.sqrt(1 - tr["rho"] ** 2), size=S)
+        for t in range(1, T):
+            dp[t] = tr["rho"] * dp[t - 1] + tr["sigma_process"] * rng.normal(size=S)
+        Fp = D["grid_after"] * (D["grid_B"] @ inc_p)
+        kp = tr["quarter"] * rng.normal(size=len(D["quarters"])); kp = kp - kp.mean()
+        psi = (b_p[None, :] + dp + Fp + gp[D["st_region"]].T)[D["c_t"], D["c_s"]] + kp[D["c_q"]]
+    else:
+        psi = mu
+    p = 1.0 / (1.0 + np.exp(-(tr["det0"] + tr["det_slope"] * (psi + D["c_logpix"] - D["c_centre"]))))
+    y = np.where(rng.random(len(mu)) < p, np.exp(mu + tr["sd"] * rng.standard_t(5, size=len(mu))), 0.0)
+    out = dict(inc=inc.tolist(), E10_direct=e10, E10_total=e10, zero_fraction=float((y == 0).mean()), pretrend=list(pretrend))
+    if two_part:
+        e10p = float(basis_row(10.0) @ inc_p)
+        out["presence"] = dict(inc=inc_p.tolist(), E10_direct=e10p, E10_total=e10p)
+    return y, out
 
 
 SIM_MASS = {"lob": [0.10, 0.08, 0.04, 0.0, 0.0], "shp": [0.08, 0.06, 0.02, 0.0, 0.0], "pur": [-0.05, -0.05, 0.0, 0.0, 0.0],
@@ -728,6 +746,7 @@ def main():
     ap.add_argument("--canopy-season", default="spring", choices=["spring", "autumn", "all", "q2", "max"], help="quarters used for the canopy response (tag can)")
     ap.add_argument("--canopy-after", default="designation", choices=["designation", "next"], help="canopy: is the designation year after (designation) or before (next)")
     ap.add_argument("--canopy-depth", default="all", choices=["all", "to10m", "over10m"], help="canopy: pixels of this depth band only")
+    ap.add_argument("--canopy-two-part", action="store_true", help="fix plan 2026-11-17 F4: separate latent fields for canopy presence (tag canp) and amount when present")
     ap.add_argument("--canopy-polygon-detection", action="store_true", help="trial: polygon-level detection intercept with unchanged positive canopy likelihood")
     ap.add_argument("--sim-null", action="store_true", help="simulate (canopy): no protection effect")
     ap.add_argument("--pretrend", action="store_true", help="sensitivity: differential linear trend at protected stations of before-and-after MPAs, extended through the after years")
@@ -820,7 +839,7 @@ def main():
         D.pop("cells")
     config = {g: CONFIG[g] for g in tags}
     opts = dict(curve=a.curve, lag=a.lag, beta_scale=a.beta_scale, paths=not a.no_paths, split=a.split, count_obs=a.count_obs,
-                canopy_polygon_detection=a.canopy_polygon_detection, warmup=a.warmup, samples=a.samples,
+                canopy_polygon_detection=a.canopy_polygon_detection, canopy_two_part=a.canopy_two_part, warmup=a.warmup, samples=a.samples,
                 chains=a.chains, seed=a.seed, depth=a.depth, accept=a.accept, step0=a.step0, thin=a.thin, drift=a.drift, inc_scale=a.inc_scale, cluster_drift=a.cluster_drift, station_trend=a.station_trend, pretrend=a.pretrend)
     if mass is not None:
         opts.update(mass_scale=a.mass_scale, mass_link=a.mass_link, mass_obs=a.mass_obs)
@@ -853,8 +872,11 @@ def main():
                      "strict_null": True, "source_index": a.null_index, "source_sha256": source_hash}
             meta.update(null_source_sha256=source_hash, null_index=a.null_index, null_source_family=source_family)
         elif tags == ["can"]:
-            yc, tc = simulate_canopy(data["can"], a.seed, null=a.sim_null, pretrend=tuple(a.sim_pretrend))
+            yc, tc = simulate_canopy(data["can"], a.seed, null=a.sim_null, pretrend=tuple(a.sim_pretrend),
+                                     two_part=a.canopy_two_part)
             ys, truth = {"can": yc}, {"can": tc}
+            if a.canopy_two_part:
+                truth["canp"] = tc.pop("presence")
         else:
             ys, truth = simulate(data, edges, a.scenario, a.seed, lag=a.lag, direct=not a.no_direct, common_sd=a.common_sd,
                                  station_trend_sd=a.sim_station_trend, cluster_trend_sd=a.sim_cluster_trend,

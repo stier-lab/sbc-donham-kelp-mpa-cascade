@@ -143,7 +143,6 @@ def ln_real(a):
 
 rows = []
 mf = [(n, a) for n, a in lines("m_mass_fit") if not any(x in n for x in ("_link", "_wide"))]
-mf = [(n.replace("mm_", "mx_") if n.startswith("mm_shp") else n, a) for n, a in mf]   # sheephead main fit is mx_ in the report
 rows += [("ln_" + n, ln_real(a)) for n, a in mf]
 rows += [("ln_" + n, ln_real(a)) for n, a in lines("v_chk") if not n.startswith("v_time_kelp")]
 rows += [("ln_" + n, ln_real(a)) for n, a in lines("v_chk2")]
@@ -155,3 +154,22 @@ for f in ("fix_ln_real", "fix_ln_sim"):
         assert "--mass-obs lognormal_ind" in line and "--mass" in line, (f, line)
         if "--taxa kelp" in line and f == "fix_ln_real":
             assert "LTER|NAPL" in line, line
+
+# ---- F4: canopy two-part model (--canopy-two-part). Mirrors the canopy lists C2-C9 (jobs/make_canopy.py): main
+# spring fits (both curves, second seed) with the absence/positive predictive check, time placebos, 40 shuffles per
+# curve, 20 + 20 simulations, leave one MPA out. Sensitivity variants (C8) are not rerun until the gates are read. ----
+def c_lines(src):
+    return [l.split("\t", 1) for l in (J / f"{src}.tsv").read_text().splitlines() if l.strip()]
+
+
+TP = " --canopy-two-part"
+crows = []
+for n, a in c_lines("c_fit"):
+    stem = n[:-5]
+    if stem in ("can_spring_rw", "can_spring_pw", "can_spring_rw_s2"):
+        crows.append(("tp_" + n, a + TP + " --canopy-ppc 50"))
+    elif stem.startswith("can_time_"):
+        crows.append(("tp_" + n, a + TP))
+crows += [("tp_" + n, a + TP) for src in ("c_perm", "c_loo") for n, a in c_lines(src)]
+write("fix_tp_real", crows)
+write("fix_tp_sim", [("tp_" + n, a + TP) for n, a in c_lines("c_sim")])
