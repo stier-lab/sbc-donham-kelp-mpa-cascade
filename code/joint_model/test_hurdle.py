@@ -113,3 +113,50 @@ ind3 = np.where(y == 0, np.log(p03), np.log1p(-p03) + nbinom.logpmf(y, ph3, pr3)
 print("cell-effect hurdle", full3 - none3, ind3.sum())
 assert abs((full3 - none3) - ind3.sum()) < 1e-5 * abs(ind3.sum())
 print("cell-effect hurdle likelihood, means and zero logit match independent calculations")
+
+# Heaped counts (count_obs="hurdle_cell_heap", fix plan F2): the model's correction against a direct SciPy mixture.
+from model_multi import heap_correction
+from count_holdout import heap_logratio
+yh = np.array([20., 25., 30., 23., 40., 21.]); muh = np.array([22., 18., 35., 25., 30., 19.]); phh = np.array([2., 2., 3., 3., 1.5, 4.])
+lg = np.array([[[-1.0, -0.5]]]); pih = np.exp(np.r_[0, lg[0, 0]]); pih /= pih.sum()
+nbp = lambda x, m, f: nbinom.pmf(x, f, f / (f + m))
+direct = []
+for yy, m, f in zip(yh, muh, phh):
+    p = pih[0] * nbp(yy, m, f)
+    if yy % 5 == 0:
+        p += pih[1] * sum(nbp(x, m, f) for x in range(int(yy) - 2, int(yy) + 3) if x >= 20)
+    if yy % 10 == 0:
+        p += pih[2] * sum(nbp(x, m, f) for x in range(int(yy) - 5, int(yy) + 5) if x >= 20)
+    direct.append(np.log(p) - np.log(nbp(yy, m, f)))
+direct = np.array(direct)
+mj = float(heap_correction(yh, muh, phh, np.tile(pih, (6, 1)), (yh % 5 == 0).astype(float), (yh % 10 == 0).astype(float)))
+nq = heap_logratio(yh, muh[None, :], phh[None, :], lg, np.zeros(6, int))[0]
+assert abs(mj - direct.sum()) < 1e-4 * abs(direct.sum()), (mj, direct.sum())
+assert np.allclose(nq, direct, rtol=1e-6), (nq, direct)
+# Replicated rounding must keep the same window convention: rounding to 5 maps y-2..y+2 to y, to 10 maps y-5..y+4.
+from run_multi import heap_round
+rr = np.random.default_rng(1)
+xs = np.arange(20, 200)[None, :].repeat(2000, 0).astype(float)
+out = heap_round(xs, np.array([[[3.0, -60.0]]]).repeat(2000, 0), np.zeros(xs.shape[1], int), rr)
+assert np.all((out == xs) | (np.abs(out - xs) <= 2) & (out % 5 == 0))
+print("heaping correction (JAX and NumPy) matches a direct SciPy mixture; replicated rounding windows agree")
+# observe() with heaping: total log density equals the cell-effect hurdle plus heap_correction at the same parameters.
+y4 = np.array([0, 25, 1, 20, 33, 0]); D4 = dict(D3)
+D4.update(cell_nzero=np.bincount(cell, weights=y4 == 0), cell_npos=np.bincount(cell, weights=y4 > 0), cell_y=np.bincount(cell, weights=y4))
+uq4, mult4 = np.unique(np.stack([y4, prog3], 1), axis=0, return_counts=True)
+D4.update(uniq_y=uq4[:, 0].astype(float), uniq_prog=uq4[:, 1], uniq_mult=mult4.astype(float))
+h4 = np.flatnonzero(y4 >= 20)
+D4.update(heap_y=y4[h4].astype(float), heap_cell=cell[h4], heap_prog=prog3[h4], heap_m5=(y4[h4] % 5 == 0).astype(float), heap_m10=(y4[h4] % 10 == 0).astype(float))
+kw4 = dict(count_obs="hurdle_cell_heap", expose=True)
+tr4 = trace(seed(observe, jax.random.PRNGKey(5))).get_trace(D4, state, **kw4)
+pa4 = {k: v["value"] for k, v in tr4.items() if v["type"] == "sample" and k != "y"}
+with_heap = float(log_density(observe, (D4, state), kw4, pa4)[0])
+pa4c = {k: v for k, v in pa4.items() if k != "count_heap_logit"}
+from numpyro.distributions import Normal
+without = float(log_density(observe, (D4, state), dict(count_obs="hurdle_cell", expose=True), pa4c)[0])
+prior = float(Normal(-2.0, 1.5).log_prob(pa4["count_heap_logit"]).sum())
+pi4 = np.asarray(tr4["count_heap_pi"]["value"]); pi4 = np.c_[1 - pi4.sum(1), pi4]
+mu4 = np.asarray(tr4["count_mean"]["value"]); ph4 = 1.0 / np.clip(np.asarray(pa4["inv_sqrt_phi"]), 1e-4, None) ** 2
+corr = float(heap_correction(D4["heap_y"], mu4[D4["heap_cell"]], ph4[0] * np.ones(len(h4)), pi4[D4["heap_prog"]], D4["heap_m5"], D4["heap_m10"]))
+assert abs(with_heap - (without + prior + corr)) < 1e-4, (with_heap, without, prior, corr)
+print("observe() with heaping = cell-effect hurdle + prior + correction")

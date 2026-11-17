@@ -50,7 +50,9 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
     u.loc[~u.zone.isin(ZONES), "zone"] = "none"
     u["station"] = u.Source + "|" + u.site
     n_before_omit = u.station.nunique()
-    u = u[~u.MPA.isin(list(omit_mpas)) & ~u.station.isin(list(omit_stations))].copy()
+    # "PROGRAM|*" leaves out a whole program (fix plan 2026-11-17 F2: KFM+LTER-only urchin response)
+    omit_programs = [x[:-2] for x in omit_stations if x.endswith("|*")]
+    u = u[~u.MPA.isin(list(omit_mpas)) & ~u.station.isin(list(omit_stations)) & ~u.Source.isin(omit_programs)].copy()
     removed = n_before_omit - u.station.nunique()
     relabelled = []
     if permute_seed is not None:

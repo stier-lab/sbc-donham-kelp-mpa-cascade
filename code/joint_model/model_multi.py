@@ -161,6 +161,22 @@ def latent(D, curve="rw", shock=True, centered=True, level_dev=False, marg_b=Tru
     return dict(level=level, gam=gam, F=F, inc=inc, local=local, trend=trend)
 
 
+HEAP_OFF5 = jnp.arange(-2, 3)       # true counts that round to y at the nearest 5
+HEAP_OFF10 = jnp.arange(-5, 5)      # ... at the nearest 10 (half up)
+HEAP_MIN = 20
+
+
+def heap_correction(y, mu, phi, pi, m5, m10):
+    """Sum over units of log[pi0 + pi5 m5 S5 + pi10 m10 S10], S = sum over the rounding window of NB(x)/NB(y),
+    x >= HEAP_MIN. pi: units x 3 (exact, nearest 5, nearest 10)."""
+    def window(off):
+        x = y[:, None] + off[None, :]
+        lr = (gammaln(x + phi[:, None]) - gammaln(y + phi)[:, None] - gammaln(x + 1) + gammaln(y + 1)[:, None]
+              + (x - y[:, None]) * (jnp.log(mu) - jnp.log(mu + phi))[:, None])
+        return jnp.sum(jnp.where(x >= HEAP_MIN, jnp.exp(lr), 0.0), axis=1)
+    return jnp.sum(jnp.log(pi[:, 0] + pi[:, 1] * m5 * window(HEAP_OFF5) + pi[:, 2] * m10 * window(HEAP_OFF10)))
+
+
 def observe(D, state, count_obs="nb", expose=False):
     """Count likelihood for one taxon given its latent log density on the grid (region-year effect included)."""
     P, V = len(D["programs"]), len(D["visit_prog"])
@@ -173,7 +189,7 @@ def observe(D, state, count_obs="nb", expose=False):
     inv_sqrt_phi = numpyro.sample("inv_sqrt_phi", HN(1.0).expand([P]))
     phi = 1.0 / jnp.clip(inv_sqrt_phi, 1e-4, None) ** 2      # numerical guard, see model.py
     eta = state[t, s] + nu[D["v"]] + zeta[D["zone"]] + mon[D["month"]]
-    if count_obs == "hurdle_cell":
+    if count_obs in ("hurdle_cell", "hurdle_cell_heap"):
         # Fix plan 2026-11-17 (FIXES_PLAN_20261117.md, F1): the extended predictive checks showed counts cluster
         # within a visit and depth zone beyond what the site-date visit effect implies (too few all-empty and too
         # many mixed visit-zones, too few PISCO singletons in replicates). One effect per visit x zone on the mean,
@@ -197,7 +213,7 @@ def observe(D, state, count_obs="nb", expose=False):
         numpyro.deterministic("count_phi", ph)
     lpm = jnp.log(ph + mean)
     log_nb0 = -ph * jnp.log1p(mean / ph)
-    if count_obs in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell"):
+    if count_obs in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap"):
         # Separate the chance of an empty survey unit from the distribution of
         # positive counts. Both depend on the expected count, so zeros still
         # inform the latent abundance. This lets the positive tail have its own
@@ -212,7 +228,7 @@ def observe(D, state, count_obs="nb", expose=False):
             s0 = numpyro.sample("sigma_visit_zero", HN(1.0).expand([P]))
             z0 = numpyro.sample("z_visit_zero", dist.Normal(0, 1).expand([V]))
             logit0 = logit0 + (s0[D["visit_prog"]] * z0)[D["v"]]
-        if count_obs == "hurdle_cell":
+        if count_obs in ("hurdle_cell", "hurdle_cell_heap"):
             s0 = numpyro.sample("sigma_cell_zero", HN(1.0).expand([P]))
             z0 = numpyro.sample("z_cell_zero", dist.Normal(0, 1).expand([len(D["vz_prog"])]))
             logit0 = logit0 + (s0[D["vz_prog"]] * z0)[D["vz"]]
@@ -226,6 +242,17 @@ def observe(D, state, count_obs="nb", expose=False):
         ll_cells = (D["cell_nzero"] * jax.nn.log_sigmoid(logit0)
                     + D["cell_npos"] * (jax.nn.log_sigmoid(-logit0) + log_nb0 - log_pos_nb)
                     + D["cell_y"] * (eta + D["log_area"] - lpm))
+        if count_obs == "hurdle_cell_heap":
+            # Fix plan 2026-11-17 F2: urchin counts of 20 or more are heaped on multiples of 5 and 10 (rounded
+            # estimates). A share pi5 / pi10 of such counts (per program) is reported rounded to the nearest 5 / 10;
+            # the rest exactly. The NB terms already in ll_cells give log NB(y); this adds
+            # log[(1 - pi5 - pi10) + pi5 [5|y] sum_x NB(x)/NB(y) + pi10 [10|y] sum_x NB(x)/NB(y)] per unit.
+            lh = numpyro.sample("count_heap_logit", dist.Normal(-2.0, 1.5).expand([P, 2]))
+            pi = jax.nn.softmax(jnp.concatenate([jnp.zeros((P, 1)), lh], axis=1), axis=1)
+            if expose:
+                numpyro.deterministic("count_heap_pi", pi[:, 1:])
+            ll_cells = jnp.sum(ll_cells) + heap_correction(D["heap_y"], mean[D["heap_cell"]], ph[D["heap_cell"]],
+                                                           pi[D["heap_prog"]], D["heap_m5"], D["heap_m10"])
     elif count_obs == "nb":
         if expose:
             numpyro.deterministic("count_expected", mean)

@@ -83,3 +83,41 @@ for parts, dst in (
                 assert "LTER|NAPL" in a
             rows.append((n, a.replace(old_dir, f"{SNAP}/out/{dst.replace('refit', 'source')}/hc_")))
     write(dst, rows)
+
+# ---- F2: urchins, count family hurdle_cell_heap (declared in docs/FIXES_PLAN_20261117.md before any fit) ----
+U = ("pur", "red")
+
+
+def ubase(t, curve, extra=""):
+    return f"fit --taxa {t} --no-paths --count-obs hurdle_cell_heap --pretrend --curve {curve}{extra}"
+
+
+UD = 12
+KL = " --omit-station 'PISCO|*'"
+write("fix_hh_main",
+      [(f"hh_ppc_{t}_{c}.json", f"{ubase(t, cv)} --count-ppc 100 {SAMPLER} --depth {UD}") for t in U for c, cv in CURVES.items()]
+      + [(f"hh_kl_ppc_{t}_{c}.json", f"{ubase(t, cv, KL)} --count-ppc 100 {SAMPLER} --depth {UD}")
+         for t in U for c, cv in CURVES.items()]
+      + [(f"hh_hold_{t}_{c}_h{h}.json", f"{ubase(t, cv)} --count-holdout {h} --count-holdout-draws 50 {SAMPLER} --depth {UD}")
+         for t in U for c, cv in CURVES.items() for h in (101, 102, 103, 104)])
+
+
+def from_lob(src, prefix, taxon):
+    rows = []
+    for n, a in lines(src, lambda a: "--taxa lob" in a or "--taxon lob" in a):
+        a = a.replace("--taxa lob", f"--taxa {taxon}").replace("--taxon lob", f"--taxon {taxon}")
+        a = a.replace("--count-obs hurdle ", "--count-obs hurdle_cell_heap ").replace("--family hurdle ", "--family hurdle_cell_heap ")
+        a = a.replace("--depth 11", f"--depth {UD}")
+        rows.append((prefix + n.replace("_lob_", f"_{taxon}_"), a))
+    return rows
+
+
+write("fix_hh_permute", [r for t in U for r in from_lob("single_species_label_permutation", "hh_", t)])
+write("fix_hh_placebo", [r for t in U for r in from_lob("single_species_space_placebo", "hh_", t)])
+write("fix_hh_null_source", [r for t in U for r in from_lob("single_species_posterior_null_full", "hh_", t)])
+old_dir = "/home/hpc-scratch/astier/mpa-posterior-null-source-20261116/out/full/"
+write("fix_hh_null_refit", [(n, a.replace(old_dir, f"{SNAP}/out/fix_hh_null_source/hh_"))
+                            for t in U for n, a in from_lob("single_species_null_refit_full", "hh_", t)])
+for f in ("fix_hh_main", "fix_hh_permute", "fix_hh_placebo", "fix_hh_null_source", "fix_hh_null_refit"):
+    for line in (J / f"{f}.tsv").read_text().splitlines():
+        assert "hurdle_cell_heap" in line and " lob" not in line and "_lob_" not in line, (f, line)

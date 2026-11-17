@@ -43,6 +43,26 @@ def partition(D, seed, fraction=0.2):
     return D
 
 
+def heap_logratio(y, mu, phi, logit, prog, lo=20):
+    """NumPy twin of model_multi.heap_correction, per draw and unit (draws x units); zero for y < lo."""
+    from scipy.special import gammaln
+    lg = np.concatenate([np.zeros(logit.shape[:2] + (1,)), logit], axis=2)
+    pi = np.exp(lg - lg.max(2, keepdims=True)); pi /= pi.sum(2, keepdims=True); pi = pi[:, prog, :]
+    yy = np.broadcast_to(y[None, :].astype(float), mu.shape)
+
+    def window(off):
+        tot = np.zeros(mu.shape)
+        for o in off:
+            x = yy + o
+            lr = (gammaln(x + phi) - gammaln(yy + phi) - gammaln(x + 1) + gammaln(yy + 1)
+                  + (x - yy) * (np.log(mu) - np.log(mu + phi)))
+            tot += np.where(x >= lo, np.exp(lr), 0.0)
+        return tot
+    m5, m10 = (yy % 5 == 0), (yy % 10 == 0)
+    r = np.log(pi[..., 0] + pi[..., 1] * m5 * window(range(-2, 3)) + pi[..., 2] * m10 * window(range(-5, 5)))
+    return np.where(yy >= lo, r, 0.0)
+
+
 def draws(mc, data, edges, config, kw, n_draws, seed):
     """Return held-out log likelihood and replicated counts for every posterior draw."""
     import jax
@@ -59,7 +79,7 @@ def draws(mc, data, edges, config, kw, n_draws, seed):
                       return_sites=[f"{g}:count_mean" for g in tags] +
                                    [f"{g}:count_phi" for g in tags] +
                                    ([f"{g}:count_logit0" for g in tags]
-                                    if kw.get("count_obs") in ("hurdle_visit", "hurdle_cell") else []))(
+                                    if kw.get("count_obs") in ("hurdle_visit", "hurdle_cell", "hurdle_cell_heap") else []))(
         jax.random.PRNGKey(seed + 191), data, edges, config, **{**kw, "expose": True})
     rng = np.random.default_rng(seed + 193)
     out = {}
@@ -72,8 +92,8 @@ def draws(mc, data, edges, config, kw, n_draws, seed):
         phi = np.asarray(pred[f"{g}:count_phi"])[:, c]
         prob = phi / (phi + mu)
         nb_log = nbinom.logpmf(y[None, :], phi, prob)
-        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell"):
-            if kw.get("count_obs") in ("hurdle_visit", "hurdle_cell"):
+        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap"):
+            if kw.get("count_obs") in ("hurdle_visit", "hurdle_cell", "hurdle_cell_heap"):
                 # Held-out units share a visit-zone cell with training units, so the posterior visit or cell
                 # effects (already in count_mean and in the model's own zero logit) are used: a conditional score.
                 pzero = expit(np.asarray(pred[f"{g}:count_logit0"])[:, c])
@@ -88,6 +108,11 @@ def draws(mc, data, edges, config, kw, n_draws, seed):
             q = np.minimum(np.exp(nb0_log) + (-np.expm1(nb0_log)) * rng.random(mu.shape),
                            np.nextafter(1.0, 0.0))
             rep = np.where(is_zero, 0, np.maximum(1, nbinom.ppf(q, phi, prob)))
+            if kw.get("count_obs") == "hurdle_cell_heap":
+                from run_multi import heap_round
+                lg = np.asarray(thin[f"{g}:count_heap_logit"])
+                logp = logp + heap_logratio(y, mu, phi, lg, p)
+                rep = heap_round(rep, lg, p, rng)
         else:
             logp = nb_log
             rep = rng.negative_binomial(phi, prob)

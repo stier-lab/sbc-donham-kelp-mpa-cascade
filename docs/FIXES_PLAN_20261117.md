@@ -22,6 +22,13 @@ so counts cluster at the visit x depth-zone level.
 Change: the simple hurdle (D5) plus one non-centred effect per visit x zone on the log mean, and one on the logit of an
 empty unit, each with a half-normal(1) scale per program. Nothing else in the model changes.
 
+What this changes in the 16 Nov rules, stated before any fit: D5 (simple hurdle) is replaced by `hurdle_cell` for
+these three responses, on Adrian's 17 Nov instruction to fix the count model. D9's "bounded" rule is read for the new
+family: a response is cleared on model checks only if `hurdle_cell` passes D1 (and the extended summaries are reported)
+under both curves. The simple-hurdle results stay on record and are reported beside the new ones. D1–D4 and D7–D8 are
+applied to `hurdle_cell` exactly as written. Kelp uses the D4 plants-only roster in every batch, including the
+known-zero source and refits (the `kelp_plants_*` lists, not the pooled-roster kelp lines).
+
 Checks that keep the gates honest:
 - Predictive checks (D1, extended summaries) redraw the visit x zone effects from their fitted scales for every
   replicate (mixed replication). Reusing the fitted effects would reproduce the observed clustering by construction.
@@ -40,6 +47,25 @@ reference-only placebos per taxon and curve, holdout seeds 101–104, kelp KFM+P
    supports it.
 2. Declared now, before fitting: a KFM+LTER-only urchin density response is reported alongside, whatever it shows.
 3. The PISCO segment-record request stays a draft; it is not sent.
+
+**Step 1 result (17 Nov, `audit_urchin_expansion.py`, rule fixed in its docstring before it ran;
+`validation/fix_20261117/urchin_expansion_audit.json`).** Purple urchin PISCO counts of 20 or more are heaped on
+multiples of 5 (25.1% versus 20%, z = 6.7) and 10 (15.7% versus 10%, z = 10.0); KFM and LTER are not (excess ≤ 0.02).
+The rule's "supported" verdict holds for purple urchin. Red urchin does not meet the rule for PISCO (largest excess
+0.02); KFM red counts show a multiple-of-5 excess (0.058, z = 4.7) that the PISCO-only rule does not test. There is no
+excess on multiples of 2 and only a small one on 3, which an expansion factor from subsampled segments (×2 or ×3) would
+produce; heaping on 5 and 10 is the signature of rounded estimates. So the likelihood built is a rounding model, not a
+segment-expansion model, and the segment-record question in the draft remains open.
+
+**Urchin count likelihood, declared before any fit: `hurdle_cell_heap`.** The F1 family (hurdle with visit x zone
+effects) plus heaping: a unit whose true count is 20 or more is reported exactly with probability pi0, rounded to the
+nearest 5 with pi5 and to the nearest 10 with pi10 (per program, logistic-normal prior with mean -2, SD 1.5 on each
+logit against exact). Applied to both urchins and all three programs, because the rounding share is estimated and a
+program that does not round gets pi near zero; restricting it to the programs that flagged would select by the test.
+Independent checks are in `test_hurdle.py`. The urchin batches mirror F1: predictive check (both curves), holdout
+seeds 101–104, 20 label permutations and 10 reference-only placebos per curve, a known-zero source (four chains) with
+40 refits per taxon, and the KFM+LTER-only response (predictive check, both curves; `--omit-station 'PISCO|*'`).
+D1–D3, D7 apply as written. Urchin biomass is not part of F2.
 
 ## F3. Size model rebuilt by source
 Individual lengths where they exist (KFM, PISCO) enter as individual observations; LTER group means enter as means of the

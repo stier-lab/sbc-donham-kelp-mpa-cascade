@@ -282,6 +282,18 @@ def mass_checks(mc, data, edges, config, kw, n_draws, seed):
     return out
 
 
+def heap_round(y, logit, prog, rng, lo=20):
+    """Round replicated counts of at least lo to the nearest 5 or 10 with the fitted per-program shares
+    (count_obs="hurdle_cell_heap"). y: draws x units; logit: draws x programs x 2."""
+    lg = np.concatenate([np.zeros(logit.shape[:2] + (1,)), logit], axis=2)
+    pi = np.exp(lg - lg.max(2, keepdims=True)); pi /= pi.sum(2, keepdims=True)
+    pi = pi[:, prog, :]                                   # draws x units x 3
+    u = rng.random(y.shape)
+    r5 = 5 * np.floor(y / 5 + 0.5); r10 = 10 * np.floor(y / 10 + 0.5)
+    out = np.where(u < pi[..., 0], y, np.where(u < pi[..., 0] + pi[..., 1], r5, r10))
+    return np.where(y >= lo, out, y)
+
+
 def count_checks(mc, data, edges, config, kw, n_draws, seed):
     """Replicate empty units, upper tails and mixed visits from the fitted count likelihood."""
     from numpyro.infer import Predictive
@@ -296,7 +308,7 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
     sites = [f"{g}:count_mean" for g in tags]
     if kw.get("count_obs") == "hurdle_varyphi":
         sites += [f"{g}:count_phi" for g in tags]
-    cellfx = kw.get("count_obs") == "hurdle_cell"
+    cellfx = kw.get("count_obs") in ("hurdle_cell", "hurdle_cell_heap")
     if cellfx:
         sites += [f"{g}:count_mean_nocell" for g in tags]
     pred = Predictive(model, posterior_samples=thin, return_sites=sites)(
@@ -328,7 +340,7 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
             inv = np.asarray(thin[f"{g}:inv_sqrt_phi"])
             phi = 1.0 / np.clip(inv[:, p], 1e-4, None) ** 2
         prob = phi / (phi + mu)
-        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell"):
+        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap"):
             a = np.asarray(thin[f"{g}:count_zero_intercept"])
             b = np.asarray(thin[f"{g}:count_zero_slope"])
             logit0 = a[:, p] - b[:, None] * np.log1p(mu)
@@ -342,6 +354,8 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
             nb0 = np.exp(phi * np.log(prob))
             q = np.minimum(nb0 + (1 - nb0) * rng.random(mu.shape), np.nextafter(1.0, 0.0))
             yrep = np.where(is_zero, 0, np.maximum(1, nbinom.ppf(q, phi, prob)))
+            if kw.get("count_obs") == "hurdle_cell_heap":
+                yrep = heap_round(yrep, np.asarray(thin[f"{g}:count_heap_logit"]), p, rng)
         else:
             yrep = rng.negative_binomial(phi, prob)
         yobs = np.asarray(D["y"])
@@ -698,7 +712,7 @@ def main():
     ap.add_argument("--space-placebo-seed", type=int, default=None, help="space placebo: reference stations only, one relabelled as protected per MPA")
     ap.add_argument("--mass-scale", type=float, default=1.0, help="multiplier on the prior scale of the mass response increments")
     ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal", "gamma_floor"], help="group mean mass distribution; gamma_floor: PISCO urchin size-floor trial")
-    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell"],
+    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap"],
                     help="experimental count observation model; hurdle_varyphi lets positive-count dispersion vary with expected count")
     ap.add_argument("--mass-link", action="store_true", help="let mean mass depend on the same-year fluctuation of the taxon's density")
     ap.add_argument("--count-ppc", type=int, default=0, help="posterior predictive draws per chain for count diagnostics")
