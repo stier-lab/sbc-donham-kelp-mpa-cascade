@@ -168,3 +168,26 @@ source process grows about 200 MB a minute under `hurdle_cell_heap` when JAX has
 at 1.4 GB with `--cpus 4` (the setting every main fit already uses). This is a memory behaviour of the sampler set-up,
 not of the model: the eight sources are rerun with `--cpus 4` (`jobs/fix_hh_null_source_c4.tsv`), same seeds, draws
 and model.
+
+**Log, 18 Nov 06:45 PST** (GRIT was unreachable from the Mac between about 01:00 and 06:30; jobs kept running).
+- *Lobster, `hurdle_cell`*: D1 pass (0 of 9, both curves); D2 pass (20 of 20 usable, zero inside 20, both curves); D3
+  robust (adjusted intervals [+0.06, +1.12] and [+0.06, +1.12]); D7a pass (0 of 20 shuffles as large, both curves);
+  D7b pass. D8 known-effect refits 27 of 40 back. Bounded under D9 by the singleton share at KFM and PISCO.
+- *Lobster attempt 2, `hurdle_cell_varyphi`*: D1 pass (0 of 9, both curves). It removes the KFM singleton miss but the
+  PISCO singleton share is still missed under both curves, so by the staging rule its follow-on batches are not
+  submitted. Lobster stays on `hurdle_cell`; the PISCO singleton miss is recorded as not removed after two attempts.
+  By the same rule the dispersion change is not tried for kelp.
+- *Sheephead, `hurdle_cell`*: D1 pass with no extended miss; D7a pass under the random walk (1 of 20), fail under
+  piecewise (2 of 20); D7b flagged under both curves. D2/D3 at 15 of 20 refits.
+- *Kelp attempt 2, `hurdle_occ`*: D1 pass (0 and 1 of 6); D7a pass (0 of 17 and 0 of 18 usable shuffles); D7b pass;
+  D2/D3 at 13 and 15 of 20 refits. Bounded under D9 by two PISCO summaries (singleton share, positive median).
+- *Canopy attempt 2 (identified two-part)*: C2 pass with the longer chains; C3 pass (both parts, std and null); C5,
+  C6, C7 pass. C4 fails: amount intervals over-cover (97.4% and 100% cover zero; rule 80 to 97%); presence fails the
+  bias rule under both curves (shuffled mean +0.29 and +0.18) and over-covers under piecewise. The two-part canopy
+  model is recorded as failing C4 after two attempts. The 12 November one-field canopy model stands, with its own
+  recorded C4 interval-calibration failure.
+- *Size model*: M3 `std` returned: mass coverage 0.92, biomass 0.84 of 100 (rule >= 0.84, met exactly; the report's
+  comparison now guards against float rounding). Real-data fits are slow (7 of 155 back); throttles raised.
+- *Urchins*: KFM+LTER-only purple fits returned after 14 to 15 h; the four full-roster fits are at 16 h of a 24 h
+  limit, so backup copies with a 72 h limit were submitted (`out/fix_hh_main_backup`, job 1252722); whichever copy of
+  a fit finishes first is used and the other cancelled. Four of eight known-zero sources are back after the memory fix.

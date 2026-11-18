@@ -192,7 +192,7 @@ def sim_rule(scs, label):
                 lo, hi = r[f"{g}:E10_mass"]["5.0%"], r[f"{g}:E10_mass"]["95.0%"]; ex.append(lo > 0 or hi < 0)
         for q, c_ in cov.items():
             n = len(c_); thr = .9 - 2 * np.sqrt(.09 / max(n, 1))
-            res = "INCOMPLETE" if n < 100 else ("PASS" if np.mean(c_) >= thr else "FAIL")
+            res = "INCOMPLETE" if n < 100 else ("PASS" if np.mean(c_) >= thr - 1e-9 else "FAIL")  # 84 of 100 meets ">= 0.84"; guard against float rounding
             add("F3 lognormal_ind", "all", "", f"{label} {sc} {q.split('_')[1]} coverage", res, f"{np.mean(c_) if n else float('nan'):.2f} of {n} (rule >= {thr:.2f})")
         if sc in ("null", "trend") and ex:
             add("F3 lognormal_ind", "all", "", f"{label} {sc} mass intervals excluding zero", "PASS" if np.mean(ex) <= .16 else "FAIL", f"{np.mean(ex):.2f} of {len(ex)} (rule <= 0.16)")
