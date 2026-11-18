@@ -191,3 +191,16 @@ and model.
 - *Urchins*: KFM+LTER-only purple fits returned after 14 to 15 h; the four full-roster fits are at 16 h of a 24 h
   limit, so backup copies with a 72 h limit were submitted (`out/fix_hh_main_backup`, job 1252722); whichever copy of
   a fit finishes first is used and the other cancelled. Four of eight known-zero sources are back after the memory fix.
+
+**Log, 18 Nov 11:15 PST.**
+- *Lobster D8 (known effect, `hurdle_cell`)*: refits recover less than the known effect (mean known effect +0.66; lean
+  -0.11 and -0.15 with 17 and 16 usable refits so far), so by the D8 rule the known-zero lean stays the D3 offset and
+  D3 remains robust. (The first scorecard run read the refit's strict-null zero as the truth and showed a false lean
+  of +0.5; the report now reads the known effect from the source draw. No gate or fit changed.)
+- *Sheephead*: D2 pass (17 and 20 of 20). D3 not robust (its interval already includes zero).
+- *Kelp `hurdle_occ`*: D2 pass (19 of 19 and 20 of 20). D3 not robust (its interval already includes zero).
+- *Red urchin, `hurdle_cell_heap`*: D1 fails under both curves (3 of 9: upper-tail count at KFM and PISCO, mixed
+  visit-zones at LTER). First attempt failed. The KFM+LTER-only response is reported as declared: -0.52 [-1.63, +0.54]
+  and -0.00 [-0.53, +0.51]. A second attempt waits for the purple fits (same family) so both are diagnosed together.
+- *Size model*: M3 passes in full (`std`, `null`, `trend` so far within rule); M5 passes for red urchin. Lobster M7
+  fails on first read (5 of 8 statistics outside, including the after-minus-before contrast). Other taxa pending.

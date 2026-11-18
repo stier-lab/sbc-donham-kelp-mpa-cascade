@@ -12,6 +12,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Spiny lobster | rw | D7a label permutation | PASS | 20 usable, mean -0.153 (SD 0.149), 0 at least as large as +0.714 |
 | Spiny lobster | rw | D7b reference-only placebo | PASS | 10 usable, mean +0.208 against observed +0.714 |
 | Spiny lobster | rw | D2 known-zero coverage | PASS | 20 usable, zero inside 20 |
+| Spiny lobster | rw | D8 known-effect lean | REPORTED | 17 usable, mean known effect +0.656, lean -0.112 (chain SE 0.035) |
 | Spiny lobster | rw | D3 known-zero bias | ROBUST | lean +0.117 (chain SE 0.035); offset used +0.117; adjusted interval [+0.056, +1.121] |
 | Spiny lobster | rw | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -0.452, LTER -2.376, PISCO -0.742 |
 | Spiny lobster | piecewise | numerical | PASS | R-hat 1.005, ESS 1175, divergences 0 |
@@ -20,6 +21,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Spiny lobster | piecewise | D7a label permutation | PASS | 20 usable, mean -0.093 (SD 0.087), 0 at least as large as +0.674 |
 | Spiny lobster | piecewise | D7b reference-only placebo | PASS | 9 usable, mean +0.169 against observed +0.674 |
 | Spiny lobster | piecewise | D2 known-zero coverage | PASS | 20 usable, zero inside 20 |
+| Spiny lobster | piecewise | D8 known-effect lean | REPORTED | 16 usable, mean known effect +0.659, lean -0.153 (chain SE 0.054) |
 | Spiny lobster | piecewise | D3 known-zero bias | ROBUST | lean +0.076 (chain SE 0.022); offset used +0.076; adjusted interval [+0.055, +1.115] |
 | Spiny lobster | piecewise | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -0.451, LTER -2.376, PISCO -0.742 |
 | Spiny lobster | both | D9 summaries missed under both curves | BOUNDED | singleton_share|KFM, singleton_share|PISCO |
@@ -28,14 +30,16 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | rw | E10 (ppc fit) | REPORTED | +0.309 [-0.025, +0.623] |
 | California sheephead | rw | D7a label permutation | PASS | 20 usable, mean +0.064 (SD 0.155), 1 at least as large as +0.309 |
 | California sheephead | rw | D7b reference-only placebo | FLAGGED | 10 usable, mean +0.270 against observed +0.309 |
-| California sheephead | rw | D2 known-zero coverage | INCOMPLETE | 15 of 20 refits returned |
+| California sheephead | rw | D2 known-zero coverage | PASS | 20 usable, zero inside 17 |
+| California sheephead | rw | D3 known-zero bias | NOT ROBUST | lean +0.132 (chain SE 0.014); offset used +0.132; adjusted interval [-0.158, +0.491] |
 | California sheephead | rw | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -1.246, LTER -1.138, PISCO -1.456 |
 | California sheephead | piecewise | numerical | PASS | R-hat 1.012, ESS 242, divergences 0 |
 | California sheephead | piecewise | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
 | California sheephead | piecewise | E10 (ppc fit) | REPORTED | +0.201 [-0.059, +0.485] |
 | California sheephead | piecewise | D7a label permutation | FAIL | 20 usable, mean +0.044 (SD 0.106), 2 at least as large as +0.201 |
 | California sheephead | piecewise | D7b reference-only placebo | FLAGGED | 10 usable, mean +0.151 against observed +0.201 |
-| California sheephead | piecewise | D2 known-zero coverage | INCOMPLETE | 15 of 20 refits returned |
+| California sheephead | piecewise | D2 known-zero coverage | PASS | 20 usable, zero inside 20 |
+| California sheephead | piecewise | D3 known-zero bias | NOT ROBUST | lean +0.077 (chain SE 0.009); offset used +0.077; adjusted interval [-0.136, +0.407] |
 | California sheephead | piecewise | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -1.246, LTER -1.131, PISCO -1.456 |
 | California sheephead | both | D9 summaries missed under both curves | CLEAR | none |
 | Giant kelp (plants) | rw | numerical | PASS | R-hat 1.006, ESS 411, divergences 0 |
@@ -63,13 +67,15 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Giant kelp (plants) | rw | E10 (ppc fit) | REPORTED | +0.462 [-0.133, +1.044] |
 | Giant kelp (plants) | rw | D7a label permutation | PASS | 17 usable, mean -0.131 (SD 0.183), 0 at least as large as +0.462 |
 | Giant kelp (plants) | rw | D7b reference-only placebo | PASS | 10 usable, mean -0.334 against observed +0.462 |
-| Giant kelp (plants) | rw | D2 known-zero coverage | INCOMPLETE | 13 of 20 refits returned |
+| Giant kelp (plants) | rw | D2 known-zero coverage | PASS | 19 usable, zero inside 19 |
+| Giant kelp (plants) | rw | D3 known-zero bias | NOT ROBUST | lean +0.040 (chain SE 0.042); offset used +0.040; adjusted interval [-0.173, +1.004] |
 | Giant kelp (plants) | piecewise | numerical | PASS | R-hat 1.013, ESS 744, divergences 0 |
 | Giant kelp (plants) | piecewise | D1 count prediction | PASS | 1 of 6 outside: mixed_visit_share|PISCO; extended outside: singleton_share|PISCO, positive_median|PISCO |
 | Giant kelp (plants) | piecewise | E10 (ppc fit) | REPORTED | +0.281 [-0.208, +0.833] |
 | Giant kelp (plants) | piecewise | D7a label permutation | PASS | 18 usable, mean -0.025 (SD 0.096), 0 at least as large as +0.281 |
 | Giant kelp (plants) | piecewise | D7b reference-only placebo | PASS | 10 usable, mean -0.091 against observed +0.281 |
-| Giant kelp (plants) | piecewise | D2 known-zero coverage | INCOMPLETE | 15 of 20 refits returned |
+| Giant kelp (plants) | piecewise | D2 known-zero coverage | PASS | 20 usable, zero inside 20 |
+| Giant kelp (plants) | piecewise | D3 known-zero bias | NOT ROBUST | lean +0.030 (chain SE 0.014); offset used +0.030; adjusted interval [-0.238, +0.803] |
 | Giant kelp (plants) | both | D9 summaries missed under both curves | BOUNDED | positive_median|PISCO, singleton_share|PISCO |
 
 ## F1 attempt 2: hurdle_cell_varyphi (lobster)
@@ -96,19 +102,30 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 |---|---|---|---|---|
 | Purple urchin | rw | D1 count prediction | INCOMPLETE | fit not returned |
 | Purple urchin | piecewise | D1 count prediction | INCOMPLETE | fit not returned |
-| Red urchin | rw | D1 count prediction | INCOMPLETE | fit not returned |
-| Red urchin | piecewise | D1 count prediction | INCOMPLETE | fit not returned |
+| Red urchin | rw | numerical | PASS | R-hat 1.005, ESS 621, divergences 0 |
+| Red urchin | rw | D1 count prediction | FAIL | 3 of 9 outside: q99_count|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|LTER, all_empty_visit_share|LTER, singleton_share|PISCO, zero_and_positive_visit_share|PISCO |
+| Red urchin | rw | E10 (ppc fit) | REPORTED | -0.683 [-1.297, -0.043] |
+| Red urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
+| Red urchin | rw | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
+| Red urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
+| Red urchin | piecewise | numerical | PASS | R-hat 1.005, ESS 1069, divergences 0 |
+| Red urchin | piecewise | D1 count prediction | FAIL | 3 of 9 outside: q99_count|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|LTER, all_empty_visit_share|LTER, singleton_share|PISCO, zero_and_positive_visit_share|PISCO |
+| Red urchin | piecewise | E10 (ppc fit) | REPORTED | -0.263 [-0.786, +0.217] |
+| Red urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
+| Red urchin | piecewise | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
+| Red urchin | piecewise | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
+| Red urchin | both | D9 summaries missed under both curves | BOUNDED | all_empty_visit_share|LTER, mixed_visit_share|LTER, q99_count|KFM, q99_count|PISCO, singleton_share|KFM, singleton_share|PISCO, zero_and_positive_visit_share|LTER, zero_and_positive_visit_share|PISCO |
 | Purple urchin | rw | KFM+LTER-only response | REPORTED | E10 -0.029 [-1.151, +1.072]; 1 of 6 summaries outside; numerical ok |
 | Purple urchin | piecewise | KFM+LTER-only response | REPORTED | E10 +0.091 [-0.483, +0.784]; 1 of 6 summaries outside; numerical ok |
-| Red urchin | rw | KFM+LTER-only response | INCOMPLETE | fit not returned |
-| Red urchin | piecewise | KFM+LTER-only response | INCOMPLETE | fit not returned |
+| Red urchin | rw | KFM+LTER-only response | REPORTED | E10 -0.522 [-1.630, +0.542]; 2 of 6 summaries outside; numerical ok |
+| Red urchin | piecewise | KFM+LTER-only response | REPORTED | E10 -0.001 [-0.526, +0.506]; 2 of 6 summaries outside; numerical ok |
 
 ## F3 lognormal_ind
 
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
-| all |  | M1 convergence | INCOMPLETE | lob rw s1: 1.010/788/1; lob rw s2: 1.005/790/0; lob pw s1: 1.004/818/0; shp rw s1: 1.012/226/0; shp rw s2: not returned; shp pw s1: 1.027/257/0; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: 1.008/382/0; kelp rw s2: not returned; kelp pw s1: 1.007/667/0 |
-| all |  | M2 seeds agree | INCOMPLETE | lob 0.013 |
+| all |  | M1 convergence | INCOMPLETE | lob rw s1: 1.010/788/1; lob rw s2: 1.005/790/0; lob pw s1: 1.004/818/0; shp rw s1: 1.012/226/0; shp rw s2: 1.023/234/0; shp pw s1: 1.027/257/0; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: 1.008/382/0; kelp rw s2: 1.014/350/0; kelp pw s1: 1.007/667/0 |
+| all |  | M2 seeds agree | INCOMPLETE | lob 0.013; shp 0.003; kelp 0.006 |
 | Spiny lobster | rw | effects (main fit) | REPORTED | total +1.06 [+0.60, +1.56]; mass +0.24 [+0.02, +0.46]; biomass +1.30 [+0.77, +1.82] |
 | Spiny lobster | pw | effects (main fit) | REPORTED | total +1.04 [+0.54, +1.51]; mass +0.14 [-0.05, +0.36]; biomass +1.18 [+0.64, +1.71] |
 | California sheephead | rw | effects (main fit) | REPORTED | total +0.20 [-0.04, +0.45]; mass +0.11 [-0.14, +0.35]; biomass +0.30 [-0.06, +0.63] |
@@ -117,17 +134,23 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Giant kelp (plants) | pw | effects (main fit) | REPORTED | total +0.32 [-0.23, +0.95]; mass -0.01 [-0.19, +0.18]; biomass +0.32 [-0.27, +0.97] |
 | all |  | M3 std mass coverage | PASS | 0.92 of 100 (rule >= 0.84) |
 | all |  | M3 std biomass coverage | PASS | 0.84 of 100 (rule >= 0.84) |
-| all |  | M3 null mass coverage | INCOMPLETE | 0.90 of 41 (rule >= 0.81) |
-| all |  | M3 null biomass coverage | INCOMPLETE | 0.88 of 41 (rule >= 0.81) |
-| all |  | M3 null mass intervals excluding zero | PASS | 0.10 of 41 (rule <= 0.16) |
-| all |  | M3 trend mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
-| all |  | M3 trend biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 null mass coverage | PASS | 0.94 of 100 (rule >= 0.84) |
+| all |  | M3 null biomass coverage | PASS | 0.84 of 100 (rule >= 0.84) |
+| all |  | M3 null mass intervals excluding zero | PASS | 0.06 of 100 (rule <= 0.16) |
+| all |  | M3 trend mass coverage | INCOMPLETE | 1.00 of 10 (rule >= 0.71) |
+| all |  | M3 trend biomass coverage | INCOMPLETE | 0.90 of 10 (rule >= 0.71) |
+| all |  | M3 trend mass intervals excluding zero | PASS | 0.00 of 10 (rule <= 0.16) |
 | all |  | M4 bimodal mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 bimodal biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 visitnoise mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 visitnoise biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 coupled mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 coupled biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| Spiny lobster | rw | M7 mass predictive check (contrasts) | FAIL | 5 of 8 outside: q95_log|LTER, sd_log|PISCO, q05_log|PISCO, q95_log|PISCO, contrast_after_minus_before; size strata outside (reported): q95_log_n2to9|LTER, sd_log_n10plus|LTER, sd_log_n1|PISCO, q05_log_n1|PISCO, q05_log_n2to9|PISCO |
+| Spiny lobster | rw | M8 held-out size groups | FAIL | 0.94, 0.96 |
+| Red urchin | rw | M5 time placebo | PASS | total -0.31 [-1.31, +0.58]; mass -0.01 [-0.83, +0.79]; biomass -0.32 [-1.63, +0.89] |
+| Red urchin | pw | M5 time placebo | PASS | total -0.12 [-0.74, +0.40]; mass +0.00 [-0.36, +0.38]; biomass -0.12 [-0.84, +0.51] |
+| all | rw | M7 mass predictive check (pooled) | INCOMPLETE | 5 of 8 statistics outside (rule <= 10%), 1 contrast statistics outside (rule 0) |
 
 ## F4 two-part canopy
 

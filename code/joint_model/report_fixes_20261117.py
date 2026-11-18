@@ -116,9 +116,14 @@ def density(family, prefix, taxa, batches, kl=None):
                 if g == "lob" and KR:
                     kr = [(k, x) for k, x in KR.items() if k.endswith(f"_{c}") and numerical(x)]
                     if len(kr) >= 16:
-                        kl_ = pd.DataFrame([dict(chain=k.split("_c")[1].split("_")[0], d=e10(x, g)[0] - x["truth"][g]["E10_total"]) for k, x in kr])
+                        # the known effect of a refit is its source draw's E10_total (the refit JSON's own "truth" is the strict-null zero)
+                        KS = load(batches["kref"].replace("refit", "source"))
+                        def known(k, x):
+                            c_ = k.split("_c")[1].split("_")[0]
+                            return KS[f"{prefix}_known_effect_source_{g}_c{c_}"]["draw_E10_total"][x["null_index"]]
+                        kl_ = pd.DataFrame([dict(chain=k.split("_c")[1].split("_")[0], d=e10(x, g)[0] - known(k, x), t=known(k, x)) for k, x in kr])
                         add(family, g, curve, "D8 known-effect lean", "REPORTED",
-                            f"{len(kr)} usable, lean {kl_.d.mean():+.3f} (chain SE {kl_.groupby('chain').d.mean().std(ddof=1) / 2:.3f})")
+                            f"{len(kr)} usable, mean known effect {kl_.t.mean():+.3f}, lean {kl_.d.mean():+.3f} (chain SE {kl_.groupby('chain').d.mean().std(ddof=1) / 2:.3f})")
                         lean = max(bias, kl_.d.mean())
                 lo_a, hi_a = lo - lean, hi - lean
                 add(family, g, curve, "D3 known-zero bias", "ROBUST" if (lo_a > 0 or hi_a < 0) else "NOT ROBUST",
