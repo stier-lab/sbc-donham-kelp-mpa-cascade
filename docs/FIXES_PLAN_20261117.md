@@ -135,3 +135,9 @@ canopy model of 12 November stands with its recorded C4 failure.
 **Not attempted again here.** Lobster's singleton-share miss (observed 0.45 and 0.46 against replicate medians 0.41
 and 0.40) has no diagnosis yet; no change is made without one. Sheephead's D7b flag is a result about the reference
 set, not a count-model misfit, and no model change is aimed at it.
+
+**Canopy attempt 2, numerical rerun (17 Nov 19:35 PST).** The identified two-part model missed C2 narrowly on sampling
+(R-hat 1.014 and 1.010 against < 1.01; smallest effective sample 352 and 304 against > 400; no divergences; worst
+parameters `c_det_pix` and the presence process scale). Same model, same priors, same gate: the three main fits are
+rerun with warmup 6000 and 12000 draws (`jobs/fix_tp2_long.tsv`). This is a sampler setting, not a third model. If the
+longer chains still miss C2, the two-part canopy model is recorded as failed.

@@ -2,29 +2,29 @@ family,taxon,curve,check,result,detail
 F1 hurdle_cell,lob,rw,numerical,PASS,"R-hat 1.005, ESS 1130, divergences 0"
 F1 hurdle_cell,lob,rw,D1 count prediction,PASS,"0 of 9 outside: none; extended outside: singleton_share|KFM, singleton_share|PISCO"
 F1 hurdle_cell,lob,rw,E10 (ppc fit),REPORTED,"+0.714 [+0.173, +1.238]"
-F1 hurdle_cell,lob,rw,D7a label permutation,INCOMPLETE,15 usable shuffles
+F1 hurdle_cell,lob,rw,D7a label permutation,PASS,"20 usable, mean -0.153 (SD 0.149), 0 at least as large as +0.714"
 F1 hurdle_cell,lob,rw,D7b reference-only placebo,PASS,"10 usable, mean +0.208 against observed +0.714"
-F1 hurdle_cell,lob,rw,D2 known-zero coverage,INCOMPLETE,8 of 20 refits returned
+F1 hurdle_cell,lob,rw,D2 known-zero coverage,INCOMPLETE,13 of 20 refits returned
 F1 hurdle_cell,lob,rw,held-out log score (report),REPORTED,"4 splits; mean log score per unit KFM -0.452, LTER -2.376, PISCO -0.742"
 F1 hurdle_cell,lob,piecewise,numerical,PASS,"R-hat 1.005, ESS 1175, divergences 0"
 F1 hurdle_cell,lob,piecewise,D1 count prediction,PASS,"0 of 9 outside: none; extended outside: singleton_share|KFM, all_empty_visit_share|KFM, singleton_share|PISCO"
 F1 hurdle_cell,lob,piecewise,E10 (ppc fit),REPORTED,"+0.674 [+0.131, +1.191]"
-F1 hurdle_cell,lob,piecewise,D7a label permutation,INCOMPLETE,15 usable shuffles
+F1 hurdle_cell,lob,piecewise,D7a label permutation,PASS,"20 usable, mean -0.093 (SD 0.087), 0 at least as large as +0.674"
 F1 hurdle_cell,lob,piecewise,D7b reference-only placebo,PASS,"9 usable, mean +0.169 against observed +0.674"
-F1 hurdle_cell,lob,piecewise,D2 known-zero coverage,INCOMPLETE,7 of 20 refits returned
+F1 hurdle_cell,lob,piecewise,D2 known-zero coverage,INCOMPLETE,13 of 20 refits returned
 F1 hurdle_cell,lob,piecewise,held-out log score (report),REPORTED,"4 splits; mean log score per unit KFM -0.451, LTER -2.376, PISCO -0.742"
 F1 hurdle_cell,lob,both,D9 summaries missed under both curves,BOUNDED,"singleton_share|KFM, singleton_share|PISCO"
 F1 hurdle_cell,shp,rw,numerical,PASS,"R-hat 1.013, ESS 316, divergences 0"
 F1 hurdle_cell,shp,rw,D1 count prediction,PASS,0 of 9 outside: none; extended outside: none
 F1 hurdle_cell,shp,rw,E10 (ppc fit),REPORTED,"+0.309 [-0.025, +0.623]"
-F1 hurdle_cell,shp,rw,D7a label permutation,INCOMPLETE,0 usable shuffles
+F1 hurdle_cell,shp,rw,D7a label permutation,INCOMPLETE,4 usable shuffles
 F1 hurdle_cell,shp,rw,D7b reference-only placebo,FLAGGED,"10 usable, mean +0.270 against observed +0.309"
 F1 hurdle_cell,shp,rw,D2 known-zero coverage,INCOMPLETE,0 of 20 refits returned
 F1 hurdle_cell,shp,rw,held-out log score (report),REPORTED,"4 splits; mean log score per unit KFM -1.246, LTER -1.138, PISCO -1.456"
 F1 hurdle_cell,shp,piecewise,numerical,PASS,"R-hat 1.012, ESS 242, divergences 0"
 F1 hurdle_cell,shp,piecewise,D1 count prediction,PASS,0 of 9 outside: none; extended outside: none
 F1 hurdle_cell,shp,piecewise,E10 (ppc fit),REPORTED,"+0.201 [-0.059, +0.485]"
-F1 hurdle_cell,shp,piecewise,D7a label permutation,INCOMPLETE,0 usable shuffles
+F1 hurdle_cell,shp,piecewise,D7a label permutation,INCOMPLETE,3 usable shuffles
 F1 hurdle_cell,shp,piecewise,D7b reference-only placebo,FLAGGED,"10 usable, mean +0.151 against observed +0.201"
 F1 hurdle_cell,shp,piecewise,D2 known-zero coverage,INCOMPLETE,0 of 20 refits returned
 F1 hurdle_cell,shp,piecewise,held-out log score (report),REPORTED,"4 splits; mean log score per unit KFM -1.246, LTER -1.131, PISCO -1.456"
@@ -44,14 +44,29 @@ F1 hurdle_cell,kelp,piecewise,D7b reference-only placebo,PASS,"10 usable, mean -
 F1 hurdle_cell,kelp,piecewise,D2 known-zero coverage,INCOMPLETE,0 of 20 refits returned
 F1 hurdle_cell,kelp,piecewise,held-out log score (report),REPORTED,"4 splits; mean log score per unit KFM -1.188, PISCO -2.949"
 F1 hurdle_cell,kelp,both,D9 summaries missed under both curves,BOUNDED,"all_empty_visit_share|KFM, mixed_visit_share|KFM, mixed_visit_share|PISCO, positive_median|PISCO, q99_count|PISCO, singleton_share|PISCO, zero_and_positive_visit_share|KFM, zero_share|KFM"
+F1 attempt 2: hurdle_occ (kelp),kelp,rw,numerical,PASS,"R-hat 1.005, ESS 1447, divergences 0"
+F1 attempt 2: hurdle_occ (kelp),kelp,rw,D1 count prediction,PASS,"0 of 6 outside: none; extended outside: singleton_share|PISCO, positive_median|PISCO"
+F1 attempt 2: hurdle_occ (kelp),kelp,rw,E10 (ppc fit),REPORTED,"+0.462 [-0.133, +1.044]"
+F1 attempt 2: hurdle_occ (kelp),kelp,rw,D7a label permutation,INCOMPLETE,3 usable shuffles
+F1 attempt 2: hurdle_occ (kelp),kelp,rw,D7b reference-only placebo,INCOMPLETE,5 usable placebos
+F1 attempt 2: hurdle_occ (kelp),kelp,rw,D2 known-zero coverage,INCOMPLETE,0 of 20 refits returned
+F1 attempt 2: hurdle_occ (kelp),kelp,piecewise,numerical,PASS,"R-hat 1.013, ESS 744, divergences 0"
+F1 attempt 2: hurdle_occ (kelp),kelp,piecewise,D1 count prediction,PASS,"1 of 6 outside: mixed_visit_share|PISCO; extended outside: singleton_share|PISCO, positive_median|PISCO"
+F1 attempt 2: hurdle_occ (kelp),kelp,piecewise,E10 (ppc fit),REPORTED,"+0.281 [-0.208, +0.833]"
+F1 attempt 2: hurdle_occ (kelp),kelp,piecewise,D7a label permutation,INCOMPLETE,4 usable shuffles
+F1 attempt 2: hurdle_occ (kelp),kelp,piecewise,D7b reference-only placebo,INCOMPLETE,4 usable placebos
+F1 attempt 2: hurdle_occ (kelp),kelp,piecewise,D2 known-zero coverage,INCOMPLETE,0 of 20 refits returned
+F1 attempt 2: hurdle_occ (kelp),kelp,both,D9 summaries missed under both curves,BOUNDED,"positive_median|PISCO, singleton_share|PISCO"
 F2 hurdle_cell_heap,pur,rw,D1 count prediction,INCOMPLETE,fit not returned
 F2 hurdle_cell_heap,pur,piecewise,D1 count prediction,INCOMPLETE,fit not returned
 F2 hurdle_cell_heap,red,rw,D1 count prediction,INCOMPLETE,fit not returned
 F2 hurdle_cell_heap,red,piecewise,D1 count prediction,INCOMPLETE,fit not returned
-F3 lognormal_ind,all,,M1 convergence,INCOMPLETE,lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned
+F3 lognormal_ind,all,,M1 convergence,INCOMPLETE,lob rw s1: 1.010/788/1; lob rw s2: not returned; lob pw s1: 1.004/818/0; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned
 F3 lognormal_ind,all,,M2 seeds agree,INCOMPLETE,
-F3 lognormal_ind,all,,M3 std mass coverage,INCOMPLETE,0.90 of 21 (rule >= 0.77)
-F3 lognormal_ind,all,,M3 std biomass coverage,INCOMPLETE,0.86 of 21 (rule >= 0.77)
+F3 lognormal_ind,lob,rw,effects (main fit),REPORTED,"total +1.06 [+0.60, +1.56]; mass +0.24 [+0.02, +0.46]; biomass +1.30 [+0.77, +1.82]"
+F3 lognormal_ind,lob,pw,effects (main fit),REPORTED,"total +1.04 [+0.54, +1.51]; mass +0.14 [-0.05, +0.36]; biomass +1.18 [+0.64, +1.71]"
+F3 lognormal_ind,all,,M3 std mass coverage,INCOMPLETE,0.86 of 36 (rule >= 0.80)
+F3 lognormal_ind,all,,M3 std biomass coverage,INCOMPLETE,0.86 of 36 (rule >= 0.80)
 F3 lognormal_ind,all,,M3 null mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 F3 lognormal_ind,all,,M3 null biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 F3 lognormal_ind,all,,M3 trend mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
@@ -71,7 +86,7 @@ F4 two-part canopy,can,piecewise,E10,REPORTED,"+0.346 [-0.162, +0.952]"
 F4 two-part canopy,can,piecewise,C4 shuffles,INCOMPLETE,0 usable
 F4 two-part canopy,can,piecewise,C5 time placebo,PASS,4 of 4 cover zero
 F4 two-part canopy,can,rw,C6 seeds,PASS,0.005
-F4 two-part canopy,can,rw,C3 calibration std,INCOMPLETE,16 of 20
+F4 two-part canopy,can,rw,C3 calibration std,INCOMPLETE,17 of 20
 F4 two-part canopy,can,rw,C3 calibration null,INCOMPLETE,0 of 20
 F4 two-part canopy,can,rw,C9 predictive (absence and positive),REPORTED,"23 of 82 outside: positive_log_q05|all, positive_log_q50|all, positive_log_q95|all, positive_log_sd|quarter_1, positive_log_q05|quarter_1, positive_log_q50|quarter_1, positive_log_q95|quarter_1, positive_log_sd|quarter_2, positive_log_q05|quarter_2, positive_log_q50|quarter_2, positive_log_q95|quarter_2, positive_log_q05|protected_before"
 F4 two-part canopy,canp,rw,C2 convergence,FAIL,1.067/38/0
@@ -83,5 +98,28 @@ F4 two-part canopy,canp,piecewise,E10,REPORTED,"+0.385 [-0.403, +1.310]"
 F4 two-part canopy,canp,piecewise,C4 shuffles,INCOMPLETE,0 usable
 F4 two-part canopy,canp,piecewise,C5 time placebo,PASS,4 of 4 cover zero
 F4 two-part canopy,canp,rw,C6 seeds,PASS,0.008
-F4 two-part canopy,canp,rw,C3 calibration std,INCOMPLETE,16 of 20
+F4 two-part canopy,canp,rw,C3 calibration std,INCOMPLETE,17 of 20
 F4 two-part canopy,canp,rw,C3 calibration null,INCOMPLETE,0 of 20
+F4 attempt 2: identified two-part canopy,can,rw,C2 convergence,FAIL,1.014/352/0
+F4 attempt 2: identified two-part canopy,can,rw,E10,REPORTED,"+0.607 [-0.018, +1.179]"
+F4 attempt 2: identified two-part canopy,can,rw,C4 shuffles,INCOMPLETE,12 usable
+F4 attempt 2: identified two-part canopy,can,rw,C5 time placebo,PASS,4 of 4 cover zero
+F4 attempt 2: identified two-part canopy,can,piecewise,C2 convergence,FAIL,1.010/304/0
+F4 attempt 2: identified two-part canopy,can,piecewise,E10,REPORTED,"+0.344 [-0.163, +0.908]"
+F4 attempt 2: identified two-part canopy,can,piecewise,C4 shuffles,INCOMPLETE,0 usable
+F4 attempt 2: identified two-part canopy,can,piecewise,C5 time placebo,PASS,4 of 4 cover zero
+F4 attempt 2: identified two-part canopy,can,rw,C6 seeds,PASS,0.001
+F4 attempt 2: identified two-part canopy,can,rw,C3 calibration std,INCOMPLETE,13 of 20
+F4 attempt 2: identified two-part canopy,can,rw,C3 calibration null,INCOMPLETE,0 of 20
+F4 attempt 2: identified two-part canopy,can,rw,C9 predictive (absence and positive),REPORTED,"24 of 82 outside: positive_log_q05|all, positive_log_q50|all, positive_log_q95|all, positive_log_sd|quarter_1, positive_log_q05|quarter_1, positive_log_q50|quarter_1, positive_log_q95|quarter_1, positive_log_sd|quarter_2, positive_log_q05|quarter_2, positive_log_q50|quarter_2, positive_log_q95|quarter_2, positive_log_q05|protected_before"
+F4 attempt 2: identified two-part canopy,canp,rw,C2 convergence,FAIL,1.014/352/0
+F4 attempt 2: identified two-part canopy,canp,rw,E10,REPORTED,"+0.976 [-0.359, +2.276]"
+F4 attempt 2: identified two-part canopy,canp,rw,C4 shuffles,INCOMPLETE,12 usable
+F4 attempt 2: identified two-part canopy,canp,rw,C5 time placebo,PASS,4 of 4 cover zero
+F4 attempt 2: identified two-part canopy,canp,piecewise,C2 convergence,FAIL,1.010/304/0
+F4 attempt 2: identified two-part canopy,canp,piecewise,E10,REPORTED,"+0.394 [-0.496, +1.402]"
+F4 attempt 2: identified two-part canopy,canp,piecewise,C4 shuffles,INCOMPLETE,0 usable
+F4 attempt 2: identified two-part canopy,canp,piecewise,C5 time placebo,PASS,4 of 4 cover zero
+F4 attempt 2: identified two-part canopy,canp,rw,C6 seeds,PASS,0.021
+F4 attempt 2: identified two-part canopy,canp,rw,C3 calibration std,INCOMPLETE,13 of 20
+F4 attempt 2: identified two-part canopy,canp,rw,C3 calibration null,INCOMPLETE,0 of 20
