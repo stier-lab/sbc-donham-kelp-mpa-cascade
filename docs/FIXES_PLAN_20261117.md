@@ -160,3 +160,11 @@ recorded as not removed after two attempts. Sheephead is not refit: it has no mi
 
 **Kelp.** `hurdle_occ` passes D1; the two PISCO summaries still missed under both curves (singleton share, positive
 median) bound it under D9. The same dispersion change is tried for kelp only if it clears lobster's singleton miss.
+
+**Log, 17 Nov 22:50 PST.** (1) Canopy attempt 2 passes C2 with the longer chains (R-hat 1.005 and 1.004, effective
+sample 700 and 695, no divergences); the other C gates are read from the standard-length runs as they return.
+(2) The urchin known-zero source jobs ran out of memory twice (10 GB, then 48 GB). A probe showed the one-chain
+source process grows about 200 MB a minute under `hurdle_cell_heap` when JAX has a single host device, and stays flat
+at 1.4 GB with `--cpus 4` (the setting every main fit already uses). This is a memory behaviour of the sampler set-up,
+not of the model: the eight sources are rerun with `--cpus 4` (`jobs/fix_hh_null_source_c4.tsv`), same seeds, draws
+and model.

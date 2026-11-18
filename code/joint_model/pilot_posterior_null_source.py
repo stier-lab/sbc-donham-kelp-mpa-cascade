@@ -94,6 +94,7 @@ ap.add_argument("--warmup", type=int, default=100)
 ap.add_argument("--samples", type=int, default=100)
 ap.add_argument("--draws", type=int, default=8)
 ap.add_argument("--depth", type=int, default=11)
+ap.add_argument("--cpus", type=int, default=1, help="read by run.py at import (host device count, chain method); the fit here is still one chain")
 ap.add_argument("--omit-station", action="append", default=[],
                 help='leave out a station ("Source|site"), as in run_multi.py')
 ap.add_argument("--retained-signal", action="store_true",
