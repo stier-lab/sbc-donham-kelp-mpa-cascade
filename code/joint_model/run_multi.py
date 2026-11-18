@@ -21,7 +21,7 @@ from data_canopy import attach_canopy
 from model_multi import model, basis_row
 from count_holdout import partition as partition_count_holdout, draws as count_holdout_draws, summarize as summarize_count_holdout
 
-SITES = ["c_quarter", "c_det0", "c_det_slope", "c_sd", "c_sigma_det_poly", "c_z_det_poly", "count_zero_intercept", "count_zero_slope", "count_phi_slope", "sigma_cluster", "sigma_trend", "mu_pretrend", "sigma_pretrend", "pretrend", "E10_mass", "E10_biomass", "m_g_knots", "m_rho", "m_sigma_process", "m_sigma_region_year", "m_sigma_drift", "m_sigma_drift_region",
+SITES = ["count_empty_intercept", "count_empty_slope", "c_det_pix", "c_quarter_p", "c_quarter", "c_det0", "c_det_slope", "c_sd", "c_sigma_det_poly", "c_z_det_poly", "count_zero_intercept", "count_zero_slope", "count_phi_slope", "sigma_cluster", "sigma_trend", "mu_pretrend", "sigma_pretrend", "pretrend", "E10_mass", "E10_biomass", "m_g_knots", "m_rho", "m_sigma_process", "m_sigma_region_year", "m_sigma_drift", "m_sigma_drift_region",
          "m_sigma_station", "m_shape", "m_sd_log", "m_tau_D", "m_mu_lambda", "m_sigma_lambda", "m_sigma_curve", "m_zone", "m_theta",
          "E10_direct", "E10_total", "g_knots", "rho", "sigma_process", "sigma_region_year", "sigma_drift", "sigma_drift_region",
          "sigma_visit", "sigma_visit_zero", "sigma_cell", "sigma_cell_zero", "sigma_b", "inv_sqrt_phi", "tau_D", "tau_L", "sigma_shock", "mu_lambda", "sigma_lambda", "sigma_curve"]
@@ -354,6 +354,9 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
     cellfx = kw.get("count_obs") in ("hurdle_cell", "hurdle_cell_heap")
     if cellfx:
         sites += [f"{g}:count_mean_nocell" for g in tags]
+    occ = kw.get("count_obs") == "hurdle_occ"
+    if occ:
+        sites += [f"{g}:count_empty_logit" for g in tags]
     pred = Predictive(model, posterior_samples=thin, return_sites=sites)(
         jax.random.PRNGKey(seed + 71), data, edges, config, **{**kw, "expose": True})
     rng = np.random.default_rng(seed + 73); out = {}
@@ -383,7 +386,7 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
             inv = np.asarray(thin[f"{g}:inv_sqrt_phi"])
             phi = 1.0 / np.clip(inv[:, p], 1e-4, None) ** 2
         prob = phi / (phi + mu)
-        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap"):
+        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ"):
             a = np.asarray(thin[f"{g}:count_zero_intercept"])
             b = np.asarray(thin[f"{g}:count_zero_slope"])
             logit0 = a[:, p] - b[:, None] * np.log1p(mu)
@@ -394,6 +397,9 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
                 logit0 = logit0 + cell0
             p0 = expit(logit0)
             is_zero = rng.random(mu.shape) < p0
+            if occ:   # a fresh empty/occupied state for every visit x zone in every replicate
+                pe = expit(np.asarray(pred[f"{g}:count_empty_logit"]))
+                is_zero = is_zero | (rng.random(pe.shape) < pe)[:, np.asarray(D["vz"], dtype=int)][:, c]
             nb0 = np.exp(phi * np.log(prob))
             q = np.minimum(nb0 + (1 - nb0) * rng.random(mu.shape), np.nextafter(1.0, 0.0))
             yrep = np.where(is_zero, 0, np.maximum(1, nbinom.ppf(q, phi, prob)))
@@ -746,6 +752,7 @@ def main():
     ap.add_argument("--canopy-season", default="spring", choices=["spring", "autumn", "all", "q2", "max"], help="quarters used for the canopy response (tag can)")
     ap.add_argument("--canopy-after", default="designation", choices=["designation", "next"], help="canopy: is the designation year after (designation) or before (next)")
     ap.add_argument("--canopy-depth", default="all", choices=["all", "to10m", "over10m"], help="canopy: pixels of this depth band only")
+    ap.add_argument("--canopy-identified", action="store_true", help="with --canopy-two-part: second attempt, presence field is the detection logit (no free intercept or slope)")
     ap.add_argument("--canopy-two-part", action="store_true", help="fix plan 2026-11-17 F4: separate latent fields for canopy presence (tag canp) and amount when present")
     ap.add_argument("--canopy-polygon-detection", action="store_true", help="trial: polygon-level detection intercept with unchanged positive canopy likelihood")
     ap.add_argument("--sim-null", action="store_true", help="simulate (canopy): no protection effect")
@@ -756,7 +763,7 @@ def main():
     ap.add_argument("--space-placebo-seed", type=int, default=None, help="space placebo: reference stations only, one relabelled as protected per MPA")
     ap.add_argument("--mass-scale", type=float, default=1.0, help="multiplier on the prior scale of the mass response increments")
     ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal", "gamma_floor", "lognormal_ind"], help="group mean mass distribution; gamma_floor: PISCO urchin size-floor trial")
-    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap"],
+    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ"],
                     help="experimental count observation model; hurdle_varyphi lets positive-count dispersion vary with expected count")
     ap.add_argument("--mass-link", action="store_true", help="let mean mass depend on the same-year fluctuation of the taxon's density")
     ap.add_argument("--count-ppc", type=int, default=0, help="posterior predictive draws per chain for count diagnostics")
@@ -839,7 +846,7 @@ def main():
         D.pop("cells")
     config = {g: CONFIG[g] for g in tags}
     opts = dict(curve=a.curve, lag=a.lag, beta_scale=a.beta_scale, paths=not a.no_paths, split=a.split, count_obs=a.count_obs,
-                canopy_polygon_detection=a.canopy_polygon_detection, canopy_two_part=a.canopy_two_part, warmup=a.warmup, samples=a.samples,
+                canopy_polygon_detection=a.canopy_polygon_detection, canopy_two_part=("identified" if a.canopy_identified else a.canopy_two_part), warmup=a.warmup, samples=a.samples,
                 chains=a.chains, seed=a.seed, depth=a.depth, accept=a.accept, step0=a.step0, thin=a.thin, drift=a.drift, inc_scale=a.inc_scale, cluster_drift=a.cluster_drift, station_trend=a.station_trend, pretrend=a.pretrend)
     if mass is not None:
         opts.update(mass_scale=a.mass_scale, mass_link=a.mass_link, mass_obs=a.mass_obs)

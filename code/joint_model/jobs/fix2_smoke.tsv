@@ -1,0 +1,3 @@
+ho_smoke_kelp.json	fit --taxa kelp --no-paths --count-obs hurdle_occ --curve rw --count-ppc 5 --omit-station 'LTER|ABUR' --omit-station 'LTER|GOLB' --omit-station 'LTER|IVEE' --omit-station 'LTER|MOHK' --omit-station 'LTER|AQUE' --omit-station 'LTER|NAPL' --seed 1 --cpus 1 --chains 1 --warmup 150 --samples 150 --depth 8
+tp2_smoke_fit.json	fit --taxa can --curve rw --seed 1 --cpus 1 --chains 1 --warmup 150 --samples 150 --depth 8 --canopy-two-part --canopy-identified --canopy-ppc 5
+tp2_smoke_sim.json	simulate --taxa can --curve rw --seed 201 --cpus 1 --chains 1 --warmup 150 --samples 150 --depth 8 --canopy-two-part --canopy-identified

@@ -84,7 +84,7 @@ def summaries(y, p, keep, programs):
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--taxon", required=True, choices=("lob", "shp", "kelp", "pur", "red"))
-ap.add_argument("--family", default="hurdle", choices=("hurdle", "hurdle_varyphi", "hurdle_cell", "hurdle_cell_heap"))
+ap.add_argument("--family", default="hurdle", choices=("hurdle", "hurdle_varyphi", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ"))
 ap.add_argument("--curve", default="piecewise", choices=("piecewise", "rw"))
 ap.add_argument("--uses", required=True)
 ap.add_argument("--out", required=True)
@@ -125,6 +125,9 @@ if cellfx:
     # The source draws fresh visit x zone effects from the fitted scales; the latent field without them is used,
     # so posterior cell effects (fitted to the observed counts) cannot carry protection signal into the source.
     sites.append(f"{a.taxon}:count_mean_nocell")
+occ = a.family == "hurdle_occ"
+if occ:
+    sites.append(f"{a.taxon}:count_empty_logit")
 base_kw = {**kw, "expose": True}
 actual = Predictive(model, posterior_samples=thin, return_sites=sites)(
     jax.random.PRNGKey(a.seed + 1), data2, edges, config, **base_kw)
@@ -166,6 +169,9 @@ for i in range(draws):
     q = np.minimum(nb_zero + (1 - nb_zero) * rng.random(len(mu)), np.nextafter(1.0, 0.0))
     y = np.where(rng.random(len(mu)) < p_zero, 0,
                  np.maximum(1, nbinom.ppf(q, phi, prob))).astype(int)
+    if occ:   # empty visit x zones drawn from the zeroed (or kept) latent field
+        pe = expit(np.asarray((actual if a.keep_protection else null)[f"{a.taxon}:count_empty_logit"])[i])
+        y = np.where((rng.random(len(pe)) < pe)[np.asarray(D["vz"], dtype=int)][cell], 0, y)
     if a.family == "hurdle_cell_heap":
         from run_multi import heap_round
         y = heap_round(y[None, :], np.asarray(thin[f"{a.taxon}:count_heap_logit"])[i:i + 1], p, rng)[0].astype(int)

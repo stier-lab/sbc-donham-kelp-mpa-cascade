@@ -52,9 +52,10 @@ reference-only placebos per taxon and curve, holdout seeds 101–104, kelp KFM+P
 `validation/fix_20261117/urchin_expansion_audit.json`).** Purple urchin PISCO counts of 20 or more are heaped on
 multiples of 5 (25.1% versus 20%, z = 6.7) and 10 (15.7% versus 10%, z = 10.0); KFM and LTER are not (excess ≤ 0.02).
 The rule's "supported" verdict holds for purple urchin. Red urchin does not meet the rule for PISCO (largest excess
-0.02); KFM red counts show a multiple-of-5 excess (0.058, z = 4.7) that the PISCO-only rule does not test. There is no
-excess on multiples of 2 and only a small one on 3, which an expansion factor from subsampled segments (×2 or ×3) would
-produce; heaping on 5 and 10 is the signature of rounded estimates. So the likelihood built is a rounding model, not a
+0.02); KFM red counts show excesses on multiples of 5 (0.058, z = 4.7) and 10 (0.052, z = 5.6) that the PISCO-only
+rule does not test. PISCO purple excesses on multiples of 2 (0.026) and 3 (0.038) are about half those on 5 and 10; an
+expansion factor from subsampled segments (×2 or ×3) would put the largest excess there. Heaping on 5 and 10 is the
+signature of rounded estimates. So the likelihood built is a rounding model, not a
 segment-expansion model, and the segment-record question in the draft remains open.
 
 **Urchin count likelihood, declared before any fit: `hurdle_cell_heap`.** The F1 family (hurdle with visit x zone
@@ -102,3 +103,35 @@ variants wait until the gates are read.
 
 ## Not in scope
 The five-species links model (excluded by Adrian).
+
+## Second attempts, 17 November 17:30 PST (written before any fit of them)
+
+Adrian, 17:23: "Fix everything and send off to grit." First results (`REPORT_fixes_20261117.md`): lobster passes D1
+(0 of 9) and is bounded by the singleton share at KFM and PISCO; sheephead passes D1 with no extended miss and is
+flagged by D7b; kelp fails D1 under `hurdle_cell` (4 of 6, both curves); the two-part canopy model fails C2.
+The gates are unchanged. The choices below were made from fit diagnostics only (which summaries miss, which parameter
+does not mix), not from any ten-year effect.
+
+**Kelp, attempt 2: `hurdle_occ`.** Diagnosis: under `hurdle_cell` the zero effect has a scale near 2.1 on the logit in
+both programs, yet replicates still have too few all-empty visit-zones (KFM 0.33 against 0.40) and too many zeros
+overall, and the effect on the mean makes the PISCO upper tail too long. A normal effect cannot give "wholly empty or
+ordinary". Change: the simple hurdle (D5) plus a visit x zone that is empty as a whole with probability
+logistic(e0[program] - e1 x latent log density), e0 ~ Normal(0, 3), e1 ~ half-normal(2); no continuous cell effects.
+The likelihood is the exact two-state mixture. Replicates and known-zero sources draw the empty state fresh. Batches
+(plants-only roster, both curves): predictive check, 20 label permutations and 10 reference-only placebos per curve,
+four known-zero source chains and 40 refits. The held-out score is not run for this family (it is a reported
+quantity, not a gate, and needs a conditional predictive that is not written). The remaining `hurdle_cell` kelp
+permutation and refit tasks are cancelled: that family already failed D1 for kelp. If `hurdle_occ` fails D1, kelp
+count prediction is recorded as failed after two attempts.
+
+**Canopy, attempt 2: `--canopy-two-part --canopy-identified`.** Diagnosis: the detection intercept did not mix
+(R-hat 1.07 and 1.15, about 35 effective draws); it and the detection slope are not identified against the presence
+field's own level and scale. The ten-year effects themselves mixed. Change: the presence field is the detection logit
+(no free intercept or slope); log observed pixels keep a coefficient, Normal(1, 1). Presence effects are therefore on
+the logit scale. The full canopy lists are rerun; the attempt-1 arrays still queued are cancelled because their model
+failed C2. If this fails C2, the two-part canopy model is recorded as failed after two attempts and the one-field
+canopy model of 12 November stands with its recorded C4 failure.
+
+**Not attempted again here.** Lobster's singleton-share miss (observed 0.45 and 0.46 against replicate medians 0.41
+and 0.40) has no diagnosis yet; no change is made without one. Sheephead's D7b flag is a result about the reference
+set, not a count-model misfit, and no model change is aimed at it.

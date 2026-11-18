@@ -213,7 +213,7 @@ def observe(D, state, count_obs="nb", expose=False):
         numpyro.deterministic("count_phi", ph)
     lpm = jnp.log(ph + mean)
     log_nb0 = -ph * jnp.log1p(mean / ph)
-    if count_obs in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap"):
+    if count_obs in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ"):
         # Separate the chance of an empty survey unit from the distribution of
         # positive counts. Both depend on the expected count, so zeros still
         # inform the latent abundance. This lets the positive tail have its own
@@ -242,6 +242,21 @@ def observe(D, state, count_obs="nb", expose=False):
         ll_cells = (D["cell_nzero"] * jax.nn.log_sigmoid(logit0)
                     + D["cell_npos"] * (jax.nn.log_sigmoid(-logit0) + log_nb0 - log_pos_nb)
                     + D["cell_y"] * (eta + D["log_area"] - lpm))
+        if count_obs == "hurdle_occ":
+            # Fix plan 2026-11-17 F1, second attempt for kelp: the simple hurdle (D5) plus a visit x zone that is
+            # empty as a whole with probability logistic(e0[program] - e1 * latent log density). Marginal over the
+            # two states: an all-zero visit-zone is either empty or occupied with every unit empty by the hurdle;
+            # a visit-zone with any positive count is occupied.
+            e0 = numpyro.sample("count_empty_intercept", dist.Normal(0, 3).expand([P]))
+            e1 = numpyro.sample("count_empty_slope", HN(2.0))
+            le = e0[D["vz_prog"]] - e1 * eta[D["vz_first"]]
+            if expose:
+                numpyro.deterministic("count_empty_logit", le)
+            nv = len(D["vz_prog"])
+            ll_vz = jax.ops.segment_sum(D["cell_nzero"] * jax.nn.log_sigmoid(logit0), D["vz"], num_segments=nv)
+            occ = jax.nn.log_sigmoid(-le)
+            mix = jnp.logaddexp(jax.nn.log_sigmoid(le), occ + ll_vz) - ll_vz
+            ll_cells = jnp.sum(ll_cells) + jnp.sum(jnp.where(D["vz_allzero"] > 0, mix, occ))
         if count_obs == "hurdle_cell_heap":
             # Fix plan 2026-11-17 F2: urchin counts of 20 or more are heaped on multiples of 5 and 10 (rounded
             # estimates). A share pi5 / pi10 of such counts (per program) is reported rounded to the nearest 5 / 10;
@@ -363,7 +378,7 @@ def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expos
     return inc
 
 
-def observe_canopy(D, state, expose=False, polygon_detection=False, presence_state=None):
+def observe_canopy(D, state, expose=False, polygon_detection=False, presence_state=None, identified=False):
     """Landsat canopy likelihood for one polygon-quarter given the latent log canopy density (kg wet per m2) of that
     polygon and year (region-year effect included).
 
@@ -380,8 +395,9 @@ def observe_canopy(D, state, expose=False, polygon_detection=False, presence_sta
         kq = jnp.concatenate([raw, -jnp.sum(raw, keepdims=True)])
     else:
         kq = jnp.zeros(1)
-    a = numpyro.sample("c_det0", dist.Normal(0, 5.0))
-    b = numpyro.sample("c_det_slope", HN(2.0))
+    if not (identified and presence_state is not None):
+        a = numpyro.sample("c_det0", dist.Normal(0, 5.0))
+        b = numpyro.sample("c_det_slope", HN(2.0))
     sd = numpyro.sample("c_sd", HN(1.5))
     mu = state[D["c_t"], D["c_s"]] + kq[D["c_q"]]
     if expose:
@@ -395,7 +411,14 @@ def observe_canopy(D, state, expose=False, polygon_detection=False, presence_sta
             kp = jnp.concatenate([rp, -jnp.sum(rp, keepdims=True)])
         else:
             kp = jnp.zeros(1)
-        logit = a + b * (presence_state[D["c_t"], D["c_s"]] + kp[D["c_q"]] + D["c_logpix"] - D["c_centre"])
+        if identified:
+            # second attempt (fix plan F4): a and b are not identified against the presence field's own level and
+            # scale (first attempt: c_det0 R-hat 1.07-1.15). The presence field is the logit itself; observed pixels
+            # keep a coefficient of their own.
+            cp = numpyro.sample("c_det_pix", dist.Normal(1.0, 1.0))
+            logit = presence_state[D["c_t"], D["c_s"]] + kp[D["c_q"]] + cp * (D["c_logpix"] - D["c_centre"])
+        else:
+            logit = a + b * (presence_state[D["c_t"], D["c_s"]] + kp[D["c_q"]] + D["c_logpix"] - D["c_centre"])
     if polygon_detection:
         sigma_poly = numpyro.sample("c_sigma_det_poly", HN(1.0))
         z_poly = numpyro.sample("c_z_det_poly", dist.Normal(0, 1).expand([len(D["stations"])]))
@@ -407,6 +430,7 @@ def observe_canopy(D, state, expose=False, polygon_detection=False, presence_sta
 
 
 def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, split=False, mass=None, mass_scale=1.0, mass_link=False, expose=False, mass_obs="gamma", count_obs="nb", canopy_polygon_detection=False, counterfactual_zero=False, canopy_two_part=False, **common):
+    canopy_identified = canopy_two_part == "identified"
     """data: {tag: inputs}; edges: [(target, source, link)]; config: {tag: dict(centered=, level_dev=)}.
     paths=False fits the taxa side by side with no links (must reproduce the single-taxon fits).
     split=True gives every link two coefficients instead of one:
@@ -463,7 +487,7 @@ def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, sp
                     numpyro.deterministic("E10_total", jnp.asarray(basis_row(10.0)) @ (jnp.zeros_like(Lp["inc"]) if counterfactual_zero else Lp["inc"]))
                     pres = Lp["level"] + Lp["trend"] + Fp + Lp["local"] + Lp["gam"][D["st_region"]].T
                 observe_canopy(D, d + L["local"] + L["gam"][D["st_region"]].T, expose=expose,
-                               polygon_detection=canopy_polygon_detection, presence_state=pres)
+                               polygon_detection=canopy_polygon_detection, presence_state=pres, identified=canopy_identified)
             elif D.get("canopy"):
                 observe_canopy(D, d + L["local"] + L["gam"][D["st_region"]].T, expose=expose,
                                polygon_detection=canopy_polygon_detection)

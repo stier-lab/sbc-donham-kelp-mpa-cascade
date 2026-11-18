@@ -1,0 +1,109 @@
+tp2_can_spring_rw.json	fit --taxa can --canopy-season spring --curve rw --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --canopy-two-part --canopy-identified --canopy-ppc 50
+tp2_can_spring_pw.json	fit --taxa can --canopy-season spring --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --canopy-two-part --canopy-identified --canopy-ppc 50
+tp2_can_spring_rw_s2.json	fit --taxa can --curve rw --seed 2 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --canopy-two-part --canopy-identified --canopy-ppc 50
+tp2_can_time_rw_y1990.json	fit --taxa can --placebo-year 1990 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_time_rw_y1993.json	fit --taxa can --placebo-year 1993 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_time_rw_y1996.json	fit --taxa can --placebo-year 1996 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_time_rw_y1999.json	fit --taxa can --placebo-year 1999 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_time_pw_y1990.json	fit --taxa can --placebo-year 1990 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_time_pw_y1993.json	fit --taxa can --placebo-year 1993 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_time_pw_y1996.json	fit --taxa can --placebo-year 1996 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_time_pw_y1999.json	fit --taxa can --placebo-year 1999 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k01.json	fit --taxa can --permute-seed 1 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k02.json	fit --taxa can --permute-seed 2 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k03.json	fit --taxa can --permute-seed 3 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k04.json	fit --taxa can --permute-seed 4 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k05.json	fit --taxa can --permute-seed 5 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k06.json	fit --taxa can --permute-seed 6 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k07.json	fit --taxa can --permute-seed 7 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k08.json	fit --taxa can --permute-seed 8 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k09.json	fit --taxa can --permute-seed 9 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k10.json	fit --taxa can --permute-seed 10 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k11.json	fit --taxa can --permute-seed 11 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k12.json	fit --taxa can --permute-seed 12 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k13.json	fit --taxa can --permute-seed 13 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k14.json	fit --taxa can --permute-seed 14 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k15.json	fit --taxa can --permute-seed 15 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k16.json	fit --taxa can --permute-seed 16 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k17.json	fit --taxa can --permute-seed 17 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k18.json	fit --taxa can --permute-seed 18 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k19.json	fit --taxa can --permute-seed 19 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k20.json	fit --taxa can --permute-seed 20 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k21.json	fit --taxa can --permute-seed 21 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k22.json	fit --taxa can --permute-seed 22 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k23.json	fit --taxa can --permute-seed 23 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k24.json	fit --taxa can --permute-seed 24 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k25.json	fit --taxa can --permute-seed 25 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k26.json	fit --taxa can --permute-seed 26 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k27.json	fit --taxa can --permute-seed 27 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k28.json	fit --taxa can --permute-seed 28 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k29.json	fit --taxa can --permute-seed 29 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k30.json	fit --taxa can --permute-seed 30 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k31.json	fit --taxa can --permute-seed 31 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k32.json	fit --taxa can --permute-seed 32 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k33.json	fit --taxa can --permute-seed 33 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k34.json	fit --taxa can --permute-seed 34 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k35.json	fit --taxa can --permute-seed 35 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k36.json	fit --taxa can --permute-seed 36 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k37.json	fit --taxa can --permute-seed 37 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k38.json	fit --taxa can --permute-seed 38 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k39.json	fit --taxa can --permute-seed 39 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_rw_k40.json	fit --taxa can --permute-seed 40 --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k01.json	fit --taxa can --permute-seed 1 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k02.json	fit --taxa can --permute-seed 2 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k03.json	fit --taxa can --permute-seed 3 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k04.json	fit --taxa can --permute-seed 4 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k05.json	fit --taxa can --permute-seed 5 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k06.json	fit --taxa can --permute-seed 6 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k07.json	fit --taxa can --permute-seed 7 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k08.json	fit --taxa can --permute-seed 8 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k09.json	fit --taxa can --permute-seed 9 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k10.json	fit --taxa can --permute-seed 10 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k11.json	fit --taxa can --permute-seed 11 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k12.json	fit --taxa can --permute-seed 12 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k13.json	fit --taxa can --permute-seed 13 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k14.json	fit --taxa can --permute-seed 14 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k15.json	fit --taxa can --permute-seed 15 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k16.json	fit --taxa can --permute-seed 16 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k17.json	fit --taxa can --permute-seed 17 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k18.json	fit --taxa can --permute-seed 18 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k19.json	fit --taxa can --permute-seed 19 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k20.json	fit --taxa can --permute-seed 20 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k21.json	fit --taxa can --permute-seed 21 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k22.json	fit --taxa can --permute-seed 22 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k23.json	fit --taxa can --permute-seed 23 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k24.json	fit --taxa can --permute-seed 24 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k25.json	fit --taxa can --permute-seed 25 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k26.json	fit --taxa can --permute-seed 26 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k27.json	fit --taxa can --permute-seed 27 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k28.json	fit --taxa can --permute-seed 28 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k29.json	fit --taxa can --permute-seed 29 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k30.json	fit --taxa can --permute-seed 30 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k31.json	fit --taxa can --permute-seed 31 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k32.json	fit --taxa can --permute-seed 32 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k33.json	fit --taxa can --permute-seed 33 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k34.json	fit --taxa can --permute-seed 34 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k35.json	fit --taxa can --permute-seed 35 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k36.json	fit --taxa can --permute-seed 36 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k37.json	fit --taxa can --permute-seed 37 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k38.json	fit --taxa can --permute-seed 38 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k39.json	fit --taxa can --permute-seed 39 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_perm_pw_k40.json	fit --taxa can --permute-seed 40 --curve piecewise --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_00.json	fit --taxa can --omit-mpa 'Abalone Cove SMCA' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_01.json	fit --taxa can --omit-mpa 'Cabrillo SMR' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_02.json	fit --taxa can --omit-mpa 'Campus Point SMCA' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_03.json	fit --taxa can --omit-mpa 'Carrington Pt SMR' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_04.json	fit --taxa can --omit-mpa 'Farnsworth Onshore SMCA' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_05.json	fit --taxa can --omit-mpa 'Gull Island SMR' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_06.json	fit --taxa can --omit-mpa 'Harris Point SMR' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_07.json	fit --taxa can --omit-mpa 'Judith Rk SMR' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_08.json	fit --taxa can --omit-mpa 'Naples SMCA' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_09.json	fit --taxa can --omit-mpa 'Point Conception SMR' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_10.json	fit --taxa can --omit-mpa 'Point Dume SMCA' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_11.json	fit --taxa can --omit-mpa 'Point Dume SMR' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_12.json	fit --taxa can --omit-mpa 'Point Vicente SMCA' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_13.json	fit --taxa can --omit-mpa 'Santa Barbara Island SMR' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_14.json	fit --taxa can --omit-mpa 'Skunk Pt SMR' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_15.json	fit --taxa can --omit-mpa 'South La Jolla SMR' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_16.json	fit --taxa can --omit-mpa 'South Point SMR' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified
+tp2_can_loo_17.json	fit --taxa can --omit-mpa 'Swamis SMCA' --curve rw --seed 1 --cpus 4 --chains 4 --warmup 1500 --samples 3000 --thin 2 --canopy-two-part --canopy-identified

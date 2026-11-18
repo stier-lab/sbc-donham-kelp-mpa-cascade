@@ -173,3 +173,16 @@ for n, a in c_lines("c_fit"):
 crows += [("tp_" + n, a + TP) for src in ("c_perm", "c_loo") for n, a in c_lines(src)]
 write("fix_tp_real", crows)
 write("fix_tp_sim", [("tp_" + n, a + TP) for n, a in c_lines("c_sim")])
+
+# ---- Second attempts (plan section "Second attempts"): kelp hurdle_occ, canopy identified two-part ----
+SNAP2 = "/home/hpc-scratch/astier/mpa-fix2-20261117"
+for src, dst in (("fix_hc_ppc", "fix_ho_ppc"), ("fix_hc_permute", "fix_ho_permute"), ("fix_hc_placebo", "fix_ho_placebo"),
+                 ("fix_hc_null_source", "fix_ho_null_source"), ("fix_hc_null_refit", "fix_ho_null_refit")):
+    rows = []
+    for n, a in lines(src, lambda a: "--taxa kelp" in a or "--taxon kelp" in a):
+        a = a.replace("hurdle_cell", "hurdle_occ").replace(f"{SNAP}/out/fix_hc_null_source/hc_", f"{SNAP2}/out/fix_ho_null_source/ho_")
+        assert "LTER|NAPL" in a and "hurdle_occ" in a and SNAP + "/" not in a, a
+        rows.append(("ho_" + n[3:], a))
+    write(dst, rows)
+for src, dst in (("fix_tp_real", "fix_tp2_real"), ("fix_tp_sim", "fix_tp2_sim")):
+    write(dst, [("tp2_" + n[3:], a.replace("--canopy-two-part", "--canopy-two-part --canopy-identified")) for n, a in c_lines(src)])

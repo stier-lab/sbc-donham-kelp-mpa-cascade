@@ -132,6 +132,8 @@ def attach_counts(D, y):
              uniq_cell_y=uc[:, 0].astype(float), uniq_cell_ix=uc[:, 1].astype(int),
              uniq_cell_mult=cell_mult.astype(float), logcount_center=count_center,
              prog_units=np.bincount(D["unit_prog"], minlength=len(D["programs"])).astype(float))
+    if "vz" in D:   # visit x zones with no positive count (count_obs="hurdle_occ")
+        D["vz_allzero"] = (np.bincount(np.asarray(D["vz"]), weights=D["cell_npos"], minlength=len(D["vz_prog"])) == 0).astype(float)
     # Units that can be rounded under count_obs="hurdle_cell_heap" (fix plan 2026-11-17 F2): counts of HEAP_MIN or more.
     h = np.flatnonzero(y >= HEAP_MIN)
     D.update(heap_y=y[h].astype(float), heap_cell=np.asarray(D["unit_cell"])[h].astype(int),

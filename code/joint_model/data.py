@@ -180,7 +180,8 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
         prot=(cells.status == "mpa").values.astype(float), age=age,
         mpa_ba=np.array([ba[m] for m in mpas]), mpa_T=np.array([int(cells[cells.MPA == m]["T"].iloc[0]) for m in mpas]),
         visit_prog=np.array([p_ix[v.split("|")[0]] for v in visits]),
-        vz=cells.vz.values.astype(int), vz_prog=np.asarray(vz_prog, dtype=int), n_vz=int(cells.vz.max() + 1),
+        vz=cells.vz.values.astype(int), vz_prog=np.asarray(vz_prog, dtype=int),
+        vz_first=cells.reset_index(drop=True).groupby("vz").head(1).sort_values("vz").index.values.astype(int), n_vz=int(cells.vz.max() + 1),
         log_mean_density=float(np.log(cells.y.sum() / cells.area.sum())),
         cells=cells[["station", "year", "date", "zone", "y", "area", "n", "MPA", "status", "Source", "T"]],
     )

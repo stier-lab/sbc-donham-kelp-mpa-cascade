@@ -149,6 +149,8 @@ def density(family, prefix, taxa, batches, kl=None):
 density("F1 hurdle_cell", "hc", ("lob", "shp", "kelp"),
         dict(ppc="fix_hc_ppc", hold="fix_hc_holdout", perm="fix_hc_permute", plac="fix_hc_placebo",
              nref="fix_hc_null_refit", kref="fix_hc_known_refit"))
+density("F1 attempt 2: hurdle_occ (kelp)", "ho", ("kelp",),
+        dict(ppc="fix_ho_ppc", hold="none", perm="fix_ho_permute", plac="fix_ho_placebo", nref="fix_ho_null_refit"))
 hh_main = load("fix_hh_main")
 density("F2 hurdle_cell_heap", "hh", ("pur", "red"),
         dict(ppc="fix_hh_main", hold="fix_hh_main", perm="fix_hh_permute", plac="fix_hh_placebo",
@@ -248,48 +250,50 @@ if M7:
         f"{o} of {n} statistics outside (rule <= 10%), {c} contrast statistics outside (rule 0)")
 
 # ---- F4 canopy two-part: C2-C7 for each part -------------------------------------------------------------------
-T = load("fix_tp_real"); TS = load("fix_tp_sim")
-for g in ("can", "canp"):
-    for curve, c in CURVES:
-        r = T.get(f"tp_can_spring_{c}")
-        if r is None:
-            add("F4 two-part canopy", g, curve, "C2 convergence", "INCOMPLETE", "not returned"); continue
-        m, lo, hi = e10(r, g)
-        add("F4 two-part canopy", g, curve, "C2 convergence", "PASS" if strict(r) else "FAIL", f"{r['worst_rhat']:.3f}/{r['min_neff']:.0f}/{r['divergences']}")
-        add("F4 two-part canopy", g, curve, "E10", "REPORTED", f"{m:+.3f} [{lo:+.3f}, {hi:+.3f}]")
-        pe = [e10(x, g) for k, x in T.items() if k.startswith(f"tp_can_perm_{c}_") and numerical(x)]
-        if len(pe) >= 30:
-            mm_ = np.array([p_[0] for p_ in pe]); sd = mm_.std(ddof=1); cz = np.mean([p_[1] <= 0 <= p_[2] for p_ in pe])
-            at = int((mm_ >= m).sum()) if m > 0 else int((mm_ <= m).sum())
-            add("F4 two-part canopy", g, curve, "C4 shuffles R1a bias", "PASS" if abs(mm_.mean()) <= 2 * sd / len(mm_) ** .5 else "FAIL", f"mean {mm_.mean():+.3f}, SD {sd:.3f}, n {len(mm_)}")
-            add("F4 two-part canopy", g, curve, "C4 shuffles R1b calibration", "PASS" if .80 <= cz <= .97 else "FAIL", f"{cz:.0%} of intervals cover zero; randomization p {(at + 1) / (len(mm_) + 1):.3f}")
-        else:
-            add("F4 two-part canopy", g, curve, "C4 shuffles", "INCOMPLETE", f"{len(pe)} usable")
-        tp = [T.get(f"tp_can_time_{c}_y{y}") for y in (1990, 1993, 1996, 1999)]
-        if all(tp):
-            n0 = sum(e10(x, g)[1] <= 0 <= e10(x, g)[2] for x in tp)
-            add("F4 two-part canopy", g, curve, "C5 time placebo", "PASS" if n0 >= 3 else "FAIL", f"{n0} of 4 cover zero")
-    s2, s1 = T.get("tp_can_spring_rw_s2"), T.get("tp_can_spring_rw")
-    if s1 and s2:
-        dd = abs(e10(s1, g)[0] - e10(s2, g)[0]); add("F4 two-part canopy", g, "rw", "C6 seeds", "PASS" if dd < .05 else "FAIL", f"{dd:.3f}")
-    for sc in ("std", "null"):
-        rr = [x for k, x in TS.items() if k.startswith(f"tp_can_sim_{sc}_")]
-        if len(rr) >= 20:
-            tr = [x["truth"][g]["E10_total"] for x in rr]
-            cov = sum(e10(x, g)[1] <= t <= e10(x, g)[2] for x, t in zip(rr, tr)); exz = sum(e10(x, g)[1] > 0 or e10(x, g)[2] < 0 for x in rr)
-            ok = cov >= 16 if sc == "std" else exz <= 4
-            add("F4 two-part canopy", g, "rw", f"C3 calibration {sc}", "PASS" if ok else "FAIL", f"cover truth {cov}/20; exclude zero {exz}/20")
-        else:
-            add("F4 two-part canopy", g, "rw", f"C3 calibration {sc}", "INCOMPLETE", f"{len(rr)} of 20")
-    loo = [x for k, x in T.items() if k.startswith("tp_can_loo_")]
-    if loo and s1:
-        m, lo, hi = e10(s1, g); clear = lo > 0 or hi < 0
-        sh = [e10(x, g)[0] - m for x in loo]; rev = clear and any(np.sign(e10(x, g)[0]) != np.sign(m) for x in loo)
-        add("F4 two-part canopy", g, "rw", "C7 leave one MPA out", "FAIL" if rev else "PASS", f"{len(loo)} runs, largest shift {max(sh, key=abs):+.2f}")
-    r = T.get("tp_can_spring_rw")
-    if r and "canopy_ppc" in r and g == "can":
-        st = r["canopy_ppc"]["can"]; outs = [k for k, v in st.items() if outside(v)]
-        add("F4 two-part canopy", "can", "rw", "C9 predictive (absence and positive)", "REPORTED", f"{len(outs)} of {len(st)} outside: {', '.join(outs[:12]) or 'none'}")
+for FAMC, PX, br, bs in (("F4 two-part canopy", "tp", "fix_tp_real", "fix_tp_sim"),
+                         ("F4 attempt 2: identified two-part canopy", "tp2", "fix_tp2_real", "fix_tp2_sim")):
+    T = load(br); TS = load(bs)
+    for g in ("can", "canp"):
+        for curve, c in CURVES:
+            r = T.get(f"{PX}_can_spring_{c}")
+            if r is None:
+                add(FAMC, g, curve, "C2 convergence", "INCOMPLETE", "not returned"); continue
+            m, lo, hi = e10(r, g)
+            add(FAMC, g, curve, "C2 convergence", "PASS" if strict(r) else "FAIL", f"{r['worst_rhat']:.3f}/{r['min_neff']:.0f}/{r['divergences']}")
+            add(FAMC, g, curve, "E10", "REPORTED", f"{m:+.3f} [{lo:+.3f}, {hi:+.3f}]")
+            pe = [e10(x, g) for k, x in T.items() if k.startswith(f"{PX}_can_perm_{c}_") and numerical(x)]
+            if len(pe) >= 30:
+                mm_ = np.array([p_[0] for p_ in pe]); sd = mm_.std(ddof=1); cz = np.mean([p_[1] <= 0 <= p_[2] for p_ in pe])
+                at = int((mm_ >= m).sum()) if m > 0 else int((mm_ <= m).sum())
+                add(FAMC, g, curve, "C4 shuffles R1a bias", "PASS" if abs(mm_.mean()) <= 2 * sd / len(mm_) ** .5 else "FAIL", f"mean {mm_.mean():+.3f}, SD {sd:.3f}, n {len(mm_)}")
+                add(FAMC, g, curve, "C4 shuffles R1b calibration", "PASS" if .80 <= cz <= .97 else "FAIL", f"{cz:.0%} of intervals cover zero; randomization p {(at + 1) / (len(mm_) + 1):.3f}")
+            else:
+                add(FAMC, g, curve, "C4 shuffles", "INCOMPLETE", f"{len(pe)} usable")
+            tp = [T.get(f"{PX}_can_time_{c}_y{y}") for y in (1990, 1993, 1996, 1999)]
+            if all(tp):
+                n0 = sum(e10(x, g)[1] <= 0 <= e10(x, g)[2] for x in tp)
+                add(FAMC, g, curve, "C5 time placebo", "PASS" if n0 >= 3 else "FAIL", f"{n0} of 4 cover zero")
+        s2, s1 = T.get(f"{PX}_can_spring_rw_s2"), T.get(f"{PX}_can_spring_rw")
+        if s1 and s2:
+            dd = abs(e10(s1, g)[0] - e10(s2, g)[0]); add(FAMC, g, "rw", "C6 seeds", "PASS" if dd < .05 else "FAIL", f"{dd:.3f}")
+        for sc in ("std", "null"):
+            rr = [x for k, x in TS.items() if k.startswith(f"{PX}_can_sim_{sc}_")]
+            if len(rr) >= 20:
+                tr = [x["truth"][g]["E10_total"] for x in rr]
+                cov = sum(e10(x, g)[1] <= t <= e10(x, g)[2] for x, t in zip(rr, tr)); exz = sum(e10(x, g)[1] > 0 or e10(x, g)[2] < 0 for x in rr)
+                ok = cov >= 16 if sc == "std" else exz <= 4
+                add(FAMC, g, "rw", f"C3 calibration {sc}", "PASS" if ok else "FAIL", f"cover truth {cov}/20; exclude zero {exz}/20")
+            else:
+                add(FAMC, g, "rw", f"C3 calibration {sc}", "INCOMPLETE", f"{len(rr)} of 20")
+        loo = [x for k, x in T.items() if k.startswith(f"{PX}_can_loo_")]
+        if loo and s1:
+            m, lo, hi = e10(s1, g); clear = lo > 0 or hi < 0
+            sh = [e10(x, g)[0] - m for x in loo]; rev = clear and any(np.sign(e10(x, g)[0]) != np.sign(m) for x in loo)
+            add(FAMC, g, "rw", "C7 leave one MPA out", "FAIL" if rev else "PASS", f"{len(loo)} runs, largest shift {max(sh, key=abs):+.2f}")
+        r = T.get(f"{PX}_can_spring_rw")
+        if r and "canopy_ppc" in r and g == "can":
+            st = r["canopy_ppc"]["can"]; outs = [k for k, v in st.items() if outside(v)]
+            add(FAMC, "can", "rw", "C9 predictive (absence and positive)", "REPORTED", f"{len(outs)} of {len(st)} outside: {', '.join(outs[:12]) or 'none'}")
 
 df = pd.DataFrame(rows)
 V.mkdir(parents=True, exist_ok=True)

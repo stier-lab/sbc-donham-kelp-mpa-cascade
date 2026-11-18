@@ -160,3 +160,25 @@ mu4 = np.asarray(tr4["count_mean"]["value"]); ph4 = 1.0 / np.clip(np.asarray(pa4
 corr = float(heap_correction(D4["heap_y"], mu4[D4["heap_cell"]], ph4[0] * np.ones(len(h4)), pi4[D4["heap_prog"]], D4["heap_m5"], D4["heap_m10"]))
 assert abs(with_heap - (without + prior + corr)) < 1e-4, (with_heap, without, prior, corr)
 print("observe() with heaping = cell-effect hurdle + prior + correction")
+
+# Empty visit x zones (count_obs="hurdle_occ", fix plan F1 second attempt for kelp), against a direct calculation.
+y5 = np.array([0, 0, 0, 0, 3, 0]); cell5 = np.array([0, 0, 1, 1, 2, 2])     # vz 0 = cells 0,1 (all zero); vz 1 = cell 2
+D5 = dict(D3, vz=np.array([0, 0, 1]), vz_prog=np.array([0, 0]), vz_first=np.array([0, 2]))
+D5.update(cell_nzero=np.bincount(cell5, weights=y5 == 0), cell_npos=np.bincount(cell5, weights=y5 > 0), cell_y=np.bincount(cell5, weights=y5))
+uq5, mult5 = np.unique(np.stack([y5, prog3], 1), axis=0, return_counts=True)
+D5.update(uniq_y=uq5[:, 0].astype(float), uniq_prog=uq5[:, 1], uniq_mult=mult5.astype(float), vz_allzero=np.array([1.0, 0.0]))
+kw5 = dict(count_obs="hurdle_occ", expose=True)
+tr5 = trace(seed(observe, jax.random.PRNGKey(11))).get_trace(D5, state, **kw5)
+pa5 = {k: v["value"] for k, v in tr5.items() if v["type"] == "sample" and k != "y"}
+full5 = float(log_density(observe, (D5, state), kw5, pa5)[0])
+pr5 = sum(float(tr5[k]["fn"].log_prob(pa5[k]).sum()) for k in pa5)
+mu5 = np.asarray(tr5["count_mean"]["value"])[cell5]; le5 = np.asarray(tr5["count_empty_logit"]["value"])
+ph5 = 1.0 / np.clip(np.asarray(pa5["inv_sqrt_phi"])[0], 1e-4, None) ** 2
+p05 = expit(np.asarray(pa5["count_zero_intercept"])[0] - float(pa5["count_zero_slope"]) * np.log1p(mu5))
+unit = np.where(y5 == 0, p05, (1 - p05) * nbinom.pmf(y5, ph5, ph5 / (ph5 + mu5)) / (1 - nbinom.pmf(0, ph5, ph5 / (ph5 + mu5))))
+pe5 = expit(le5); vzu = np.array([0, 0, 0, 0, 1, 1])
+direct5 = np.log(pe5[0] + (1 - pe5[0]) * unit[vzu == 0].prod()) + np.log((1 - pe5[1]) * unit[vzu == 1].prod())
+# the model omits the constant -gammaln(y+1) of the NB pmf
+print("empty visit-zone hurdle", full5 - pr5, direct5 + gammaln(y5 + 1).sum())
+assert abs((full5 - pr5) - (direct5 + gammaln(y5 + 1).sum())) < 1e-4
+print("empty visit-zone mixture matches a direct calculation")
