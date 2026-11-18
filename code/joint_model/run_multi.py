@@ -351,7 +351,7 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
     sites = [f"{g}:count_mean" for g in tags]
     if kw.get("count_obs") == "hurdle_varyphi":
         sites += [f"{g}:count_phi" for g in tags]
-    cellfx = kw.get("count_obs") in ("hurdle_cell", "hurdle_cell_heap")
+    cellfx = kw.get("count_obs") in ("hurdle_cell", "hurdle_cell_heap", "hurdle_cell_varyphi")
     if cellfx:
         sites += [f"{g}:count_mean_nocell" for g in tags]
     occ = kw.get("count_obs") == "hurdle_occ"
@@ -380,13 +380,18 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
             cell0 = (s0c * z0c)[:, vz][:, c]
         else:
             mu = np.asarray(pred[f"{g}:count_mean"])[:, c]
-        if kw.get("count_obs") == "hurdle_varyphi":
+        if kw.get("count_obs") == "hurdle_cell_varyphi":
+            # dispersion follows the replicate's own expected count (cell effects are redrawn), as in observe()
+            inv = np.asarray(thin[f"{g}:inv_sqrt_phi"]); sl = np.asarray(thin[f"{g}:count_phi_slope"])
+            cen = np.asarray(D["logcount_center"])[p]
+            phi = (1.0 / np.clip(inv[:, p], 1e-4, None) ** 2) * np.exp(np.clip(sl[:, p] * (np.log1p(mu) - cen[None, :]), -8, 8))
+        elif kw.get("count_obs") == "hurdle_varyphi":
             phi = np.asarray(pred[f"{g}:count_phi"])[:, c]
         else:
             inv = np.asarray(thin[f"{g}:inv_sqrt_phi"])
             phi = 1.0 / np.clip(inv[:, p], 1e-4, None) ** 2
         prob = phi / (phi + mu)
-        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ"):
+        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi"):
             a = np.asarray(thin[f"{g}:count_zero_intercept"])
             b = np.asarray(thin[f"{g}:count_zero_slope"])
             logit0 = a[:, p] - b[:, None] * np.log1p(mu)
@@ -763,7 +768,7 @@ def main():
     ap.add_argument("--space-placebo-seed", type=int, default=None, help="space placebo: reference stations only, one relabelled as protected per MPA")
     ap.add_argument("--mass-scale", type=float, default=1.0, help="multiplier on the prior scale of the mass response increments")
     ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal", "gamma_floor", "lognormal_ind"], help="group mean mass distribution; gamma_floor: PISCO urchin size-floor trial")
-    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ"],
+    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi"],
                     help="experimental count observation model; hurdle_varyphi lets positive-count dispersion vary with expected count")
     ap.add_argument("--mass-link", action="store_true", help="let mean mass depend on the same-year fluctuation of the taxon's density")
     ap.add_argument("--count-ppc", type=int, default=0, help="posterior predictive draws per chain for count diagnostics")

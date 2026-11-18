@@ -186,3 +186,15 @@ for src, dst in (("fix_hc_ppc", "fix_ho_ppc"), ("fix_hc_permute", "fix_ho_permut
     write(dst, rows)
 for src, dst in (("fix_tp_real", "fix_tp2_real"), ("fix_tp_sim", "fix_tp2_sim")):
     write(dst, [("tp2_" + n[3:], a.replace("--canopy-two-part", "--canopy-two-part --canopy-identified")) for n, a in c_lines(src)])
+
+# ---- Lobster attempt 2: hurdle_cell_varyphi (plan section "Overnight work") ----
+SNAP3 = "/home/hpc-scratch/astier/mpa-fix3-20261117"
+for src in ("ppc", "permute", "placebo", "null_source", "null_refit", "known_source", "known_refit"):
+    rows = []
+    for n, a in lines(f"fix_hc_{src}", lambda a: "--taxa lob" in a or "--taxon lob" in a):
+        a = a.replace("hurdle_cell", "hurdle_cell_varyphi")
+        for k in ("null", "known"):
+            a = a.replace(f"{SNAP}/out/fix_hc_{k}_source/hc_", f"{SNAP3}/out/fix_hv_{k}_source/hv_")
+        assert SNAP + "/" not in a and "hurdle_cell_varyphi" in a, a
+        rows.append(("hv_" + n[3:], a))
+    write(f"fix_hv_{src}", rows)

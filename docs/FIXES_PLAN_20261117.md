@@ -141,3 +141,22 @@ set, not a count-model misfit, and no model change is aimed at it.
 parameters `c_det_pix` and the presence process scale). Same model, same priors, same gate: the three main fits are
 rerun with warmup 6000 and 12000 draws (`jobs/fix_tp2_long.tsv`). This is a sampler setting, not a third model. If the
 longer chains still miss C2, the two-part canopy model is recorded as failed.
+
+## Overnight work, 17 November 19:45 PST (Adrian: "Work overnight to make this perfect, doesn't stop for permissions")
+
+Read as: keep fixing and running without asking, inside the standing holds (no push, email or publication; paper,
+figures and `code/R/` untouched; no gate loosened; nothing chosen by an effect's size or sign).
+
+**Lobster, attempt 2: `hurdle_cell_varyphi`** (written before any fit). Diagnosis from fits on disk: the singleton
+share is missed by the same amount under every hurdle family tried (simple, visit-zero, cell: replicate median 0.40
+to 0.41 against 0.45 at KFM and 0.46 at PISCO), while the negative binomial overshoots it (0.52). So the miss belongs
+to the positive part: one dispersion per program has to fit both the many counts of one or two and the upper tail.
+Change: `hurdle_cell` with the dispersion allowed to change with the expected count (the slope already coded for
+`hurdle_varyphi`, Normal(0, 0.5) per program). Replicates recompute the dispersion from each replicate's own expected
+count. Staging, fixed now: the two predictive-check fits run first; the label permutations, placebos, known-zero and
+known-effect sources and refits are submitted only if the family passes D1 and has no summary missed under both
+curves. If it does not, lobster stays on `hurdle_cell` (D1 pass, bounded on the singleton share) and the miss is
+recorded as not removed after two attempts. Sheephead is not refit: it has no missed summary.
+
+**Kelp.** `hurdle_occ` passes D1; the two PISCO summaries still missed under both curves (singleton share, positive
+median) bound it under D9. The same dispersion change is tried for kelp only if it clears lobster's singleton miss.

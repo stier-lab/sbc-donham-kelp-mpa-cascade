@@ -182,3 +182,21 @@ direct5 = np.log(pe5[0] + (1 - pe5[0]) * unit[vzu == 0].prod()) + np.log((1 - pe
 print("empty visit-zone hurdle", full5 - pr5, direct5 + gammaln(y5 + 1).sum())
 assert abs((full5 - pr5) - (direct5 + gammaln(y5 + 1).sum())) < 1e-4
 print("empty visit-zone mixture matches a direct calculation")
+
+# Cell effects with dispersion that follows the expected count (count_obs="hurdle_cell_varyphi", lobster second attempt).
+uc6, m6 = np.unique(np.stack([y, cell], 1), axis=0, return_counts=True)
+D6 = dict(D3, uniq_cell_y=uc6[:, 0].astype(float), uniq_cell_ix=uc6[:, 1].astype(int), uniq_cell_mult=m6.astype(float),
+          logcount_center=np.array([0.7, 0.0]))
+kw6 = dict(count_obs="hurdle_cell_varyphi", expose=True)
+tr6 = trace(seed(observe, jax.random.PRNGKey(21))).get_trace(D6, state, **kw6)
+pa6 = {k: v["value"] for k, v in tr6.items() if v["type"] == "sample" and k != "y"}
+full6 = float(log_density(observe, (D6, state), kw6, pa6)[0])
+pr6 = sum(float(tr6[k]["fn"].log_prob(pa6[k]).sum()) for k in pa6)
+mu6 = np.asarray(tr6["count_mean"]["value"]); lg6 = np.asarray(tr6["count_logit0"]["value"])
+ph6 = (1.0 / np.clip(np.asarray(pa6["inv_sqrt_phi"])[0], 1e-4, None) ** 2) * np.exp(np.clip(np.asarray(pa6["count_phi_slope"])[0] * (np.log1p(mu6) - 0.7), -8, 8))
+assert np.allclose(np.asarray(tr6["count_phi"]["value"]), ph6, rtol=1e-5)
+m_, f_, p0_ = mu6[cell], ph6[cell], expit(lg6[cell]); q_ = f_ / (f_ + m_)
+ind6 = np.where(y == 0, np.log(p0_), np.log1p(-p0_) + nbinom.logpmf(y, f_, q_) - np.log1p(-nbinom.pmf(0, f_, q_))) + gammaln(y + 1)
+print("cell + varying dispersion", full6 - pr6, ind6.sum())
+assert abs((full6 - pr6) - ind6.sum()) < 2e-5 * abs(ind6.sum())
+print("cell-effect hurdle with varying dispersion matches an independent calculation")

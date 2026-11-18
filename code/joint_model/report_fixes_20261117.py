@@ -151,6 +151,8 @@ density("F1 hurdle_cell", "hc", ("lob", "shp", "kelp"),
              nref="fix_hc_null_refit", kref="fix_hc_known_refit"))
 density("F1 attempt 2: hurdle_occ (kelp)", "ho", ("kelp",),
         dict(ppc="fix_ho_ppc", hold="none", perm="fix_ho_permute", plac="fix_ho_placebo", nref="fix_ho_null_refit"))
+density("F1 attempt 2: hurdle_cell_varyphi (lobster)", "hv", ("lob",),
+        dict(ppc="fix_hv_ppc", hold="none", perm="fix_hv_permute", plac="fix_hv_placebo", nref="fix_hv_null_refit", kref="fix_hv_known_refit"))
 hh_main = load("fix_hh_main")
 density("F2 hurdle_cell_heap", "hh", ("pur", "red"),
         dict(ppc="fix_hh_main", hold="fix_hh_main", perm="fix_hh_permute", plac="fix_hh_placebo",
@@ -251,7 +253,8 @@ if M7:
 
 # ---- F4 canopy two-part: C2-C7 for each part -------------------------------------------------------------------
 for FAMC, PX, br, bs in (("F4 two-part canopy", "tp", "fix_tp_real", "fix_tp_sim"),
-                         ("F4 attempt 2: identified two-part canopy", "tp2", "fix_tp2_real", "fix_tp2_sim")):
+                         ("F4 attempt 2: identified two-part canopy", "tp2", "fix_tp2_real", "fix_tp2_sim"),
+                         ("F4 attempt 2, longer chains (C2 and C6 only; other checks are in the block above)", "tp2long", "fix_tp2_long", "none")):
     T = load(br); TS = load(bs)
     for g in ("can", "canp"):
         for curve, c in CURVES:

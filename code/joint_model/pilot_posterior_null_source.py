@@ -84,7 +84,7 @@ def summaries(y, p, keep, programs):
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--taxon", required=True, choices=("lob", "shp", "kelp", "pur", "red"))
-ap.add_argument("--family", default="hurdle", choices=("hurdle", "hurdle_varyphi", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ"))
+ap.add_argument("--family", default="hurdle", choices=("hurdle", "hurdle_varyphi", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi"))
 ap.add_argument("--curve", default="piecewise", choices=("piecewise", "rw"))
 ap.add_argument("--uses", required=True)
 ap.add_argument("--out", required=True)
@@ -120,7 +120,7 @@ thin = {k: v[index] for k, v in posterior.items()}
 sites = [f"{a.taxon}:count_mean"]
 if a.family == "hurdle_varyphi":
     sites.append(f"{a.taxon}:count_phi")
-cellfx = a.family in ("hurdle_cell", "hurdle_cell_heap")
+cellfx = a.family in ("hurdle_cell", "hurdle_cell_heap", "hurdle_cell_varyphi")
 if cellfx:
     # The source draws fresh visit x zone effects from the fitted scales; the latent field without them is used,
     # so posterior cell effects (fitted to the observed counts) cannot carry protection signal into the source.
@@ -157,7 +157,10 @@ for i in range(draws):
         s0c = np.asarray(thin[f"{a.taxon}:sigma_cell_zero"])[i][vzp]
         mu = mu * np.exp(sc * rng.standard_normal(len(vzp)))[vz][cell]
         zero_shift = (s0c * rng.standard_normal(len(vzp)))[vz][cell]
-    if a.family == "hurdle_varyphi":
+    if a.family == "hurdle_cell_varyphi":
+        cen = np.asarray(D["logcount_center"])[p]; sl = np.asarray(thin[f"{a.taxon}:count_phi_slope"])[i][p]
+        phi = (1 / np.clip(np.asarray(thin[f"{a.taxon}:inv_sqrt_phi"])[i, p], 1e-4, None) ** 2) * np.exp(np.clip(sl * (np.log1p(mu) - cen), -8, 8))
+    elif a.family == "hurdle_varyphi":
         phi = np.asarray(null[f"{a.taxon}:count_phi"])[i, cell]
     else:
         phi = 1 / np.clip(np.asarray(thin[f"{a.taxon}:inv_sqrt_phi"])[i, p], 1e-4, None) ** 2
