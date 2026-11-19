@@ -25,6 +25,10 @@ NAME = {"lob": "Spiny lobster", "shp": "California sheephead", "kelp": "Giant ke
 
 def load(batch):
     out = {}
+    if "+" in batch:     # "a+b": later batches override earlier ones (purple attempt-1 72 h backups, 18 Nov)
+        for b in batch.split("+"):
+            out.update(load(b))
+        return out
     for p in sorted(glob.glob(str(V / batch / "*.json"))):
         try:
             out[Path(p).stem] = json.loads(Path(p).read_text())
@@ -158,10 +162,14 @@ density("F1 attempt 2: hurdle_occ (kelp)", "ho", ("kelp",),
         dict(ppc="fix_ho_ppc", hold="none", perm="fix_ho_permute", plac="fix_ho_placebo", nref="fix_ho_null_refit"))
 density("F1 attempt 2: hurdle_cell_varyphi (lobster)", "hv", ("lob",),
         dict(ppc="fix_hv_ppc", hold="none", perm="fix_hv_permute", plac="fix_hv_placebo", nref="fix_hv_null_refit", kref="fix_hv_known_refit"))
-hh_main = load("fix_hh_main")
+hh_main = load("fix_hh_main+fix_hh_main_backup")
 density("F2 hurdle_cell_heap", "hh", ("pur", "red"),
-        dict(ppc="fix_hh_main", hold="fix_hh_main", perm="fix_hh_permute", plac="fix_hh_placebo",
+        dict(ppc="fix_hh_main+fix_hh_main_backup", hold="fix_hh_main", perm="fix_hh_permute", plac="fix_hh_placebo",
              nref="fix_hh_null_refit"), kl=hh_main)
+oh_ppc = load("fix_oh_ppc")
+density("F2 attempt 2: hurdle_occ_heap", "oh", ("pur", "red"),
+        dict(ppc="fix_oh_ppc", hold="none", perm="fix_oh_permute", plac="fix_oh_placebo",
+             nref="fix_oh_null_refit"), kl=oh_ppc)
 
 # ---- F3 mass: M1-M9 with the 12 Nov rules -----------------------------------------------------------------------
 F = load("fix_ln_real"); S = load("fix_ln_sim")

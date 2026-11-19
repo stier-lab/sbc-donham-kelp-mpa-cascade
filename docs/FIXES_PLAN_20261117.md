@@ -278,3 +278,7 @@ individual rows), or the 12 Nov group-mean lognormal (fits arithmetic means dire
 small-group lower tail).
 
 Diagnostic refit is GRIT job 1254837 (code from mpa-joint, data from the mpa-fix-ln-20261117 snapshot: mpa-joint/data/mass_groups.parquet predates the individual-moment columns; 1254834 cancelled for that reason). Overnight checks scheduled at 23:37, 01:37 and 03:37 PST before the 06:07 morning check.
+
+### Log 19 Nov 06:15 — morning check
+
+Mac was offline 21:40-06:00, so the 23:37/01:37/03:37 checks did not run. Diagnostic refit 1254837 failed at start (mpa-joint/code is stale: no vz fields); resubmitted as 1255552 from a new snapshot mpa-diag-20261119 (mpa-fix4-20261118 code plus the two diagnostic edits; only those two files differ from the Mac). No other failures except the expected bimodal ln-sim tasks 300-399 (rerun as 1254785, 79 of 100 returned). Urchin hurdle_occ_heap full-roster checks (1254784) still running at 9 h; red KFM+LTER-only returned (2 of 6 summaries outside, E10 -0.34 rw / +0.02 pw). Purple attempt-1 72 h backups (1252722) still running at 23.5 h. No urchin rule applied yet, nothing released. Pull script and report now include fix_hh_main_backup and the fix_oh_* family.
