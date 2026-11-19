@@ -286,3 +286,7 @@ Mac was offline 21:40-06:00, so the 23:37/01:37/03:37 checks did not run. Diagno
 ### Log 19 Nov 06:35 — hurdle_occ_heap follow-on gates started early (declared before submission)
 
 Adrian asked (06:30) to send the urchin hurdle_occ_heap follow-on gates now rather than after the full-roster D1 returns. Submitted from mpa-fix4-20261118 exactly as listed in jobs/fix_oh_{permute,placebo,null_source,null_refit}.tsv (made 18 Nov 21:10, unchanged), 3-day limits, null refits afterok on the sources. Rule fixed now, before any result: these results are read only for a taxon whose chosen family under the 21:10 rule is hurdle_occ_heap AND whose full-roster D1 passes; otherwise they are discarded unread and the remaining tasks cancelled. Early start does not change any gate, threshold or task. Core cap: the ln-real (1249394) throttle is lowered by the cores the new arrays can use, keeping the sum of throttles at or below about 285.
+
+### Log 19 Nov 09:45 — check
+
+M4 bimodal simulations complete (1254785, 100 of 100): mass coverage 0.96 (PASS, rule >= 0.84), biomass coverage 0.82 (FAIL). Same result as the visit-noise scenario (mass 0.92 PASS, biomass 0.82 FAIL). Coupled scenario 86 of 100 returned (mass 0.92, biomass 0.87). Recorded; no change to the rule. Urchin full-roster D1 (1254784, 12 h) and purple backups (1252722) not yet returned; lobster diagnostic 1255552 running. ln-sim nearly drained, so the hurdle_occ_heap follow-on throttles were raised (sources %6, refits %6, shuffles %12, placebos %6), keeping the sum of throttles near 285.
