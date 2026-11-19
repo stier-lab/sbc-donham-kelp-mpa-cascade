@@ -101,7 +101,12 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Purple urchin | rw | D1 count prediction | INCOMPLETE | fit not returned |
-| Purple urchin | piecewise | D1 count prediction | INCOMPLETE | fit not returned |
+| Purple urchin | piecewise | numerical | PASS | R-hat 1.011, ESS 449, divergences 0 |
+| Purple urchin | piecewise | D1 count prediction | PASS | 2 of 9 outside: q99_count|KFM, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM, singleton_share|PISCO |
+| Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.237 [-1.015, +0.411] |
+| Purple urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
+| Purple urchin | piecewise | D7b reference-only placebo | INCOMPLETE | 3 usable placebos |
+| Purple urchin | piecewise | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Red urchin | rw | numerical | PASS | R-hat 1.005, ESS 621, divergences 0 |
 | Red urchin | rw | D1 count prediction | FAIL | 3 of 9 outside: q99_count|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|LTER, all_empty_visit_share|LTER, singleton_share|PISCO, zero_and_positive_visit_share|PISCO |
 | Red urchin | rw | E10 (ppc fit) | REPORTED | -0.683 [-1.297, -0.043] |
@@ -126,8 +131,19 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 |---|---|---|---|---|
 | Purple urchin | rw | D1 count prediction | INCOMPLETE | fit not returned |
 | Purple urchin | piecewise | D1 count prediction | INCOMPLETE | fit not returned |
-| Red urchin | rw | D1 count prediction | INCOMPLETE | fit not returned |
-| Red urchin | piecewise | D1 count prediction | INCOMPLETE | fit not returned |
+| Red urchin | rw | numerical | PASS | R-hat 1.008, ESS 803, divergences 0 |
+| Red urchin | rw | D1 count prediction | FAIL | 4 of 9 outside: q99_count|KFM, mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO |
+| Red urchin | rw | E10 (ppc fit) | REPORTED | -0.645 [-1.238, -0.090] |
+| Red urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
+| Red urchin | rw | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
+| Red urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
+| Red urchin | piecewise | numerical | PASS | R-hat 1.008, ESS 873, divergences 0 |
+| Red urchin | piecewise | D1 count prediction | FAIL | 3 of 9 outside: q99_count|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO |
+| Red urchin | piecewise | E10 (ppc fit) | REPORTED | -0.238 [-0.724, +0.190] |
+| Red urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
+| Red urchin | piecewise | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
+| Red urchin | piecewise | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
+| Red urchin | both | D9 summaries missed under both curves | BOUNDED | mixed_visit_share|LTER, q99_count|KFM, q99_count|PISCO, singleton_share|KFM, singleton_share|PISCO, zero_and_positive_visit_share|KFM |
 | Purple urchin | rw | KFM+LTER-only response | INCOMPLETE | fit not returned |
 | Purple urchin | piecewise | KFM+LTER-only response | INCOMPLETE | fit not returned |
 | Red urchin | rw | KFM+LTER-only response | REPORTED | E10 -0.338 [-1.220, +0.528]; 2 of 6 summaries outside; numerical ok |
@@ -159,8 +175,8 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | all |  | M4 bimodal biomass coverage | FAIL | 0.82 of 100 (rule >= 0.84) |
 | all |  | M4 visitnoise mass coverage | PASS | 0.92 of 100 (rule >= 0.84) |
 | all |  | M4 visitnoise biomass coverage | FAIL | 0.82 of 100 (rule >= 0.84) |
-| all |  | M4 coupled mass coverage | INCOMPLETE | 0.92 of 86 (rule >= 0.84) |
-| all |  | M4 coupled biomass coverage | INCOMPLETE | 0.87 of 86 (rule >= 0.84) |
+| all |  | M4 coupled mass coverage | PASS | 0.92 of 100 (rule >= 0.84) |
+| all |  | M4 coupled biomass coverage | PASS | 0.86 of 100 (rule >= 0.84) |
 | Spiny lobster | rw | M6 space placebo | PASS | mass mean -0.07, 0/10 exclude zero; biomass mean +0.29, 0/10 exclude zero |
 | Spiny lobster | rw | M7 mass predictive check (contrasts) | FAIL | 5 of 8 outside: q95_log|LTER, sd_log|PISCO, q05_log|PISCO, q95_log|PISCO, contrast_after_minus_before; size strata outside (reported): q95_log_n2to9|LTER, sd_log_n10plus|LTER, sd_log_n1|PISCO, q05_log_n1|PISCO, q05_log_n2to9|PISCO |
 | Spiny lobster | rw | M8 held-out size groups | FAIL | 0.94, 0.96 |
@@ -168,17 +184,19 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | rw | M6 space placebo | PASS | mass mean +0.03, 0/10 exclude zero; biomass mean +0.30, 1/10 exclude zero |
 | California sheephead | rw | M7 mass predictive check (contrasts) | FAIL | 8 of 11 outside: sd_log|KFM, q05_log|KFM, q95_log|KFM, sd_log|LTER, q95_log|LTER, sd_log|PISCO, q95_log|PISCO, contrast_after_minus_before; size strata outside (reported): sd_log_n2to9|KFM, q05_log_n2to9|KFM, q95_log_n2to9|KFM, sd_log_n10plus|KFM, q05_log_n10plus|KFM, q95_log_n10plus|KFM, q95_log_n1|LTER, sd_log_n2to9|LTER, sd_log_n1|PISCO, q95_log_n1|PISCO, sd_log_n2to9|PISCO, q95_log_n2to9|PISCO, sd_log_n10plus|PISCO, q05_log_n10plus|PISCO, q95_log_n10plus|PISCO |
 | California sheephead | rw | M8 held-out size groups | PASS | 0.92, 0.91 |
-| California sheephead | rw | M9 leave one MPA out | PASS | total largest shift -0.05; mass largest shift -0.03; biomass largest shift -0.08; 2 runs |
+| California sheephead | rw | M9 leave one MPA out | PASS | total largest shift +0.07; mass largest shift -0.03; biomass largest shift +0.09; 12 runs |
 | Purple urchin | rw | M5 time placebo | PASS | total -0.75 [-2.14, +0.64]; mass -0.69 [-1.47, +0.09]; biomass -1.45 [-2.99, +0.19] |
 | Purple urchin | pw | M5 time placebo | PASS | total -0.33 [-1.45, +0.56]; mass -0.22 [-0.80, +0.20]; biomass -0.55 [-1.72, +0.52] |
 | Red urchin | rw | M5 time placebo | PASS | total -0.31 [-1.31, +0.58]; mass -0.01 [-0.83, +0.79]; biomass -0.32 [-1.63, +0.89] |
 | Red urchin | pw | M5 time placebo | PASS | total -0.12 [-0.74, +0.40]; mass +0.00 [-0.36, +0.38]; biomass -0.12 [-0.84, +0.51] |
 | Red urchin | rw | M7 mass predictive check (contrasts) | PASS | 8 of 11 outside: sd_log|KFM, q05_log|KFM, q95_log|KFM, q05_log|LTER, q95_log|LTER, sd_log|PISCO, q05_log|PISCO, q95_log|PISCO; size strata outside (reported): sd_log_n10plus|KFM, q05_log_n10plus|KFM, q95_log_n10plus|KFM, q05_log_n1|LTER, q95_log_n1|LTER, q95_log_n2to9|LTER, sd_log_n10plus|LTER, q05_log_n10plus|LTER, q05_log_n1|PISCO, q95_log_n1|PISCO, sd_log_n2to9|PISCO, q05_log_n2to9|PISCO, q95_log_n2to9|PISCO, sd_log_n10plus|PISCO, q95_log_n10plus|PISCO |
+| Red urchin | rw | M8 held-out size groups | INCOMPLETE | 0.92 |
 | Giant kelp (plants) | rw | M5 time placebo | PASS | total -0.79 [-5.60, +3.77]; mass +0.01 [-1.29, +1.30]; biomass -0.78 [-5.74, +4.02] |
 | Giant kelp (plants) | pw | M5 time placebo | PASS | total -0.14 [-1.95, +1.72]; mass -0.00 [-0.44, +0.49]; biomass -0.14 [-2.02, +1.77] |
 | Giant kelp (plants) | rw | M6 space placebo | FAIL | mass mean -0.19, 1/10 exclude zero; biomass mean -0.58, 0/10 exclude zero |
 | Giant kelp (plants) | rw | M7 mass predictive check (contrasts) | PASS | 2 of 8 outside: q95_log|KFM, sd_log|PISCO; size strata outside (reported): q95_log_n2to9|KFM, q95_log_n10plus|KFM, q05_log_n1|PISCO, q95_log_n1|PISCO, sd_log_n2to9|PISCO, q95_log_n2to9|PISCO, q95_log_n10plus|PISCO |
 | Giant kelp (plants) | rw | M8 held-out size groups | PASS | 0.91, 0.90 |
+| Giant kelp (plants) | rw | M9 leave one MPA out | PASS | total largest shift +0.20; mass largest shift -0.08; biomass largest shift +0.24; 6 runs |
 | all | rw | M7 mass predictive check (pooled) | INCOMPLETE | 23 of 38 statistics outside (rule <= 10%), 2 contrast statistics outside (rule 0) |
 
 ## F4 two-part canopy
