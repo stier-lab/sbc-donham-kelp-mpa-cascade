@@ -357,6 +357,15 @@ def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expos
         s2n = jnp.log1p(jnp.expm1(sd ** 2) / n_)
         ll_mean = dist.LogNormal(lm - 0.5 * s2n, jnp.sqrt(s2n)).log_prob(M["g_mean"])
         numpyro.factor("m_obs", jnp.sum(jnp.where(M["g_ind"] > 0, ll_ind, ll_mean)))
+        if "g_post" in M and "g_prot" in M:
+            # Diagnostic only (2026-11-18 M7 diagnosis): the protected-minus-reference, after-minus-before contrast
+            # carried by the exchangeable group effects, weighted by animals as in the M7 check statistic. Large values
+            # mean the group effects are absorbing structure the mean surface does not reproduce.
+            w_ = jnp.asarray(M["g_n"], dtype=float); pr = jnp.asarray(M["g_prot"]) > 0; po = jnp.asarray(M["g_post"]) > 0
+            def wm(mask):
+                ww = w_ * mask
+                return jnp.sum(ww * eps) / jnp.maximum(jnp.sum(ww), 1e-12)
+            numpyro.deterministic("m_eps_contrast", (wm(pr & po) - wm(~pr & po)) - (wm(pr & ~po) - wm(~pr & ~po)))
     elif mass_obs == "lognormal":
         sd = numpyro.sample("m_sd_log", HN(1.0).expand([P]))
         s2n = jnp.log1p(jnp.expm1(sd[M["g_prog"]] ** 2) / M["g_n"])

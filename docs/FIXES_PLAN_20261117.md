@@ -240,3 +240,41 @@ and model.
   sheephead and kelp; lobster fails narrowly (0.94 and 0.96 against 0.85-0.95). This is the first serious attempt at
   the size model; M7 (spread of group mean sizes) still fails for the two predators. A second attempt needs a diagnosis
   first and is not declared yet.
+
+### Log 18 Nov 21:40 — size model M7 diagnosis (before any second attempt)
+
+Check code read against the model (run_multi.mass_checks, model_multi.mass_layer, lognormal_ind branch). Replicates
+use the fitted mean surface for each group, a fresh group effect exp(tau[prog] * z) per replicate (mixed replication:
+new sets of measured animals), then the Fenton-Wilkinson mean of n animals with the fitted s[prog]. Protected,
+after and age labels are the same arrays the model uses (data_mass g_prot, g_post, g_age). The fit and the check
+treat the group effect the same way (uncentred in both). No check-code error found.
+
+Lobster (after-minus-before contrast, observed +0.76, replicates near 0). Compared with the 12 Nov gamma fit on the
+same data, the lognormal_ind fit shrank the mass response curve (rw knots 0.16..0.74 -> 0.13..0.38; E10_mass
+0.38 -> 0.24) and the station process SD (0.30 -> 0.12). Working explanation: the exchangeable group effects absorb
+the protected after-period shift in lobster size, so the mean surface no longer reproduces it, and fresh group effects
+in the replicates average it away. This is a real misfit of the size model (and would understate the size part of
+lobster E10), not a check bug. To confirm it, a diagnostic deterministic m_eps_contrast (the same contrast computed on
+the fitted group effects, weighted by animals) and m_sigma_group were added to the saved summaries; nothing in the
+likelihood changed; test_multi on real inputs passed (GRIT job 1254824, ALL CHECKS PASSED). One diagnostic refit
+(ln_mm_lob_rw_s1 arguments, out/fix_ln_diag) is submitted. If m_eps_contrast is near +0.5..0.76 the explanation
+holds. This refit is a diagnosis only; its E10 values are not a result.
+
+Sheephead (replicate spread of log group means too wide, KFM 1.03 observed vs 1.27-1.40). From the group table
+(groups with n >= 5): for KFM sheephead the arithmetic group mean sits below the lognormal value implied by the
+group's own log moments (median log ratio -0.083 vs -0.055 expected under a lognormal), and the SD of log arithmetic
+group means (0.95) is well below the SD of group mean log mass (1.18). The individual-level likelihood fits log
+moments exactly, so the fitted s and group effects reproduce the spread of mean log mass; but the largest animals are
+less extreme than a lognormal with that log SD, so the arithmetic means that the check (and biomass) uses vary less
+than the model implies. Real misfit of the lognormal shape, strongest in KFM. Same pattern, larger, in KFM red
+(-0.27 vs -0.01) and purple urchins (-0.14 vs -0.01); lobster LTER/PISCO match a lognormal (-0.006/-0.004,
+-0.027/-0.021).
+
+No second attempt is declared tonight. Candidate second attempts, for Adrian to choose (none chosen by results):
+(a) lobster: a structured protected x after component in the group-effect layer, or group effects restricted to
+within-visit replication, so systematic shifts stay in the mean surface; (b) KFM sizes: an individual distribution
+with a lighter right tail than lognormal on the log scale (needs a third log moment per group from prep_mass, or
+individual rows), or the 12 Nov group-mean lognormal (fits arithmetic means directly; its own M7 failure was the
+small-group lower tail).
+
+Diagnostic refit is GRIT job 1254837 (code from mpa-joint, data from the mpa-fix-ln-20261117 snapshot: mpa-joint/data/mass_groups.parquet predates the individual-moment columns; 1254834 cancelled for that reason). Overnight checks scheduled at 23:37, 01:37 and 03:37 PST before the 06:07 morning check.
