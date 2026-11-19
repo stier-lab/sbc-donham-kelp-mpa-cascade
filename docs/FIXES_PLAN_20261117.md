@@ -290,3 +290,7 @@ Adrian asked (06:30) to send the urchin hurdle_occ_heap follow-on gates now rath
 ### Log 19 Nov 09:45 — check
 
 M4 bimodal simulations complete (1254785, 100 of 100): mass coverage 0.96 (PASS, rule >= 0.84), biomass coverage 0.82 (FAIL). Same result as the visit-noise scenario (mass 0.92 PASS, biomass 0.82 FAIL). Coupled scenario 86 of 100 returned (mass 0.92, biomass 0.87). Recorded; no change to the rule. Urchin full-roster D1 (1254784, 12 h) and purple backups (1252722) not yet returned; lobster diagnostic 1255552 running. ln-sim nearly drained, so the hurdle_occ_heap follow-on throttles were raised (sources %6, refits %6, shuffles %12, placebos %6), keeping the sum of throttles near 285.
+
+### Log 19 Nov 12:40 — lobster M7 diagnosis confirmed
+
+Diagnostic refit 1255552 (ln_mm_lob_rw_s1 arguments; diagnosis only, not a result): lob:m_eps_contrast mean +0.44, 90% interval [+0.17, +0.69], against the observed contrast +0.76; m_sigma_group by program 0.40 / 0.20 / 0.38. The fitted group effects carry over half the protected after-minus-before size shift, which the mean surface does not reproduce (mass knots 0.13..0.38, E10_mass +0.24 [+0.02, +0.46]). The explanation in the 21:40 log holds: real misfit, not a check error. Numerics R-hat 1.010, ESS 788, 1 divergence. Second attempt still awaits Adrians choice. Urchin full-roster D1 (1254784) and purple backups (1252722) not yet returned. Throttles: oh shuffles %20, placebos %10.
