@@ -200,3 +200,25 @@ ind6 = np.where(y == 0, np.log(p0_), np.log1p(-p0_) + nbinom.logpmf(y, f_, q_) -
 print("cell + varying dispersion", full6 - pr6, ind6.sum())
 assert abs((full6 - pr6) - ind6.sum()) < 2e-5 * abs(ind6.sum())
 print("cell-effect hurdle with varying dispersion matches an independent calculation")
+
+# Empty visit-zones plus heaping (count_obs="hurdle_occ_heap", urchin second attempt): the total equals the
+# hurdle_occ log density plus the heaping prior and correction at the same parameters.
+y7 = np.array([0, 0, 0, 25, 3, 40]); cell7 = np.array([0, 0, 1, 1, 2, 2])
+D7 = dict(D5)
+D7.update(cell_nzero=np.bincount(cell7, weights=y7 == 0), cell_npos=np.bincount(cell7, weights=y7 > 0), cell_y=np.bincount(cell7, weights=y7))
+uq7, mult7 = np.unique(np.stack([y7, prog3], 1), axis=0, return_counts=True)
+D7.update(uniq_y=uq7[:, 0].astype(float), uniq_prog=uq7[:, 1], uniq_mult=mult7.astype(float), vz_allzero=np.array([0.0, 0.0]))
+h7 = np.flatnonzero(y7 >= 20)
+D7.update(heap_y=y7[h7].astype(float), heap_cell=cell7[h7], heap_prog=prog3[h7], heap_m5=(y7[h7] % 5 == 0).astype(float), heap_m10=(y7[h7] % 10 == 0).astype(float))
+D7["vz_allzero"] = (np.bincount(D7["vz"], weights=D7["cell_npos"], minlength=2) == 0).astype(float)
+kw7 = dict(count_obs="hurdle_occ_heap", expose=True)
+tr7 = trace(seed(observe, jax.random.PRNGKey(31))).get_trace(D7, state, **kw7)
+pa7 = {k: v["value"] for k, v in tr7.items() if v["type"] == "sample" and k != "y"}
+with7 = float(log_density(observe, (D7, state), kw7, pa7)[0])
+occ7 = float(log_density(observe, (D7, state), dict(count_obs="hurdle_occ", expose=True), {k: v for k, v in pa7.items() if k != "count_heap_logit"})[0])
+prior7 = float(Normal(-2.0, 1.5).log_prob(pa7["count_heap_logit"]).sum())
+pi7 = np.asarray(tr7["count_heap_pi"]["value"]); pi7 = np.c_[1 - pi7.sum(1), pi7]
+mu7 = np.asarray(tr7["count_mean"]["value"]); ph7 = 1.0 / np.clip(np.asarray(pa7["inv_sqrt_phi"])[0], 1e-4, None) ** 2
+corr7 = float(heap_correction(D7["heap_y"], mu7[D7["heap_cell"]], ph7 * np.ones(len(h7)), pi7[D7["heap_prog"]], D7["heap_m5"], D7["heap_m10"]))
+assert abs(with7 - (occ7 + prior7 + corr7)) < 1e-4, (with7, occ7, prior7, corr7)
+print("empty visit-zones plus heaping = hurdle_occ + heaping prior + correction")

@@ -214,7 +214,7 @@ def observe(D, state, count_obs="nb", expose=False):
         numpyro.deterministic("count_phi", ph)
     lpm = jnp.log(ph + mean)
     log_nb0 = -ph * jnp.log1p(mean / ph)
-    if count_obs in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi"):
+    if count_obs in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi", "hurdle_occ_heap"):
         # Separate the chance of an empty survey unit from the distribution of
         # positive counts. Both depend on the expected count, so zeros still
         # inform the latent abundance. This lets the positive tail have its own
@@ -243,7 +243,7 @@ def observe(D, state, count_obs="nb", expose=False):
         ll_cells = (D["cell_nzero"] * jax.nn.log_sigmoid(logit0)
                     + D["cell_npos"] * (jax.nn.log_sigmoid(-logit0) + log_nb0 - log_pos_nb)
                     + D["cell_y"] * (eta + D["log_area"] - lpm))
-        if count_obs == "hurdle_occ":
+        if count_obs in ("hurdle_occ", "hurdle_occ_heap"):
             # Fix plan 2026-11-17 F1, second attempt for kelp: the simple hurdle (D5) plus a visit x zone that is
             # empty as a whole with probability logistic(e0[program] - e1 * latent log density). Marginal over the
             # two states: an all-zero visit-zone is either empty or occupied with every unit empty by the hurdle;
@@ -258,7 +258,7 @@ def observe(D, state, count_obs="nb", expose=False):
             occ = jax.nn.log_sigmoid(-le)
             mix = jnp.logaddexp(jax.nn.log_sigmoid(le), occ + ll_vz) - ll_vz
             ll_cells = jnp.sum(ll_cells) + jnp.sum(jnp.where(D["vz_allzero"] > 0, mix, occ))
-        if count_obs == "hurdle_cell_heap":
+        if count_obs in ("hurdle_cell_heap", "hurdle_occ_heap"):
             # Fix plan 2026-11-17 F2: urchin counts of 20 or more are heaped on multiples of 5 and 10 (rounded
             # estimates). A share pi5 / pi10 of such counts (per program) is reported rounded to the nearest 5 / 10;
             # the rest exactly. The NB terms already in ll_cells give log NB(y); this adds

@@ -204,3 +204,24 @@ and model.
   and -0.00 [-0.53, +0.51]. A second attempt waits for the purple fits (same family) so both are diagnosed together.
 - *Size model*: M3 passes in full (`std`, `null`, `trend` so far within rule); M5 passes for red urchin. Lobster M7
   fails on first read (5 of 8 statistics outside, including the after-minus-before contrast). Other taxa pending.
+
+**Log and urchin second attempt, 18 Nov 21:10 PST** (written before any fit of it).
+- *Purple urchin, `hurdle_cell_heap`*: both full-roster predictive-check fits ran past GRIT's 24 h limit. Their 72 h
+  copies (job 1252722, same model, seeds and sampler) are the record; no setting changed.
+- *Urchin follow-on batches*: four purple label permutations and both purple size-model main fits also hit 24 h. Red
+  urchin failed D1 under `hurdle_cell_heap` (11:15 entry), so its `hurdle_cell_heap` permutations, placebos, known-zero
+  refits and holdouts are cancelled. Purple's pending ones are held until purple's D1 is read. The urchin size-model
+  real-data fits (main, holdout, placebo, leave-one-out, predictive) are held until each urchin's count family is
+  settled, because they carry that family's density part; when released they get a 72 h limit, nothing else changes.
+- *Size-model `bimodal` simulations*: all 100 failed on a code error (the Gamma two-cohort branch ran before the
+  `lognormal_ind` branch and skipped its sufficient statistics). Fixed so `lognormal_ind` draws its own two cohorts,
+  as already written in `simulate_mass`; the 100 tasks are rerun. Scenario and gate unchanged.
+- *Urchin count family, attempt 2: `hurdle_occ_heap`* = kelp's `hurdle_occ` (simple hurdle plus a visit x zone that
+  is empty as a whole; no continuous cell effects) plus the `hurdle_cell_heap` rounding term for counts of 20 or more.
+  Diagnosis for red, from the attempt-1 fit: replicate upper tails too long at KFM and PISCO (q99 65 against 55, 1,326
+  against 905) and all-empty visit-zones too rare at LTER (0.27 against 0.35), with the zero-effect scale near 2 on the
+  logit; the same pattern kelp showed before `hurdle_occ`. Rule fixed now: red uses `hurdle_occ_heap`. Purple uses
+  `hurdle_cell_heap` if that family passes D1 with nothing missed under both curves, otherwise `hurdle_occ_heap`; both
+  are fitted so the decision does not wait a day, and the choice is made on D1 alone. No held-out score for this family
+  (as for `hurdle_occ`). Order: predictive checks first (both curves, 72 h limit); the other gates only for a taxon
+  whose chosen family passes D1. If red fails D1 again it is recorded as failed after two attempts.

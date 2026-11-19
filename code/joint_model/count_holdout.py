@@ -64,6 +64,7 @@ def heap_logratio(y, mu, phi, logit, prog, lo=20):
 
 
 def draws(mc, data, edges, config, kw, n_draws, seed):
+    assert kw.get("count_obs") not in ("hurdle_occ", "hurdle_occ_heap"), "no conditional held-out score for empty visit-zone families"
     """Return held-out log likelihood and replicated counts for every posterior draw."""
     import jax
     from numpyro.infer import Predictive

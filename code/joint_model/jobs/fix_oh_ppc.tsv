@@ -1,0 +1,8 @@
+oh_ppc_pur_rw.json	fit --taxa pur --no-paths --count-obs hurdle_occ_heap --pretrend --curve rw --count-ppc 100 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 12
+oh_ppc_pur_pw.json	fit --taxa pur --no-paths --count-obs hurdle_occ_heap --pretrend --curve piecewise --count-ppc 100 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 12
+oh_ppc_red_rw.json	fit --taxa red --no-paths --count-obs hurdle_occ_heap --pretrend --curve rw --count-ppc 100 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 12
+oh_ppc_red_pw.json	fit --taxa red --no-paths --count-obs hurdle_occ_heap --pretrend --curve piecewise --count-ppc 100 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 12
+oh_kl_ppc_pur_rw.json	fit --taxa pur --no-paths --count-obs hurdle_occ_heap --pretrend --curve rw --omit-station 'PISCO|*' --count-ppc 100 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 12
+oh_kl_ppc_pur_pw.json	fit --taxa pur --no-paths --count-obs hurdle_occ_heap --pretrend --curve piecewise --omit-station 'PISCO|*' --count-ppc 100 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 12
+oh_kl_ppc_red_rw.json	fit --taxa red --no-paths --count-obs hurdle_occ_heap --pretrend --curve rw --omit-station 'PISCO|*' --count-ppc 100 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 12
+oh_kl_ppc_red_pw.json	fit --taxa red --no-paths --count-obs hurdle_occ_heap --pretrend --curve piecewise --omit-station 'PISCO|*' --count-ppc 100 --seed 1 --cpus 4 --chains 4 --warmup 3000 --samples 6000 --thin 2 --depth 12

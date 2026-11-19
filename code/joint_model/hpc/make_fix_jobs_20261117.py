@@ -198,3 +198,19 @@ for src in ("ppc", "permute", "placebo", "null_source", "null_refit", "known_sou
         assert SNAP + "/" not in a and "hurdle_cell_varyphi" in a, a
         rows.append(("hv_" + n[3:], a))
     write(f"fix_hv_{src}", rows)
+
+# ---- Urchin attempt 2: hurdle_occ_heap (plan entry 18 Nov 21:10) ----
+SNAP4 = "/home/hpc-scratch/astier/mpa-fix4-20261118"
+rows = [(n.replace("hh_", "oh_", 1), a.replace("hurdle_cell_heap", "hurdle_occ_heap")) for n, a in lines("fix_hh_main")
+        if n.startswith(("hh_ppc_", "hh_kl_ppc_"))]
+assert len(rows) == 8 and all("hurdle_occ_heap" in a for _, a in rows)
+write("fix_oh_ppc", rows)
+for src in ("permute", "placebo", "null_source", "null_refit"):
+    rows = []
+    for n, a in lines(f"fix_hh_{src}"):
+        a = a.replace("hurdle_cell_heap", "hurdle_occ_heap").replace(f"{SNAP_HH}/out/fix_hh_null_source/hh_", f"{SNAP4}/out/fix_oh_null_source/oh_")
+        assert SNAP_HH + "/" not in a, a
+        if src == "null_source":
+            a = a + " --cpus 4"
+        rows.append(("oh_" + n[3:], a))
+    write(f"fix_oh_{src}", rows)

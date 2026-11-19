@@ -219,7 +219,7 @@ def simulate_mass(mass, truth, seed, scenario="std", obs="gamma"):
 
         def draw(t_ix, s_ix, zone, n):
             mean = np.exp(logM[t_ix, s_ix] + np.array(tr["zone"])[zone])
-            if scenario == "bimodal":
+            if scenario == "bimodal" and obs != "lognormal_ind":   # lognormal_ind draws its own two cohorts below
                 sd = 0.3; mu = np.array([0.0, 1.5]); pr = np.array([0.4, 0.6]); norm = float(pr @ np.exp(mu + sd ** 2 / 2))
                 y = np.empty(len(n))
                 for i, k in enumerate(n.astype(int)):
@@ -354,7 +354,7 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
     cellfx = kw.get("count_obs") in ("hurdle_cell", "hurdle_cell_heap", "hurdle_cell_varyphi")
     if cellfx:
         sites += [f"{g}:count_mean_nocell" for g in tags]
-    occ = kw.get("count_obs") == "hurdle_occ"
+    occ = kw.get("count_obs") in ("hurdle_occ", "hurdle_occ_heap")
     if occ:
         sites += [f"{g}:count_empty_logit" for g in tags]
     pred = Predictive(model, posterior_samples=thin, return_sites=sites)(
@@ -391,7 +391,7 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
             inv = np.asarray(thin[f"{g}:inv_sqrt_phi"])
             phi = 1.0 / np.clip(inv[:, p], 1e-4, None) ** 2
         prob = phi / (phi + mu)
-        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi"):
+        if kw.get("count_obs", "nb") in ("hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi", "hurdle_occ_heap"):
             a = np.asarray(thin[f"{g}:count_zero_intercept"])
             b = np.asarray(thin[f"{g}:count_zero_slope"])
             logit0 = a[:, p] - b[:, None] * np.log1p(mu)
@@ -408,7 +408,7 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
             nb0 = np.exp(phi * np.log(prob))
             q = np.minimum(nb0 + (1 - nb0) * rng.random(mu.shape), np.nextafter(1.0, 0.0))
             yrep = np.where(is_zero, 0, np.maximum(1, nbinom.ppf(q, phi, prob)))
-            if kw.get("count_obs") == "hurdle_cell_heap":
+            if kw.get("count_obs") in ("hurdle_cell_heap", "hurdle_occ_heap"):
                 yrep = heap_round(yrep, np.asarray(thin[f"{g}:count_heap_logit"]), p, rng)
         else:
             yrep = rng.negative_binomial(phi, prob)
@@ -768,7 +768,7 @@ def main():
     ap.add_argument("--space-placebo-seed", type=int, default=None, help="space placebo: reference stations only, one relabelled as protected per MPA")
     ap.add_argument("--mass-scale", type=float, default=1.0, help="multiplier on the prior scale of the mass response increments")
     ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal", "gamma_floor", "lognormal_ind"], help="group mean mass distribution; gamma_floor: PISCO urchin size-floor trial")
-    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi"],
+    ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi", "hurdle_occ_heap"],
                     help="experimental count observation model; hurdle_varyphi lets positive-count dispersion vary with expected count")
     ap.add_argument("--mass-link", action="store_true", help="let mean mass depend on the same-year fluctuation of the taxon's density")
     ap.add_argument("--count-ppc", type=int, default=0, help="posterior predictive draws per chain for count diagnostics")
