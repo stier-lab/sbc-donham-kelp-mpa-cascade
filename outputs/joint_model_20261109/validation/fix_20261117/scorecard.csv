@@ -5,7 +5,7 @@ F1 hurdle_cell,lob,rw,E10 (ppc fit),REPORTED,"+0.714 [+0.173, +1.238]"
 F1 hurdle_cell,lob,rw,D7a label permutation,PASS,"20 usable, mean -0.153 (SD 0.149), 0 at least as large as +0.714"
 F1 hurdle_cell,lob,rw,D7b reference-only placebo,PASS,"10 usable, mean +0.208 against observed +0.714"
 F1 hurdle_cell,lob,rw,D2 known-zero coverage,PASS,"20 usable, zero inside 20"
-F1 hurdle_cell,lob,rw,D8 known-effect lean,REPORTED,"17 usable, mean known effect +0.656, lean -0.112 (chain SE 0.035)"
+F1 hurdle_cell,lob,rw,D8 known-effect lean,REPORTED,"20 usable, mean known effect +0.632, lean -0.086 (chain SE 0.045)"
 F1 hurdle_cell,lob,rw,D3 known-zero bias,ROBUST,"lean +0.117 (chain SE 0.035); offset used +0.117; adjusted interval [+0.056, +1.121]"
 F1 hurdle_cell,lob,rw,held-out log score (report),REPORTED,"4 splits; mean log score per unit KFM -0.452, LTER -2.376, PISCO -0.742"
 F1 hurdle_cell,lob,piecewise,numerical,PASS,"R-hat 1.005, ESS 1175, divergences 0"
@@ -14,7 +14,7 @@ F1 hurdle_cell,lob,piecewise,E10 (ppc fit),REPORTED,"+0.674 [+0.131, +1.191]"
 F1 hurdle_cell,lob,piecewise,D7a label permutation,PASS,"20 usable, mean -0.093 (SD 0.087), 0 at least as large as +0.674"
 F1 hurdle_cell,lob,piecewise,D7b reference-only placebo,PASS,"9 usable, mean +0.169 against observed +0.674"
 F1 hurdle_cell,lob,piecewise,D2 known-zero coverage,PASS,"20 usable, zero inside 20"
-F1 hurdle_cell,lob,piecewise,D8 known-effect lean,REPORTED,"16 usable, mean known effect +0.659, lean -0.153 (chain SE 0.054)"
+F1 hurdle_cell,lob,piecewise,D8 known-effect lean,REPORTED,"20 usable, mean known effect +0.632, lean -0.116 (chain SE 0.046)"
 F1 hurdle_cell,lob,piecewise,D3 known-zero bias,ROBUST,"lean +0.076 (chain SE 0.022); offset used +0.076; adjusted interval [+0.055, +1.115]"
 F1 hurdle_cell,lob,piecewise,held-out log score (report),REPORTED,"4 splits; mean log score per unit KFM -0.451, LTER -2.376, PISCO -0.742"
 F1 hurdle_cell,lob,both,D9 summaries missed under both curves,BOUNDED,"singleton_share|KFM, singleton_share|PISCO"
@@ -97,12 +97,14 @@ F2 hurdle_cell_heap,pur,rw,KFM+LTER-only response,REPORTED,"E10 -0.029 [-1.151, 
 F2 hurdle_cell_heap,pur,piecewise,KFM+LTER-only response,REPORTED,"E10 +0.091 [-0.483, +0.784]; 1 of 6 summaries outside; numerical ok"
 F2 hurdle_cell_heap,red,rw,KFM+LTER-only response,REPORTED,"E10 -0.522 [-1.630, +0.542]; 2 of 6 summaries outside; numerical ok"
 F2 hurdle_cell_heap,red,piecewise,KFM+LTER-only response,REPORTED,"E10 -0.001 [-0.526, +0.506]; 2 of 6 summaries outside; numerical ok"
-F3 lognormal_ind,all,,M1 convergence,INCOMPLETE,lob rw s1: 1.010/788/1; lob rw s2: 1.005/790/0; lob pw s1: 1.004/818/0; shp rw s1: 1.012/226/0; shp rw s2: 1.023/234/0; shp pw s1: 1.027/257/0; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: 1.008/382/0; kelp rw s2: 1.014/350/0; kelp pw s1: 1.007/667/0
+F3 lognormal_ind,all,,M1 convergence,INCOMPLETE,lob rw s1: 1.010/788/1; lob rw s2: 1.005/790/0; lob pw s1: 1.004/818/0; shp rw s1: 1.012/226/0; shp rw s2: 1.023/234/0; shp pw s1: 1.027/257/0; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: 1.007/776/0; red rw s2: not returned; red pw s1: 1.007/992/0; kelp rw s1: 1.008/382/0; kelp rw s2: 1.014/350/0; kelp pw s1: 1.007/667/0
 F3 lognormal_ind,all,,M2 seeds agree,INCOMPLETE,lob 0.013; shp 0.003; kelp 0.006
 F3 lognormal_ind,lob,rw,effects (main fit),REPORTED,"total +1.06 [+0.60, +1.56]; mass +0.24 [+0.02, +0.46]; biomass +1.30 [+0.77, +1.82]"
 F3 lognormal_ind,lob,pw,effects (main fit),REPORTED,"total +1.04 [+0.54, +1.51]; mass +0.14 [-0.05, +0.36]; biomass +1.18 [+0.64, +1.71]"
 F3 lognormal_ind,shp,rw,effects (main fit),REPORTED,"total +0.20 [-0.04, +0.45]; mass +0.11 [-0.14, +0.35]; biomass +0.30 [-0.06, +0.63]"
 F3 lognormal_ind,shp,pw,effects (main fit),REPORTED,"total +0.14 [-0.06, +0.38]; mass +0.06 [-0.10, +0.25]; biomass +0.20 [-0.07, +0.49]"
+F3 lognormal_ind,red,rw,effects (main fit),REPORTED,"total -0.51 [-1.02, +0.07]; mass +0.52 [+0.21, +0.82]; biomass +0.01 [-0.62, +0.62]"
+F3 lognormal_ind,red,pw,effects (main fit),REPORTED,"total -0.20 [-0.66, +0.20]; mass +0.34 [-0.03, +0.66]; biomass +0.14 [-0.43, +0.69]"
 F3 lognormal_ind,kelp,rw,effects (main fit),REPORTED,"total +0.49 [-0.17, +1.11]; mass +0.05 [-0.16, +0.26]; biomass +0.53 [-0.13, +1.23]"
 F3 lognormal_ind,kelp,pw,effects (main fit),REPORTED,"total +0.32 [-0.23, +0.95]; mass -0.01 [-0.19, +0.18]; biomass +0.32 [-0.27, +0.97]"
 F3 lognormal_ind,all,,M3 std mass coverage,PASS,0.92 of 100 (rule >= 0.84)
@@ -110,20 +112,30 @@ F3 lognormal_ind,all,,M3 std biomass coverage,PASS,0.84 of 100 (rule >= 0.84)
 F3 lognormal_ind,all,,M3 null mass coverage,PASS,0.94 of 100 (rule >= 0.84)
 F3 lognormal_ind,all,,M3 null biomass coverage,PASS,0.84 of 100 (rule >= 0.84)
 F3 lognormal_ind,all,,M3 null mass intervals excluding zero,PASS,0.06 of 100 (rule <= 0.16)
-F3 lognormal_ind,all,,M3 trend mass coverage,INCOMPLETE,1.00 of 10 (rule >= 0.71)
-F3 lognormal_ind,all,,M3 trend biomass coverage,INCOMPLETE,0.90 of 10 (rule >= 0.71)
-F3 lognormal_ind,all,,M3 trend mass intervals excluding zero,PASS,0.00 of 10 (rule <= 0.16)
+F3 lognormal_ind,all,,M3 trend mass coverage,PASS,0.94 of 100 (rule >= 0.84)
+F3 lognormal_ind,all,,M3 trend biomass coverage,PASS,0.84 of 100 (rule >= 0.84)
+F3 lognormal_ind,all,,M3 trend mass intervals excluding zero,PASS,0.06 of 100 (rule <= 0.16)
 F3 lognormal_ind,all,,M4 bimodal mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 F3 lognormal_ind,all,,M4 bimodal biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
-F3 lognormal_ind,all,,M4 visitnoise mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
-F3 lognormal_ind,all,,M4 visitnoise biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 lognormal_ind,all,,M4 visitnoise mass coverage,INCOMPLETE,0.95 of 20 (rule >= 0.77)
+F3 lognormal_ind,all,,M4 visitnoise biomass coverage,INCOMPLETE,0.85 of 20 (rule >= 0.77)
 F3 lognormal_ind,all,,M4 coupled mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 F3 lognormal_ind,all,,M4 coupled biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 lognormal_ind,lob,rw,M6 space placebo,PASS,"mass mean -0.07, 0/10 exclude zero; biomass mean +0.29, 0/10 exclude zero"
 F3 lognormal_ind,lob,rw,M7 mass predictive check (contrasts),FAIL,"5 of 8 outside: q95_log|LTER, sd_log|PISCO, q05_log|PISCO, q95_log|PISCO, contrast_after_minus_before; size strata outside (reported): q95_log_n2to9|LTER, sd_log_n10plus|LTER, sd_log_n1|PISCO, q05_log_n1|PISCO, q05_log_n2to9|PISCO"
 F3 lognormal_ind,lob,rw,M8 held-out size groups,FAIL,"0.94, 0.96"
+F3 lognormal_ind,shp,rw,M6 space placebo,INCOMPLETE,"mass mean +0.04, 0/6 exclude zero; biomass mean +0.29, 1/6 exclude zero"
+F3 lognormal_ind,shp,rw,M7 mass predictive check (contrasts),FAIL,"8 of 11 outside: sd_log|KFM, q05_log|KFM, q95_log|KFM, sd_log|LTER, q95_log|LTER, sd_log|PISCO, q95_log|PISCO, contrast_after_minus_before; size strata outside (reported): sd_log_n2to9|KFM, q05_log_n2to9|KFM, q95_log_n2to9|KFM, sd_log_n10plus|KFM, q05_log_n10plus|KFM, q95_log_n10plus|KFM, q95_log_n1|LTER, sd_log_n2to9|LTER, sd_log_n1|PISCO, q95_log_n1|PISCO, sd_log_n2to9|PISCO, q95_log_n2to9|PISCO, sd_log_n10plus|PISCO, q05_log_n10plus|PISCO, q95_log_n10plus|PISCO"
+F3 lognormal_ind,shp,rw,M8 held-out size groups,PASS,"0.92, 0.91"
+F3 lognormal_ind,pur,rw,M5 time placebo,PASS,"total -0.75 [-2.14, +0.64]; mass -0.69 [-1.47, +0.09]; biomass -1.45 [-2.99, +0.19]"
+F3 lognormal_ind,pur,pw,M5 time placebo,PASS,"total -0.33 [-1.45, +0.56]; mass -0.22 [-0.80, +0.20]; biomass -0.55 [-1.72, +0.52]"
 F3 lognormal_ind,red,rw,M5 time placebo,PASS,"total -0.31 [-1.31, +0.58]; mass -0.01 [-0.83, +0.79]; biomass -0.32 [-1.63, +0.89]"
 F3 lognormal_ind,red,pw,M5 time placebo,PASS,"total -0.12 [-0.74, +0.40]; mass +0.00 [-0.36, +0.38]; biomass -0.12 [-0.84, +0.51]"
-F3 lognormal_ind,all,rw,M7 mass predictive check (pooled),INCOMPLETE,"5 of 8 statistics outside (rule <= 10%), 1 contrast statistics outside (rule 0)"
+F3 lognormal_ind,kelp,rw,M5 time placebo,PASS,"total -0.79 [-5.60, +3.77]; mass +0.01 [-1.29, +1.30]; biomass -0.78 [-5.74, +4.02]"
+F3 lognormal_ind,kelp,pw,M5 time placebo,PASS,"total -0.14 [-1.95, +1.72]; mass -0.00 [-0.44, +0.49]; biomass -0.14 [-2.02, +1.77]"
+F3 lognormal_ind,kelp,rw,M7 mass predictive check (contrasts),PASS,"2 of 8 outside: q95_log|KFM, sd_log|PISCO; size strata outside (reported): q95_log_n2to9|KFM, q95_log_n10plus|KFM, q05_log_n1|PISCO, q95_log_n1|PISCO, sd_log_n2to9|PISCO, q95_log_n2to9|PISCO, q95_log_n10plus|PISCO"
+F3 lognormal_ind,kelp,rw,M8 held-out size groups,PASS,"0.91, 0.90"
+F3 lognormal_ind,all,rw,M7 mass predictive check (pooled),INCOMPLETE,"15 of 27 statistics outside (rule <= 10%), 2 contrast statistics outside (rule 0)"
 F4 two-part canopy,can,rw,C2 convergence,FAIL,1.067/38/0
 F4 two-part canopy,can,rw,E10,REPORTED,"+0.608 [+0.012, +1.203]"
 F4 two-part canopy,can,rw,C4 shuffles,INCOMPLETE,0 usable

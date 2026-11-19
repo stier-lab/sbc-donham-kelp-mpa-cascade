@@ -225,3 +225,18 @@ and model.
   are fitted so the decision does not wait a day, and the choice is made on D1 alone. No held-out score for this family
   (as for `hurdle_occ`). Order: predictive checks first (both curves, 72 h limit); the other gates only for a taxon
   whose chosen family passes D1. If red fails D1 again it is recorded as failed after two attempts.
+
+**Log, 18 Nov 21:20 PST.**
+- *Lobster D8 complete*: 20 usable refits per curve, mean known effect +0.63, lean -0.09 and -0.12 (refits slightly
+  under-recover). By the D8 rule the known-zero lean stays the D3 offset; D3 remains robust. Lobster density
+  (`hurdle_cell`) is final: every gate passes; bounded under D9 by the PISCO singleton share, not removed after two
+  attempts.
+- *Density scorecard final for lobster, sheephead, kelp plants and canopy* (sheephead: D7a fails under piecewise, D7b
+  flagged, D3 not robust; kelp `hurdle_occ`: all gates pass, D3 not robust because its interval includes zero; canopy:
+  neither model passes C4).
+- *Size model (`lognormal_ind`), first returns*: M3 passes in full (std, null, trend; mass coverage 0.92-0.94, biomass
+  0.84, rule >= 0.84). M5 passes (purple, red, kelp). M6 passes for lobster. M7 fails for lobster (5 of 8 outside,
+  including the after-minus-before contrast) and sheephead (8 of 11); passes for kelp (2 of 8). M8 passes for
+  sheephead and kelp; lobster fails narrowly (0.94 and 0.96 against 0.85-0.95). This is the first serious attempt at
+  the size model; M7 (spread of group mean sizes) still fails for the two predators. A second attempt needs a diagnosis
+  first and is not declared yet.
