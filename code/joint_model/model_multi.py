@@ -290,19 +290,23 @@ def centre_in_cells(eps, w, cell, n_cell):
     return eps - (num / jnp.maximum(den, 1e-12))[cell]
 
 
-def trunc_location(L, s, U, steps=30):
+def trunc_location(L, s, U, steps=10):
     """Location mu of a normal on log mass, truncated above at U with scale s, whose exponential has mean exp(L):
         f(mu) = mu + s^2/2 + log Phi(a - s) - log Phi(a) - L = 0,  a = (U - mu) / s.
-    f is increasing in mu (slope 1 - [lambda(a - s) - lambda(a)] / s, in (0, 1], lambda = phi / Phi), so Newton steps
-    from the untruncated value converge; mu is kept below L + 40 s. Returns mu and a."""
+    f is increasing in mu (slope 1 - [lambda(a - s) - lambda(a)] / s, in (0, 1], lambda = phi / Phi). Newton steps
+    (a lax loop, so the compiled graph stays small) from the larger of the untruncated value and the deep-truncation
+    approximation U + s^2 / (U - L) - 2 s. Residual below 1e-12 for s <= 1.6 and below 2e-5 everywhere for s <= 3 and
+    U - L >= 0.05 (the model keeps L <= U - 0.05). mu is kept below L + 100 s. Returns mu and a."""
     def lam(x):
         return jnp.exp(-0.5 * x ** 2 - 0.5 * jnp.log(2 * jnp.pi) - log_ndtr(x))
-    mu = L - 0.5 * s ** 2
-    for _ in range(steps):
+
+    def step(_, mu):
         a = (U - mu) / s
         f = mu + 0.5 * s ** 2 + log_ndtr(a - s) - log_ndtr(a) - L
         d = jnp.maximum(1.0 - (lam(a - s) - lam(a)) / s, 1e-3)
-        mu = jnp.minimum(mu - f / d, L + 40 * s)
+        return jnp.minimum(mu - f / d, L + 100 * s)
+    mu0 = jnp.maximum(L - 0.5 * s ** 2, U + s ** 2 / (U - L) - 2 * s)
+    mu = lax.fori_loop(0, steps, step, mu0 + 0.0 * (L + s + U))
     return mu, (U - mu) / s
 
 
