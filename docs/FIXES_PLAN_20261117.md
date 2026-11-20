@@ -361,3 +361,7 @@ Test 1294511 ALL CHECKS PASSED (lognormal_trc rows match the independent calcula
 ### Log 20 Nov 10:40 — purple recorded as failed under the declared rule; decision point for Adrian
 
 Purple hurdle_occ_heap (attempt 2), full roster, piecewise: D1 FAIL, 4 of 9 outside (q99_count KFM and PISCO, mixed_visit_share KFM and LTER); E10 -0.23 [-0.88, +0.41]; rw still running. Under the 21:10 rule purple was moved to hurdle_occ_heap because hurdle_cell_heap, although it passed D1 under both curves (2 of 9), missed q99_count at KFM and PISCO under both. With hurdle_occ_heap failing D1, purple is recorded as failed after two attempts, and its hurdle_occ_heap follow-ons (1255570/71/76/77) were cancelled unread. Note for Adrian: the attempt-1 family hurdle_cell_heap is the only urchin family that passed D1; adopting it would be a change to the 21:10 rule and needs his decision (its follow-on gates were cancelled at 06:30 and would have to be rerun, about a day). Not done. Cores: tr-real throttle 40, tr-sim 58 (sum about 285).
+
+### Log 20 Nov 11:20 — Adrian keeps the 21:10 rule
+
+Asked to choose between keeping the rule (purple failed) and adopting hurdle_cell_heap, Adrian replied "keep going"; read as keep the rule as written. Purple and red counts are recorded as failed after two attempts; the KFM+LTER-only responses stay as reported sensitivities. Status doc updated (section "Update, 20 November midday"). R1 runs continue.
