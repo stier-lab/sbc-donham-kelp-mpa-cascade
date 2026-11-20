@@ -100,13 +100,19 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
-| Purple urchin | rw | D1 count prediction | INCOMPLETE | fit not returned |
+| Purple urchin | rw | numerical | PASS | R-hat 1.008, ESS 619, divergences 0 |
+| Purple urchin | rw | D1 count prediction | PASS | 2 of 9 outside: q99_count|KFM, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM |
+| Purple urchin | rw | E10 (ppc fit) | REPORTED | -0.887 [-1.815, +0.147] |
+| Purple urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
+| Purple urchin | rw | D7b reference-only placebo | INCOMPLETE | 3 usable placebos |
+| Purple urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | piecewise | numerical | PASS | R-hat 1.011, ESS 449, divergences 0 |
 | Purple urchin | piecewise | D1 count prediction | PASS | 2 of 9 outside: q99_count|KFM, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM, singleton_share|PISCO |
 | Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.237 [-1.015, +0.411] |
 | Purple urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Purple urchin | piecewise | D7b reference-only placebo | INCOMPLETE | 3 usable placebos |
 | Purple urchin | piecewise | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
+| Purple urchin | both | D9 summaries missed under both curves | BOUNDED | positive_median|KFM, q99_count|KFM, q99_count|PISCO, singleton_share|KFM |
 | Red urchin | rw | numerical | PASS | R-hat 1.005, ESS 621, divergences 0 |
 | Red urchin | rw | D1 count prediction | FAIL | 3 of 9 outside: q99_count|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|LTER, all_empty_visit_share|LTER, singleton_share|PISCO, zero_and_positive_visit_share|PISCO |
 | Red urchin | rw | E10 (ppc fit) | REPORTED | -0.683 [-1.297, -0.043] |
@@ -144,8 +150,8 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Red urchin | piecewise | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
 | Red urchin | piecewise | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Red urchin | both | D9 summaries missed under both curves | BOUNDED | mixed_visit_share|LTER, q99_count|KFM, q99_count|PISCO, singleton_share|KFM, singleton_share|PISCO, zero_and_positive_visit_share|KFM |
-| Purple urchin | rw | KFM+LTER-only response | INCOMPLETE | fit not returned |
-| Purple urchin | piecewise | KFM+LTER-only response | INCOMPLETE | fit not returned |
+| Purple urchin | rw | KFM+LTER-only response | REPORTED | E10 +0.041 [-1.115, +1.194]; 1 of 6 summaries outside; numerical ok |
+| Purple urchin | piecewise | KFM+LTER-only response | REPORTED | E10 +0.119 [-0.500, +0.799]; 1 of 6 summaries outside; numerical ok |
 | Red urchin | rw | KFM+LTER-only response | REPORTED | E10 -0.338 [-1.220, +0.528]; 2 of 6 summaries outside; numerical ok |
 | Red urchin | piecewise | KFM+LTER-only response | REPORTED | E10 +0.019 [-0.445, +0.474]; 2 of 6 summaries outside; numerical ok |
 
@@ -184,7 +190,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | rw | M6 space placebo | PASS | mass mean +0.03, 0/10 exclude zero; biomass mean +0.30, 1/10 exclude zero |
 | California sheephead | rw | M7 mass predictive check (contrasts) | FAIL | 8 of 11 outside: sd_log|KFM, q05_log|KFM, q95_log|KFM, sd_log|LTER, q95_log|LTER, sd_log|PISCO, q95_log|PISCO, contrast_after_minus_before; size strata outside (reported): sd_log_n2to9|KFM, q05_log_n2to9|KFM, q95_log_n2to9|KFM, sd_log_n10plus|KFM, q05_log_n10plus|KFM, q95_log_n10plus|KFM, q95_log_n1|LTER, sd_log_n2to9|LTER, sd_log_n1|PISCO, q95_log_n1|PISCO, sd_log_n2to9|PISCO, q95_log_n2to9|PISCO, sd_log_n10plus|PISCO, q05_log_n10plus|PISCO, q95_log_n10plus|PISCO |
 | California sheephead | rw | M8 held-out size groups | PASS | 0.92, 0.91 |
-| California sheephead | rw | M9 leave one MPA out | PASS | total largest shift +0.07; mass largest shift -0.03; biomass largest shift +0.09; 12 runs |
+| California sheephead | rw | M9 leave one MPA out | PASS | total largest shift -0.17; mass largest shift -0.04; biomass largest shift -0.20; 17 runs |
 | Purple urchin | rw | M5 time placebo | PASS | total -0.75 [-2.14, +0.64]; mass -0.69 [-1.47, +0.09]; biomass -1.45 [-2.99, +0.19] |
 | Purple urchin | pw | M5 time placebo | PASS | total -0.33 [-1.45, +0.56]; mass -0.22 [-0.80, +0.20]; biomass -0.55 [-1.72, +0.52] |
 | Red urchin | rw | M5 time placebo | PASS | total -0.31 [-1.31, +0.58]; mass -0.01 [-0.83, +0.79]; biomass -0.32 [-1.63, +0.89] |
@@ -196,7 +202,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Giant kelp (plants) | rw | M6 space placebo | FAIL | mass mean -0.19, 1/10 exclude zero; biomass mean -0.58, 0/10 exclude zero |
 | Giant kelp (plants) | rw | M7 mass predictive check (contrasts) | PASS | 2 of 8 outside: q95_log|KFM, sd_log|PISCO; size strata outside (reported): q95_log_n2to9|KFM, q95_log_n10plus|KFM, q05_log_n1|PISCO, q95_log_n1|PISCO, sd_log_n2to9|PISCO, q95_log_n2to9|PISCO, q95_log_n10plus|PISCO |
 | Giant kelp (plants) | rw | M8 held-out size groups | PASS | 0.91, 0.90 |
-| Giant kelp (plants) | rw | M9 leave one MPA out | PASS | total largest shift +0.20; mass largest shift -0.08; biomass largest shift +0.24; 6 runs |
+| Giant kelp (plants) | rw | M9 leave one MPA out | PASS | total largest shift +0.21; mass largest shift -0.08; biomass largest shift +0.24; 13 runs |
 | all | rw | M7 mass predictive check (pooled) | INCOMPLETE | 23 of 38 statistics outside (rule <= 10%), 2 contrast statistics outside (rule 0) |
 
 ## F4 two-part canopy

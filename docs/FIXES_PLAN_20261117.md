@@ -302,3 +302,7 @@ Red urchin, hurdle_occ_heap (attempt 2), full roster: D1 FAIL under both curves 
 ### Log 19 Nov 18:40 — check; purple still open
 
 Purple not settled: hurdle_cell_heap rw backup (1252722_0) and hurdle_occ_heap full-roster purple (1254784) still running; only KFM+LTER-only purple hurdle_occ_heap returned. Red is closed (15:45). Running cores had fallen to 141, so: hurdle_occ_heap purple shuffles and placebos throttles raised (%40, %20), and the held hurdle_cell_heap purple placebos (1249401) released at %4 under the same rule as 06:35 (read only if purple ends on that family and passes D1; otherwise discarded unread). No gate, threshold or task changed.
+
+### Log 20 Nov 06:30 — purple family chosen by the 21:10 rule
+
+Purple hurdle_cell_heap rw backup returned: D1 PASS (2 of 9 outside: q99_count KFM and PISCO), E10 -0.89 [-1.82, +0.15]; piecewise D1 PASS (same two), E10 -0.24 [-1.02, +0.41]. D9: q99_count KFM and PISCO (and extended singleton_share KFM, positive_median KFM) are missed under both curves, so the 21:10 condition "passes D1 with nothing missed under both curves" is not met. Purple therefore uses hurdle_occ_heap; its full-roster D1 (1254784) is still running, and its follow-on gates (already running under the 06:35 rule) are read only if that D1 passes. The hurdle_cell_heap purple follow-ons (1249400, 1249401, 1252297) are cancelled and their results not read. The hurdle_cell_heap purple fits remain on record as attempt 1.
