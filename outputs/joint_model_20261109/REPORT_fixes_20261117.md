@@ -135,13 +135,19 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
-| Purple urchin | rw | D1 count prediction | INCOMPLETE | fit not returned |
+| Purple urchin | rw | numerical | PASS | R-hat 1.011, ESS 410, divergences 0 |
+| Purple urchin | rw | D1 count prediction | FAIL | 4 of 9 outside: q99_count|KFM, mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO |
+| Purple urchin | rw | E10 (ppc fit) | REPORTED | -0.850 [-1.780, +0.057] |
+| Purple urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
+| Purple urchin | rw | D7b reference-only placebo | INCOMPLETE | 5 usable placebos |
+| Purple urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | piecewise | numerical | PASS | R-hat 1.009, ESS 504, divergences 0 |
 | Purple urchin | piecewise | D1 count prediction | FAIL | 4 of 9 outside: q99_count|KFM, mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO |
 | Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.230 [-0.881, +0.412] |
 | Purple urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Purple urchin | piecewise | D7b reference-only placebo | INCOMPLETE | 5 usable placebos |
 | Purple urchin | piecewise | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
+| Purple urchin | both | D9 summaries missed under both curves | BOUNDED | mixed_visit_share|KFM, mixed_visit_share|LTER, positive_median|KFM, q99_count|KFM, q99_count|PISCO, singleton_share|KFM, singleton_share|PISCO, zero_and_positive_visit_share|KFM |
 | Red urchin | rw | numerical | PASS | R-hat 1.008, ESS 803, divergences 0 |
 | Red urchin | rw | D1 count prediction | FAIL | 4 of 9 outside: q99_count|KFM, mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO |
 | Red urchin | rw | E10 (ppc fit) | REPORTED | -0.645 [-1.238, -0.090] |
@@ -216,8 +222,8 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 |---|---|---|---|---|
 | all |  | M1 convergence | INCOMPLETE | lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned |
 | all |  | M2 seeds agree | INCOMPLETE |  |
-| all |  | M3 std mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
-| all |  | M3 std biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 std mass coverage | INCOMPLETE | 0.94 of 34 (rule >= 0.80) |
+| all |  | M3 std biomass coverage | INCOMPLETE | 0.88 of 34 (rule >= 0.80) |
 | all |  | M3 null mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M3 null biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M3 trend mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
@@ -228,6 +234,10 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | all |  | M4 visitnoise biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 coupled mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 coupled biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| Red urchin | rw | M5 time placebo | PASS | total -0.26 [-1.10, +0.56]; mass +0.01 [-0.75, +0.80]; biomass -0.25 [-1.48, +0.85] |
+| Red urchin | pw | M5 time placebo | PASS | total -0.10 [-0.62, +0.39]; mass -0.00 [-0.37, +0.36]; biomass -0.10 [-0.73, +0.55] |
+| Giant kelp (plants) | rw | M5 time placebo | PASS | total -1.11 [-5.33, +3.52]; mass +0.04 [-1.17, +1.13]; biomass -1.06 [-5.05, +3.80] |
+| Giant kelp (plants) | pw | M5 time placebo | PASS | total -0.04 [-1.90, +1.71]; mass -0.00 [-0.47, +0.48]; biomass -0.04 [-1.91, +1.79] |
 
 ## F4 two-part canopy
 

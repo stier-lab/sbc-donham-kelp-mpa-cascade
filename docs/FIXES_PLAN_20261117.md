@@ -365,3 +365,7 @@ Purple hurdle_occ_heap (attempt 2), full roster, piecewise: D1 FAIL, 4 of 9 outs
 ### Log 20 Nov 11:20 — Adrian keeps the 21:10 rule
 
 Asked to choose between keeping the rule (purple failed) and adopting hurdle_cell_heap, Adrian replied "keep going"; read as keep the rule as written. Purple and red counts are recorded as failed after two attempts; the KFM+LTER-only responses stay as reported sensitivities. Status doc updated (section "Update, 20 November midday"). R1 runs continue.
+
+### Log 20 Nov 13:55 — check
+
+Mac was offline about 12:10-13:50 (check missed). Purple hurdle_occ_heap rw returned: D1 FAIL, same 4 of 9 as piecewise; purple failure stands on both curves. R1: 40 real fits and 58 simulations running (277 cores), no failures; first returns are M5 time placebos for red and kelp under both curves, all PASS (attempt 2). 34 of 600 simulations returned (coverage needs 100 per scenario). Sheephead real fits (33 tasks, doubled chains) have no progress output; first ones at 5 h. If any times out at 3 days it is resubmitted with a longer limit.
