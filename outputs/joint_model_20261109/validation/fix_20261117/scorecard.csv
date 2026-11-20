@@ -109,7 +109,12 @@ F2 hurdle_cell_heap,pur,piecewise,KFM+LTER-only response,REPORTED,"E10 +0.091 [-
 F2 hurdle_cell_heap,red,rw,KFM+LTER-only response,REPORTED,"E10 -0.522 [-1.630, +0.542]; 2 of 6 summaries outside; numerical ok"
 F2 hurdle_cell_heap,red,piecewise,KFM+LTER-only response,REPORTED,"E10 -0.001 [-0.526, +0.506]; 2 of 6 summaries outside; numerical ok"
 F2 attempt 2: hurdle_occ_heap,pur,rw,D1 count prediction,INCOMPLETE,fit not returned
-F2 attempt 2: hurdle_occ_heap,pur,piecewise,D1 count prediction,INCOMPLETE,fit not returned
+F2 attempt 2: hurdle_occ_heap,pur,piecewise,numerical,PASS,"R-hat 1.009, ESS 504, divergences 0"
+F2 attempt 2: hurdle_occ_heap,pur,piecewise,D1 count prediction,FAIL,"4 of 9 outside: q99_count|KFM, mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO"
+F2 attempt 2: hurdle_occ_heap,pur,piecewise,E10 (ppc fit),REPORTED,"-0.230 [-0.881, +0.412]"
+F2 attempt 2: hurdle_occ_heap,pur,piecewise,D7a label permutation,INCOMPLETE,0 usable shuffles
+F2 attempt 2: hurdle_occ_heap,pur,piecewise,D7b reference-only placebo,INCOMPLETE,5 usable placebos
+F2 attempt 2: hurdle_occ_heap,pur,piecewise,D2 known-zero coverage,INCOMPLETE,0 of 20 refits returned
 F2 attempt 2: hurdle_occ_heap,red,rw,numerical,PASS,"R-hat 1.008, ESS 803, divergences 0"
 F2 attempt 2: hurdle_occ_heap,red,rw,D1 count prediction,FAIL,"4 of 9 outside: q99_count|KFM, mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO"
 F2 attempt 2: hurdle_occ_heap,red,rw,E10 (ppc fit),REPORTED,"-0.645 [-1.238, -0.090]"
@@ -172,6 +177,20 @@ F3 lognormal_ind,kelp,rw,M7 mass predictive check (contrasts),PASS,"2 of 8 outsi
 F3 lognormal_ind,kelp,rw,M8 held-out size groups,PASS,"0.91, 0.90"
 F3 lognormal_ind,kelp,rw,M9 leave one MPA out,PASS,total largest shift +0.21; mass largest shift -0.08; biomass largest shift +0.24; 13 runs
 F3 lognormal_ind,all,rw,M7 mass predictive check (pooled),INCOMPLETE,"23 of 38 statistics outside (rule <= 10%), 2 contrast statistics outside (rule 0)"
+F3 attempt 2: lognormal_trc,all,,M1 convergence,INCOMPLETE,lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned
+F3 attempt 2: lognormal_trc,all,,M2 seeds agree,INCOMPLETE,
+F3 attempt 2: lognormal_trc,all,,M3 std mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M3 std biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M3 null mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M3 null biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M3 trend mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M3 trend biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M4 bimodal mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M4 bimodal biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M4 visitnoise mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M4 visitnoise biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M4 coupled mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M4 coupled biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 F4 two-part canopy,can,rw,C2 convergence,FAIL,1.067/38/0
 F4 two-part canopy,can,rw,E10,REPORTED,"+0.608 [+0.012, +1.203]"
 F4 two-part canopy,can,rw,C4 shuffles,INCOMPLETE,0 usable

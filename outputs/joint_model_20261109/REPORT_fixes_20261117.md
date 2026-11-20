@@ -136,7 +136,12 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Purple urchin | rw | D1 count prediction | INCOMPLETE | fit not returned |
-| Purple urchin | piecewise | D1 count prediction | INCOMPLETE | fit not returned |
+| Purple urchin | piecewise | numerical | PASS | R-hat 1.009, ESS 504, divergences 0 |
+| Purple urchin | piecewise | D1 count prediction | FAIL | 4 of 9 outside: q99_count|KFM, mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO |
+| Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.230 [-0.881, +0.412] |
+| Purple urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
+| Purple urchin | piecewise | D7b reference-only placebo | INCOMPLETE | 5 usable placebos |
+| Purple urchin | piecewise | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Red urchin | rw | numerical | PASS | R-hat 1.008, ESS 803, divergences 0 |
 | Red urchin | rw | D1 count prediction | FAIL | 4 of 9 outside: q99_count|KFM, mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO |
 | Red urchin | rw | E10 (ppc fit) | REPORTED | -0.645 [-1.238, -0.090] |
@@ -204,6 +209,25 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Giant kelp (plants) | rw | M8 held-out size groups | PASS | 0.91, 0.90 |
 | Giant kelp (plants) | rw | M9 leave one MPA out | PASS | total largest shift +0.21; mass largest shift -0.08; biomass largest shift +0.24; 13 runs |
 | all | rw | M7 mass predictive check (pooled) | INCOMPLETE | 23 of 38 statistics outside (rule <= 10%), 2 contrast statistics outside (rule 0) |
+
+## F3 attempt 2: lognormal_trc
+
+| Response | Curve | Check | Result | Detail |
+|---|---|---|---|---|
+| all |  | M1 convergence | INCOMPLETE | lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned |
+| all |  | M2 seeds agree | INCOMPLETE |  |
+| all |  | M3 std mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 std biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 null mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 null biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 trend mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 trend biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 bimodal mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 bimodal biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 visitnoise mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 visitnoise biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 coupled mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 coupled biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 
 ## F4 two-part canopy
 
