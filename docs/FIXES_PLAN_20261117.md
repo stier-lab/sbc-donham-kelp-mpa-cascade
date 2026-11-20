@@ -353,3 +353,7 @@ lognormal_trc implemented (model_multi.mass_layer, trunc_location by Newton step
 ### Log 20 Nov 07:45 — R1 solver speed-up and resubmission (no change to the model)
 
 First smoke (1294286): held-out lobster fit and std simulation returned and look sane (m_eps_contrast 0 by construction; held-out coverage 0.92; diagnostic only), but each took about 50 min at 150+150 iterations, too slow for the full lists. The location solver was unrolled for 30 Newton steps. Replaced by a lax loop of 10 steps from a better start (the larger of the untruncated value and the deep-truncation approximation); same equation, same model. Residual below 1e-12 for log-SD up to 1.6 and below 2e-5 everywhere for log-SD up to 3 with bound gap >= 0.05; gradient matches finite differences. Cancelled 1294286/95/96 (and 1294503-06, which a stale file copy had sent with the old solver); resubmitted the chain test 1294511 -> smoke 1294512 -> fix_tr_real 1294513 and fix_tr_sim 1294514 (afterok).
+
+### Log 20 Nov 09:15 — R1 running
+
+Test 1294511 ALL CHECKS PASSED (lognormal_trc rows match the independent calculation). Smoke 1294512: four results, 17-25 min for lobster and kelp, 58 min for the sheephead bimodal simulation (about 3x faster than the first smoke). Estimated full runs: simulations 3-10 h (24 h limit), real fits 9 h (lobster) to about 2.5 days (sheephead, doubled chains; 3-day limit). fix_tr_real 1294513 and fix_tr_sim 1294514 started; throttles 6 and 4, raised as the urchin follow-ons drain. Purple hurdle_occ_heap full-roster D1 not yet returned.
