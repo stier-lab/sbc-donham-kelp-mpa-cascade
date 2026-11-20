@@ -306,3 +306,46 @@ Purple not settled: hurdle_cell_heap rw backup (1252722_0) and hurdle_occ_heap f
 ### Log 20 Nov 06:30 — purple family chosen by the 21:10 rule
 
 Purple hurdle_cell_heap rw backup returned: D1 PASS (2 of 9 outside: q99_count KFM and PISCO), E10 -0.89 [-1.82, +0.15]; piecewise D1 PASS (same two), E10 -0.24 [-1.02, +0.41]. D9: q99_count KFM and PISCO (and extended singleton_share KFM, positive_median KFM) are missed under both curves, so the 21:10 condition "passes D1 with nothing missed under both curves" is not met. Purple therefore uses hurdle_occ_heap; its full-roster D1 (1254784) is still running, and its follow-on gates (already running under the 06:35 rule) are read only if that D1 passes. The hurdle_cell_heap purple follow-ons (1249400, 1249401, 1252297) are cancelled and their results not read. The hurdle_cell_heap purple fits remain on record as attempt 1.
+
+## Resolution plan, 20 Nov 06:45 PST (declared before any of these fits; Adrian asked to plan and execute)
+
+Rules unchanged: no gate loosened, nothing chosen by direction or significance of a result, both curves reported,
+two serious attempts per gate and then the failure is recorded. Each item names its attempt number.
+
+**R1. Size model, attempt 2 (all taxa): `mass_obs = lognormal_trc`.** Two changes, both from the 21:40 / 12:40
+diagnosis, neither tuned on results:
+- *Group effects centred within station x period.* The visit-group effects (eps) keep their prior but are made to sum to
+  zero, weighted by animals, within each station x (before, after) cell, so a systematic protected after-period shift
+  cannot sit in them and must be carried by the mean surface (station level, station AR(1) process, response curve).
+  Replicates in the checks redraw eps and centre them the same way.
+- *Individual sizes bounded above.* Individual log masses are normal truncated above at U[taxon, program] = the largest
+  individual log mass in that program's data (fixed, outcome-independent; programs with only group means are not
+  truncated). Urchin log masses are left-skewed (skewness -0.5 to -1.4; the 99th percentile lies 1.3-1.6 SD above
+  the mean against 2.3 for a normal), and KFM sheephead arithmetic group means vary less than a lognormal implies; the
+  bound removes the implausible upper tail. The mass surface keeps its meaning (log arithmetic mean mass): the location
+  of each group's individual distribution is solved from its mean by a few fixed-point steps. Mean-only groups use a
+  lognormal matched to the mean and variance of the mean of n truncated individuals.
+- Rerun: all M-gate fits and simulations (the fix_ln_real and fix_ln_sim lists with lognormal_ind replaced), including
+  the bimodal scenario. Simulation std scenario draws individuals from the truncated distribution. Independent tests
+  (scipy truncated normal; mean identity; centring) before submission.
+- Sheephead convergence (M1 failed on ESS 226-257, R-hat up to 1.027): sheephead size fits run with doubled chains
+  (warmup 6000, samples 12000, thin 4). Longer chains change no gate. Same for any taxon whose attempt-2 fit misses M1.
+- If a size gate still fails after attempt 2, it is recorded as failed and the size part is reported with that failure.
+
+**R2. Sheephead density: no new attempt.** Correction made before any submission: sheephead already runs on
+`hurdle_cell` (F1, 17 Nov), and the 18 Nov 21:20 log made its density scorecard final. D7a fails under the piecewise
+curve (2 of 20 shuffles at least as large; random walk passes, 1 of 20) and D7b is flagged (reference-only placebo
+mean +0.27 against +0.31 observed under the random walk). The D7b flag is a substantive result about the reference
+sites, not a model error, so there is no diagnosis that a further count family would address; both stay recorded.
+
+**R3. Purple urchin**: unchanged (20 Nov 06:30); waits on hurdle_occ_heap D1.
+
+**R4. Closed, recorded**: red urchin counts (failed twice), canopy C4 (failed twice; 12 Nov model stands), kelp D3 and
+sheephead D3 (effects not robust to the known-zero lean; reported, not failures to fix).
+
+**R5. Red-urchin M7 row labelled PASS with 8 of 11 outside**: checked; the report applies the plan as written (MASS_VALIDATION_PLAN M7: per taxon, no protected-versus-reference contrast outside; the 10%% limit applies to all statistics pooled, which currently fails). No change.
+change.
+
+### Log 20 Nov 06:50 — R1 submitted
+
+lognormal_trc implemented (model_multi.mass_layer, trunc_location by Newton steps, trunc_rel_var, centre_in_cells; data_mass trunc_U, g_cell; prep_mass lmax; run_multi checks and simulations). prep_mass rerun: 16,373 groups, all existing columns identical, new lmax only; bounds by taxon/program from the data maxima. Independent test (test_multi section 3, scipy brentq root for the location, loop centring) matches to 7.5e-15 for lobster, purple and sheephead, GRIT job 1294268, ALL CHECKS PASSED; numerical check of the location solver against direct integration across s 0.2-2 and bound gaps 0.05-8: worst log-mean error 1.9e-9. Snapshot mpa-fix5-20261120. Smoke array 1294286 (held-out fit, std/bimodal/visitnoise simulations, short chains); full lists fix_tr_real (155) and fix_tr_sim (600) submitted afterok on the smoke (1294295, 1294296), throttled low until the urchin follow-ons drain. Count families in these fits as now chosen (lobster and sheephead hurdle_cell, kelp hurdle_occ, urchins hurdle_occ_heap); sheephead real fits with doubled chains. Report: F3 block now scores both lognormal_ind (attempt 1) and lognormal_trc (attempt 2); attempt-1 rows unchanged.

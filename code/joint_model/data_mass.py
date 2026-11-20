@@ -74,9 +74,11 @@ def mass_groups(uses_path, taxon, inv_path=None, variant="main", drop=()):
             g = g[~((g.Source == "KFM") & (g.kind == "roving"))] if d == "KFM-roving" else g[g.Source != d]
         if "individual" not in g:
             g["individual"], g["slog"], g["slog2"] = False, np.nan, np.nan
+        if "lmax" not in g:
+            g["lmax"] = np.nan
         if variant != "main":       # log-mass sums are kept for the adopted allometry and all animals only
             g["individual"] = False
-        g = g[["station", "year", "zone", "n", "mean", "kind", "individual", "slog", "slog2"]]
+        g = g[["station", "year", "zone", "n", "mean", "kind", "individual", "slog", "slog2", "lmax"]]
         return g[(g.n > 0) & (g["mean"] > 0)], str(f.name)
     if variant != "main":
         raise FileNotFoundError("mass_groups.parquet (from prep_mass.py) is needed for variant " + variant)
@@ -91,7 +93,7 @@ def mass_groups(uses_path, taxon, inv_path=None, variant="main", drop=()):
     inv = inv[(inv.Taxa == taxon) & inv.Source.isin(["KFM", "PISCO"]) & (inv.n_sized > 0) & (inv.mean_mass > 0)]
     p = pd.DataFrame(dict(station=inv.Source + "|" + inv.site, year=inv.year.astype(int), zone=inv.zone, n=inv.n_sized.astype(float),
                           mean=inv.mean_mass, kind="pool"))
-    g = pd.concat([a, p], ignore_index=True).assign(individual=False, slog=np.nan, slog2=np.nan)
+    g = pd.concat([a, p], ignore_index=True).assign(individual=False, slog=np.nan, slog2=np.nan, lmax=np.nan)
     for d in drop:
         g = g[~g.station.str.startswith(d + "|")]
     return g[(g.n > 0) & (g["mean"] > 0)], "size_pool_inventory.csv + survey-unit table"
@@ -134,8 +136,17 @@ def build_mass(uses_path, D, taxon, min_before=3, inv_path=None, variant="main",
         d = sy[(sy.mpa == m) & (sy.year < sy["T"])]
         ba[m] = int((d.groupby("year").prot.nunique() == 2).sum() >= min_before)
     prog = np.asarray(D["st_prog"])[keep]
+    # lognormal_trc (resolution plan 20 Nov R1): upper bound on individual log mass per program = the largest measured
+    # individual in that program (all groups, before any hold-out); programs with no individual groups are not bounded
+    allg = pd.concat([g, held]) if len(held) else g
+    trunc_U = np.full(int(max(prog.max(), 0)) + 1, 50.0)
+    for p_ in np.unique(prog):
+        x = allg[(prog[allg.s.values] == p_) & allg.individual.astype(bool) & allg.lmax.notna()]
+        if len(x):
+            trunc_U[int(p_)] = float(x.lmax.max())
     g_year = g.year.values
     extra = dict(g_post=(g_year >= T_st[g.s.values]).astype(float), g_prot=st_prot[g.s.values], g_age=(g_year - T_st[g.s.values]).astype(float))
+    extra.update(trunc_U=trunc_U, g_cell=(2 * g.s.values + (g_year >= T_st[g.s.values])).astype(int), n_cell=int(2 * len(keep)))
     if len(held):
         extra.update(h_s=held.s.values.astype(int), h_t=held.t.values.astype(int), h_n=held.n.values.astype(float),
                      h_mean=held["mean"].values.astype(float), h_prog=prog[held.s.values], h_zone=held.zone.map(ZMAP).fillna(0).values.astype(int),

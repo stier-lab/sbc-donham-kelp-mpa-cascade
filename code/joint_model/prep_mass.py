@@ -46,6 +46,7 @@ def add(tx, source, site, year, date, zone, kind, size, count, thr=None, individ
     r = dict(Taxa=tx, Source=source, site=site, year=int(year), date=date, zone=zone, kind=kind, n=float(n),
              individual=bool(individual), slog=float(count @ lm) if individual else np.nan,
              slog2=float(count @ lm ** 2) if individual else np.nan,
+             lmax=float(lm[count > 0].max()) if individual else np.nan,   # largest individual log mass (lognormal_trc bound)
              mean=float(np.average(mvar(tx, size, 0), weights=count)), mean_blo=float(np.average(mvar(tx, size, -.1), weights=count)),
              mean_bhi=float(np.average(mvar(tx, size, .1), weights=count)), n25=np.nan, mean25=np.nan)
     if thr is not None:

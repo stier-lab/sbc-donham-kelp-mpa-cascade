@@ -19,6 +19,9 @@ from data_multi import build_multi, TAXA, EDGES, CONFIG
 from data_mass import build_mass, find_beside
 from data_canopy import attach_canopy
 from model_multi import model, basis_row
+import model_multi as mm
+import jax.numpy as jnp
+from scipy import stats
 from count_holdout import partition as partition_count_holdout, draws as count_holdout_draws, summarize as summarize_count_holdout
 
 SITES = ["count_empty_intercept", "count_empty_slope", "c_det_pix", "c_quarter_p", "c_quarter", "c_det0", "c_det_slope", "c_sd", "c_sigma_det_poly", "c_z_det_poly", "count_zero_intercept", "count_zero_slope", "count_phi_slope", "sigma_cluster", "sigma_trend", "mu_pretrend", "sigma_pretrend", "pretrend", "E10_mass", "E10_biomass", "m_g_knots", "m_rho", "m_sigma_process", "m_sigma_region_year", "m_sigma_drift", "m_sigma_drift_region",
@@ -219,20 +222,30 @@ def simulate_mass(mass, truth, seed, scenario="std", obs="gamma"):
 
         def draw(t_ix, s_ix, zone, n):
             mean = np.exp(logM[t_ix, s_ix] + np.array(tr["zone"])[zone])
-            if scenario == "bimodal" and obs != "lognormal_ind":   # lognormal_ind draws its own two cohorts below
+            if scenario == "bimodal" and obs not in ("lognormal_ind", "lognormal_trc"):   # these draw their own two cohorts below
                 sd = 0.3; mu = np.array([0.0, 1.5]); pr = np.array([0.4, 0.6]); norm = float(pr @ np.exp(mu + sd ** 2 / 2))
                 y = np.empty(len(n))
                 for i, k in enumerate(n.astype(int)):
                     comp = rng.random(k) < pr[1]
                     y[i] = np.exp(mu[comp.astype(int)] + sd * rng.normal(size=k)).mean() * mean[i] / norm
                 return y
-            if obs == "lognormal_ind":
+            if obs in ("lognormal_ind", "lognormal_trc"):
                 # individual lognormal masses around a group mean carrying its own group effect; the sufficient
-                # statistics are returned through ind_stats for groups the real data hold as individuals
+                # statistics are returned through ind_stats for groups the real data hold as individuals.
+                # lognormal_trc (std, null, trend, visitnoise, coupled): individuals are drawn truncated above at the
+                # program's bound, with the location solved so the group's arithmetic mean is gm
                 gm = mean * np.exp(tr["sigma_group"] * rng.normal(size=len(n)))
                 y = np.empty(len(n)); sl = np.empty(len(n)); sl2 = np.empty(len(n))
+                if obs == "lognormal_trc":
+                    Ug = np.asarray(M["trunc_U"])[np.asarray(M["st_prog"])[s_ix]]
+                    Lg = np.minimum(np.log(gm), Ug - 0.05)
+                    mug = np.asarray(mm.trunc_location(jnp.asarray(Lg), jnp.asarray(np.full(len(n), tr["sd_log"])), jnp.asarray(Ug))[0])
                 for i, k in enumerate(np.maximum(np.round(n), 1).astype(int)):
-                    lx = np.log(gm[i]) - tr["sd_log"] ** 2 / 2 + tr["sd_log"] * rng.normal(size=k)
+                    if obs == "lognormal_trc" and scenario != "bimodal":
+                        bnd = (Ug[i] - mug[i]) / tr["sd_log"]
+                        lx = mug[i] + tr["sd_log"] * stats.truncnorm.rvs(-np.inf, bnd, size=k, random_state=rng)
+                    else:
+                        lx = np.log(gm[i]) - tr["sd_log"] ** 2 / 2 + tr["sd_log"] * rng.normal(size=k)
                     if scenario == "bimodal":
                         comp = rng.random(k) < 0.6
                         lx = lx + np.where(comp, 1.5, 0.0) - np.log(0.4 + 0.6 * np.exp(1.5))
@@ -250,7 +263,7 @@ def simulate_mass(mass, truth, seed, scenario="std", obs="gamma"):
 
         ind_stats = []
         M2 = dict(M); M2["g_mean"] = draw(M["g_t"], M["g_s"], M["g_zone"], M["g_n"])
-        if obs == "lognormal_ind":
+        if obs in ("lognormal_ind", "lognormal_trc"):
             M2["g_slog"], M2["g_slog2"] = ind_stats[0]
         if "h_s" in M:
             M2["h_mean"] = draw(M["h_t"], M["h_s"], M["h_zone"], M["h_n"])
@@ -275,11 +288,26 @@ def mass_checks(mc, data, edges, config, kw, n_draws, seed):
     pred = Predictive(model, posterior_samples=thin, return_sites=sites)(jax.random.PRNGKey(seed + 11), data, edges, config, **{**kw, "expose": True})
     rng = np.random.default_rng(seed + 13); out = {}
     for g in tags:
-        M = mass[g]; mu = np.asarray(pred[f"{g}:m_mu_groups"]); logn = kw.get("mass_obs", "gamma") in ("lognormal", "lognormal_ind")
+        M = mass[g]; mu = np.asarray(pred[f"{g}:m_mu_groups"]); mobs = kw.get("mass_obs", "gamma")
+        logn = mobs in ("lognormal", "lognormal_ind", "lognormal_trc")
         k = np.asarray(thin[f"{g}:m_sd_log" if logn else f"{g}:m_shape"])
-        tau_g = np.asarray(thin[f"{g}:m_sigma_group"]) if kw.get("mass_obs") == "lognormal_ind" else None
+        tau_g = np.asarray(thin[f"{g}:m_sigma_group"]) if mobs in ("lognormal_ind", "lognormal_trc") else None
 
-        def draw(mu_, n_, prog_, floor_):          # replicate group means from the fitted observation model
+        def draw(mu_, n_, prog_, floor_, cell_=None):   # replicate group means from the fitted observation model
+            if mobs == "lognormal_trc":
+                # fresh group effects, centred within station x period cells for fitted groups (as in the model), then
+                # the mean of n truncated-lognormal individuals as a lognormal matched on mean and variance
+                ep = tau_g[:, prog_] * rng.normal(size=mu_.shape)
+                if cell_ is not None:
+                    for cc in np.unique(cell_):
+                        kk = cell_ == cc
+                        ep[:, kk] -= (ep[:, kk] * n_[None, kk]).sum(1, keepdims=True) / n_[kk].sum()
+                U_ = np.asarray(M["trunc_U"])[prog_][None, :]; s_ = k[:, prog_]
+                L_ = np.minimum(np.log(mu_) + ep, U_ - 0.05)
+                m_, a_ = mm.trunc_location(jnp.asarray(L_), jnp.asarray(s_), jnp.asarray(U_))
+                rv = np.asarray(mm.trunc_rel_var(jnp.asarray(L_), m_, jnp.asarray(s_), a_))
+                s2 = np.log1p(rv / n_[None, :])
+                return np.exp(L_ - 0.5 * s2 + np.sqrt(s2) * rng.normal(size=mu_.shape))
             if tau_g is not None:
                 # fresh group effects for every replicate (new sets of measured animals), then the mean of n
                 # individuals by Fenton-Wilkinson (exact for n = 1)
@@ -314,7 +342,7 @@ def mass_checks(mc, data, edges, config, kw, n_draws, seed):
         names = ([f"{s_}|prog{p_}" for p_ in progs for s_ in ("sd_log", "q05_log", "q95_log")]
                  + [f"{s_}_{label}|prog{pi}" for pi, label, _ in size_strata for s_ in ("sd_log", "q05_log", "q95_log")]
                  + ["contrast_after_minus_before", "contrast_age10plus_minus_age0to5"])
-        yrep = draw(mu, w, M["g_prog"], M["g_floor"])
+        yrep = draw(mu, w, M["g_prog"], M["g_floor"], M.get("g_cell"))
         reps = np.array([stats(yrep[d]) for d in range(len(idx))])
         out[f"{g}|names"] = np.array(names); out[f"{g}|obs"] = np.array(stats(M["g_mean"])); out[f"{g}|reps"] = reps
         if "h_s" in M:
@@ -767,7 +795,7 @@ def main():
     ap.add_argument("--permute-seed", type=int, default=None, help="randomization placebo: deal the protected labels out at random within each MPA and its references")
     ap.add_argument("--space-placebo-seed", type=int, default=None, help="space placebo: reference stations only, one relabelled as protected per MPA")
     ap.add_argument("--mass-scale", type=float, default=1.0, help="multiplier on the prior scale of the mass response increments")
-    ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal", "gamma_floor", "lognormal_ind"], help="group mean mass distribution; gamma_floor: PISCO urchin size-floor trial")
+    ap.add_argument("--mass-obs", default="gamma", choices=["gamma", "lognormal", "gamma_floor", "lognormal_ind", "lognormal_trc"], help="group mean mass distribution; gamma_floor: PISCO urchin size-floor trial")
     ap.add_argument("--count-obs", default="nb", choices=["nb", "hurdle", "hurdle_varyphi", "hurdle_visit", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi", "hurdle_occ_heap"],
                     help="experimental count observation model; hurdle_varyphi lets positive-count dispersion vary with expected count")
     ap.add_argument("--mass-link", action="store_true", help="let mean mass depend on the same-year fluctuation of the taxon's density")

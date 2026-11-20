@@ -172,97 +172,99 @@ density("F2 attempt 2: hurdle_occ_heap", "oh", ("pur", "red"),
              nref="fix_oh_null_refit"), kl=oh_ppc)
 
 # ---- F3 mass: M1-M9 with the 12 Nov rules -----------------------------------------------------------------------
-F = load("fix_ln_real"); S = load("fix_ln_sim")
-MT = ("lob", "shp", "pur", "red", "kelp")
-main = lambda g, c, s: F.get(f"ln_{'mx' if g == 'shp' else 'mm'}_{g}_{c}_s{s}")
-rs = [(g, c, s, main(g, c, s)) for g in MT for c, s in (("rw", 1), ("rw", 2), ("pw", 1))]
-done = all(r is not None for *_, r in rs)
-add("F3 lognormal_ind", "all", "", "M1 convergence", "INCOMPLETE" if not done else ("PASS" if all(strict(r) for *_, r in rs) else "FAIL"),
-    "; ".join(f"{g} {c} s{s}: " + ("not returned" if r is None else f"{r['worst_rhat']:.3f}/{r['min_neff']:.0f}/{r['divergences']}") for g, c, s, r in rs))
-d2 = {g: max(abs(main(g, "rw", 1)[f"{g}:{q}"]["mean"] - main(g, "rw", 2)[f"{g}:{q}"]["mean"]) for q in ("E10_total", "E10_mass", "E10_biomass"))
-      for g in MT if main(g, "rw", 1) and main(g, "rw", 2)}
-add("F3 lognormal_ind", "all", "", "M2 seeds agree", "INCOMPLETE" if len(d2) < 5 else ("PASS" if max(d2.values()) < .05 else "FAIL"),
-    "; ".join(f"{g} {v:.3f}" for g, v in d2.items()))
-for g in MT:
-    for c in ("rw", "pw"):
-        r = main(g, c, 1)
-        if r:
-            add("F3 lognormal_ind", g, c, "effects (main fit)", "REPORTED",
-                "; ".join(f"{q.split('_')[1]} {r[f'{g}:{q}']['mean']:+.2f} [{r[f'{g}:{q}']['5.0%']:+.2f}, {r[f'{g}:{q}']['95.0%']:+.2f}]"
-                          for q in ("E10_total", "E10_mass", "E10_biomass")))
+for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim"),
+                           ("F3 attempt 2: lognormal_trc", "tr", "fix_tr_real", "fix_tr_sim")):
+    F = load(B3R); S = load(B3S)
+    MT = ("lob", "shp", "pur", "red", "kelp")
+    main = lambda g, c, s: F.get(f"{P3}_{'mx' if g == 'shp' else 'mm'}_{g}_{c}_s{s}")
+    rs = [(g, c, s, main(g, c, s)) for g in MT for c, s in (("rw", 1), ("rw", 2), ("pw", 1))]
+    done = all(r is not None for *_, r in rs)
+    add(FAM3, "all", "", "M1 convergence", "INCOMPLETE" if not done else ("PASS" if all(strict(r) for *_, r in rs) else "FAIL"),
+        "; ".join(f"{g} {c} s{s}: " + ("not returned" if r is None else f"{r['worst_rhat']:.3f}/{r['min_neff']:.0f}/{r['divergences']}") for g, c, s, r in rs))
+    d2 = {g: max(abs(main(g, "rw", 1)[f"{g}:{q}"]["mean"] - main(g, "rw", 2)[f"{g}:{q}"]["mean"]) for q in ("E10_total", "E10_mass", "E10_biomass"))
+          for g in MT if main(g, "rw", 1) and main(g, "rw", 2)}
+    add(FAM3, "all", "", "M2 seeds agree", "INCOMPLETE" if len(d2) < 5 else ("PASS" if max(d2.values()) < .05 else "FAIL"),
+        "; ".join(f"{g} {v:.3f}" for g, v in d2.items()))
+    for g in MT:
+        for c in ("rw", "pw"):
+            r = main(g, c, 1)
+            if r:
+                add(FAM3, g, c, "effects (main fit)", "REPORTED",
+                    "; ".join(f"{q.split('_')[1]} {r[f'{g}:{q}']['mean']:+.2f} [{r[f'{g}:{q}']['5.0%']:+.2f}, {r[f'{g}:{q}']['95.0%']:+.2f}]"
+                              for q in ("E10_total", "E10_mass", "E10_biomass")))
 
 
-def sim_rule(scs, label):
-    for sc in scs:
-        cov = {q: [] for q in ("E10_mass", "E10_biomass")}; ex = []
-        for g in MT:
-            for k, r in S.items():
-                if not k.startswith(f"ln_v_sim_{sc}_{g}_"):
-                    continue
-                for q in cov:
-                    t = r["truth"][g][q]; lo, hi = r[f"{g}:{q}"]["5.0%"], r[f"{g}:{q}"]["95.0%"]
-                    cov[q].append(lo <= t <= hi)
-                lo, hi = r[f"{g}:E10_mass"]["5.0%"], r[f"{g}:E10_mass"]["95.0%"]; ex.append(lo > 0 or hi < 0)
-        for q, c_ in cov.items():
-            n = len(c_); thr = .9 - 2 * np.sqrt(.09 / max(n, 1))
-            res = "INCOMPLETE" if n < 100 else ("PASS" if np.mean(c_) >= thr - 1e-9 else "FAIL")  # 84 of 100 meets ">= 0.84"; guard against float rounding
-            add("F3 lognormal_ind", "all", "", f"{label} {sc} {q.split('_')[1]} coverage", res, f"{np.mean(c_) if n else float('nan'):.2f} of {n} (rule >= {thr:.2f})")
-        if sc in ("null", "trend") and ex:
-            add("F3 lognormal_ind", "all", "", f"{label} {sc} mass intervals excluding zero", "PASS" if np.mean(ex) <= .16 else "FAIL", f"{np.mean(ex):.2f} of {len(ex)} (rule <= 0.16)")
+    def sim_rule(scs, label):
+        for sc in scs:
+            cov = {q: [] for q in ("E10_mass", "E10_biomass")}; ex = []
+            for g in MT:
+                for k, r in S.items():
+                    if not k.startswith(f"{P3}_v_sim_{sc}_{g}_"):
+                        continue
+                    for q in cov:
+                        t = r["truth"][g][q]; lo, hi = r[f"{g}:{q}"]["5.0%"], r[f"{g}:{q}"]["95.0%"]
+                        cov[q].append(lo <= t <= hi)
+                    lo, hi = r[f"{g}:E10_mass"]["5.0%"], r[f"{g}:E10_mass"]["95.0%"]; ex.append(lo > 0 or hi < 0)
+            for q, c_ in cov.items():
+                n = len(c_); thr = .9 - 2 * np.sqrt(.09 / max(n, 1))
+                res = "INCOMPLETE" if n < 100 else ("PASS" if np.mean(c_) >= thr - 1e-9 else "FAIL")  # 84 of 100 meets ">= 0.84"; guard against float rounding
+                add(FAM3, "all", "", f"{label} {sc} {q.split('_')[1]} coverage", res, f"{np.mean(c_) if n else float('nan'):.2f} of {n} (rule >= {thr:.2f})")
+            if sc in ("null", "trend") and ex:
+                add(FAM3, "all", "", f"{label} {sc} mass intervals excluding zero", "PASS" if np.mean(ex) <= .16 else "FAIL", f"{np.mean(ex):.2f} of {len(ex)} (rule <= 0.16)")
 
 
-M7 = []
-sim_rule(("std", "null", "trend"), "M3")
-sim_rule(("bimodal", "visitnoise", "coupled"), "M4")
-for g in MT:
-    for c in ("rw", "pw"):
-        r = F.get(f"ln_v_time_{g}_{c}")
-        if r:
-            ok = all(r[f"{g}:{q}"]["5.0%"] <= 0 <= r[f"{g}:{q}"]["95.0%"] for q in ("E10_mass", "E10_biomass"))
-            add("F3 lognormal_ind", g, c, "M5 time placebo", "PASS" if ok else "FAIL",
-                "; ".join(f"{q.split('_')[1]} {r[f'{g}:{q}']['mean']:+.2f} [{r[f'{g}:{q}']['5.0%']:+.2f}, {r[f'{g}:{q}']['95.0%']:+.2f}]" for q in ("E10_total", "E10_mass", "E10_biomass")))
-    sp = [r for k, r in F.items() if k.startswith(f"ln_v_space_{g}_")]
-    if sp:
-        msg, ok = [], True
-        for q in ("E10_mass", "E10_biomass"):
-            v = np.array([r[f"{g}:{q}"]["mean"] for r in sp]); x = np.array([r[f"{g}:{q}"]["5.0%"] > 0 or r[f"{g}:{q}"]["95.0%"] < 0 for r in sp])
-            bad = x.mean() > .25 or ((np.all(v > 0) or np.all(v < 0)) and abs(v.mean()) > .22)
-            ok &= not bad; msg.append(f"{q.split('_')[1]} mean {v.mean():+.2f}, {x.sum()}/{len(sp)} exclude zero")
-        add("F3 lognormal_ind", g, "rw", "M6 space placebo", ("PASS" if ok else "FAIL") if len(sp) >= 10 else "INCOMPLETE", "; ".join(msg))
-    pp = F.get(f"ln_v_ppc_{g}")
-    if pp and "mass_ppc" in pp:
-        allst = pp["mass_ppc"][g]
-        # the 12 Nov rule counts the per-program and contrast statistics; the later size-stratum statistics are reported
-        st = {k: v for k, v in allst.items() if not any(x in k for x in ("_n1|", "_n2to9|", "_n10plus|"))}
-        outs = [k for k, v in st.items() if outside(v)]
-        contrast_out = [k for k in outs if k.startswith("contrast")]
-        M7.append((len(outs), len(st), len(contrast_out)))
-        ok = not contrast_out
-        strat = [k for k, v in allst.items() if k not in st and outside(v)]
-        add("F3 lognormal_ind", g, "rw", "M7 mass predictive check (contrasts)", "PASS" if ok else "FAIL",
-            f"{len(outs)} of {len(st)} outside: {', '.join(outs) or 'none'}; size strata outside (reported): {', '.join(strat) or 'none'}")
-    hs = [r for k, r in F.items() if k.startswith(f"ln_v_hold_{g}_")]
-    if hs:
-        cv = [r["mass_holdout"][g]["coverage90"] for r in hs if g in r.get("mass_holdout", {})]
-        add("F3 lognormal_ind", g, "rw", "M8 held-out size groups", ("PASS" if all(.85 <= x <= .95 for x in cv) else "FAIL") if len(cv) == 2 else "INCOMPLETE",
-            ", ".join(f"{x:.2f}" for x in cv))
-    lo_ = [r for k, r in F.items() if k.startswith(f"ln_v_loo_{g}_")]
-    m0 = main(g, "rw", 1)
-    if lo_ and m0:
-        msg, rev = [], []
-        for q in ("E10_total", "E10_mass", "E10_biomass"):
-            base = m0[f"{g}:{q}"]; clear = base["5.0%"] > 0 or base["95.0%"] < 0
-            sh = [r[f"{g}:{q}"]["mean"] - base["mean"] for r in lo_]
-            if clear:
-                rev += [q for r in lo_ if np.sign(r[f"{g}:{q}"]["mean"]) != np.sign(base["mean"])]
-            msg.append(f"{q.split('_')[1]} largest shift {max(sh, key=abs):+.2f}")
-        add("F3 lognormal_ind", g, "rw", "M9 leave one MPA out", "PASS" if not rev else "FAIL", "; ".join(msg) + f"; {len(lo_)} runs")
+    M7 = []
+    sim_rule(("std", "null", "trend"), "M3")
+    sim_rule(("bimodal", "visitnoise", "coupled"), "M4")
+    for g in MT:
+        for c in ("rw", "pw"):
+            r = F.get(f"{P3}_v_time_{g}_{c}")
+            if r:
+                ok = all(r[f"{g}:{q}"]["5.0%"] <= 0 <= r[f"{g}:{q}"]["95.0%"] for q in ("E10_mass", "E10_biomass"))
+                add(FAM3, g, c, "M5 time placebo", "PASS" if ok else "FAIL",
+                    "; ".join(f"{q.split('_')[1]} {r[f'{g}:{q}']['mean']:+.2f} [{r[f'{g}:{q}']['5.0%']:+.2f}, {r[f'{g}:{q}']['95.0%']:+.2f}]" for q in ("E10_total", "E10_mass", "E10_biomass")))
+        sp = [r for k, r in F.items() if k.startswith(f"{P3}_v_space_{g}_")]
+        if sp:
+            msg, ok = [], True
+            for q in ("E10_mass", "E10_biomass"):
+                v = np.array([r[f"{g}:{q}"]["mean"] for r in sp]); x = np.array([r[f"{g}:{q}"]["5.0%"] > 0 or r[f"{g}:{q}"]["95.0%"] < 0 for r in sp])
+                bad = x.mean() > .25 or ((np.all(v > 0) or np.all(v < 0)) and abs(v.mean()) > .22)
+                ok &= not bad; msg.append(f"{q.split('_')[1]} mean {v.mean():+.2f}, {x.sum()}/{len(sp)} exclude zero")
+            add(FAM3, g, "rw", "M6 space placebo", ("PASS" if ok else "FAIL") if len(sp) >= 10 else "INCOMPLETE", "; ".join(msg))
+        pp = F.get(f"{P3}_v_ppc_{g}")
+        if pp and "mass_ppc" in pp:
+            allst = pp["mass_ppc"][g]
+            # the 12 Nov rule counts the per-program and contrast statistics; the later size-stratum statistics are reported
+            st = {k: v for k, v in allst.items() if not any(x in k for x in ("_n1|", "_n2to9|", "_n10plus|"))}
+            outs = [k for k, v in st.items() if outside(v)]
+            contrast_out = [k for k in outs if k.startswith("contrast")]
+            M7.append((len(outs), len(st), len(contrast_out)))
+            ok = not contrast_out
+            strat = [k for k, v in allst.items() if k not in st and outside(v)]
+            add(FAM3, g, "rw", "M7 mass predictive check (contrasts)", "PASS" if ok else "FAIL",
+                f"{len(outs)} of {len(st)} outside: {', '.join(outs) or 'none'}; size strata outside (reported): {', '.join(strat) or 'none'}")
+        hs = [r for k, r in F.items() if k.startswith(f"{P3}_v_hold_{g}_")]
+        if hs:
+            cv = [r["mass_holdout"][g]["coverage90"] for r in hs if g in r.get("mass_holdout", {})]
+            add(FAM3, g, "rw", "M8 held-out size groups", ("PASS" if all(.85 <= x <= .95 for x in cv) else "FAIL") if len(cv) == 2 else "INCOMPLETE",
+                ", ".join(f"{x:.2f}" for x in cv))
+        lo_ = [r for k, r in F.items() if k.startswith(f"{P3}_v_loo_{g}_")]
+        m0 = main(g, "rw", 1)
+        if lo_ and m0:
+            msg, rev = [], []
+            for q in ("E10_total", "E10_mass", "E10_biomass"):
+                base = m0[f"{g}:{q}"]; clear = base["5.0%"] > 0 or base["95.0%"] < 0
+                sh = [r[f"{g}:{q}"]["mean"] - base["mean"] for r in lo_]
+                if clear:
+                    rev += [q for r in lo_ if np.sign(r[f"{g}:{q}"]["mean"]) != np.sign(base["mean"])]
+                msg.append(f"{q.split('_')[1]} largest shift {max(sh, key=abs):+.2f}")
+            add(FAM3, g, "rw", "M9 leave one MPA out", "PASS" if not rev else "FAIL", "; ".join(msg) + f"; {len(lo_)} runs")
 
-if M7:
-    o, n, c = (sum(x[i] for x in M7) for i in range(3))
-    add("F3 lognormal_ind", "all", "rw", "M7 mass predictive check (pooled)",
-        "INCOMPLETE" if len(M7) < 5 else ("PASS" if o <= .1 * n and c == 0 else "FAIL"),
-        f"{o} of {n} statistics outside (rule <= 10%), {c} contrast statistics outside (rule 0)")
+    if M7:
+        o, n, c = (sum(x[i] for x in M7) for i in range(3))
+        add(FAM3, "all", "rw", "M7 mass predictive check (pooled)",
+            "INCOMPLETE" if len(M7) < 5 else ("PASS" if o <= .1 * n and c == 0 else "FAIL"),
+            f"{o} of {n} statistics outside (rule <= 10%), {c} contrast statistics outside (rule 0)")
 
 # ---- F4 canopy two-part: C2-C7 for each part -------------------------------------------------------------------
 for FAMC, PX, br, bs in (("F4 two-part canopy", "tp", "fix_tp_real", "fix_tp_sim"),

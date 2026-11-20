@@ -27,7 +27,7 @@ also applies to the average change caused by protection, and that no unmeasured 
 import numpy as np
 import jax
 import jax.numpy as jnp
-from jax.scipy.special import gammaln
+from jax.scipy.special import gammaln, log_ndtr
 from jax import lax
 import numpyro
 import numpyro.distributions as dist
@@ -283,6 +283,35 @@ def observe(D, state, count_obs="nb", expose=False):
     numpyro.factor("y", jnp.sum(ll_cells) + ll_disp)
 
 
+def centre_in_cells(eps, w, cell, n_cell):
+    """eps minus its w-weighted mean within each cell (lognormal_trc group effects)."""
+    w = jnp.asarray(w, dtype=float); cell = jnp.asarray(cell)
+    num = jax.ops.segment_sum(w * eps, cell, num_segments=n_cell); den = jax.ops.segment_sum(w, cell, num_segments=n_cell)
+    return eps - (num / jnp.maximum(den, 1e-12))[cell]
+
+
+def trunc_location(L, s, U, steps=30):
+    """Location mu of a normal on log mass, truncated above at U with scale s, whose exponential has mean exp(L):
+        f(mu) = mu + s^2/2 + log Phi(a - s) - log Phi(a) - L = 0,  a = (U - mu) / s.
+    f is increasing in mu (slope 1 - [lambda(a - s) - lambda(a)] / s, in (0, 1], lambda = phi / Phi), so Newton steps
+    from the untruncated value converge; mu is kept below L + 40 s. Returns mu and a."""
+    def lam(x):
+        return jnp.exp(-0.5 * x ** 2 - 0.5 * jnp.log(2 * jnp.pi) - log_ndtr(x))
+    mu = L - 0.5 * s ** 2
+    for _ in range(steps):
+        a = (U - mu) / s
+        f = mu + 0.5 * s ** 2 + log_ndtr(a - s) - log_ndtr(a) - L
+        d = jnp.maximum(1.0 - (lam(a - s) - lam(a)) / s, 1e-3)
+        mu = jnp.minimum(mu - f / d, L + 40 * s)
+    return mu, (U - mu) / s
+
+
+def trunc_rel_var(L, mu, s, a):
+    """Var(m) / E(m)^2 for one individual of the truncated lognormal with mean exp(L)."""
+    log_m2 = 2 * mu + 2 * s ** 2 + log_ndtr(a - 2 * s) - log_ndtr(a)
+    return jnp.maximum(jnp.expm1(log_m2 - 2 * L), 1e-12)
+
+
 def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expose=False, mass_obs="gamma"):
     """Mean individual mass on the year x station grid of the stations that have measured animals (design 4.2).
 
@@ -361,6 +390,32 @@ def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expos
             # Diagnostic only (2026-11-18 M7 diagnosis): the protected-minus-reference, after-minus-before contrast
             # carried by the exchangeable group effects, weighted by animals as in the M7 check statistic. Large values
             # mean the group effects are absorbing structure the mean surface does not reproduce.
+            w_ = jnp.asarray(M["g_n"], dtype=float); pr = jnp.asarray(M["g_prot"]) > 0; po = jnp.asarray(M["g_post"]) > 0
+            def wm(mask):
+                ww = w_ * mask
+                return jnp.sum(ww * eps) / jnp.maximum(jnp.sum(ww), 1e-12)
+            numpyro.deterministic("m_eps_contrast", (wm(pr & po) - wm(~pr & po)) - (wm(pr & ~po) - wm(~pr & ~po)))
+    elif mass_obs == "lognormal_trc":
+        # Resolution plan 2026-11-20 R1 (size model attempt 2). As lognormal_ind, with two changes:
+        # (1) the visit-group effects are centred (animal-weighted) within each station x (before, after) cell, so a
+        #     systematic station-period shift cannot sit in them and must be carried by the mean surface;
+        # (2) individual log masses are normal truncated above at U[program] (largest individual in that program's
+        #     data). The group's location mu is solved from its arithmetic mean by fixed-point steps, so the mass surface
+        #     keeps its meaning (log arithmetic mean mass). Groups with only a mean use a lognormal matched to the mean
+        #     and variance of the mean of n truncated individuals.
+        sd = numpyro.sample("m_sd_log", HN(1.0).expand([P]))[M["g_prog"]]
+        tau = numpyro.sample("m_sigma_group", HN(0.5).expand([P]))
+        eps = centre_in_cells(tau[M["g_prog"]] * numpyro.sample("m_z_group", dist.Normal(0, 1).expand([len(M["g_prog"])])),
+                              M["g_n"], M["g_cell"], M["n_cell"])
+        U = jnp.asarray(M["trunc_U"])[M["g_prog"]]
+        lm = jnp.minimum(jnp.log(mean) + eps, U - 0.05)
+        mu_i, la = trunc_location(lm, sd, U)
+        n_ = M["g_n"]
+        ll_ind = -n_ * jnp.log(sd) - (M["g_slog2"] - 2 * mu_i * M["g_slog"] + n_ * mu_i ** 2) / (2 * sd ** 2) - n_ * log_ndtr(la)
+        s2n = jnp.log1p(trunc_rel_var(lm, mu_i, sd, la) / n_)
+        ll_mean = dist.LogNormal(lm - 0.5 * s2n, jnp.sqrt(s2n)).log_prob(M["g_mean"])
+        numpyro.factor("m_obs", jnp.sum(jnp.where(M["g_ind"] > 0, ll_ind, ll_mean)))
+        if "g_post" in M and "g_prot" in M:
             w_ = jnp.asarray(M["g_n"], dtype=float); pr = jnp.asarray(M["g_prot"]) > 0; po = jnp.asarray(M["g_post"]) > 0
             def wm(mask):
                 ww = w_ * mask

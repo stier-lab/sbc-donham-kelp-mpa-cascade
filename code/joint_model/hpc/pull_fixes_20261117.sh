@@ -21,4 +21,5 @@ for b in fix_tp2_long; do pull mpa-fix2-20261117 $b; done
 for b in fix_hv_ppc fix_hv_permute fix_hv_placebo fix_hv_null_source fix_hv_null_refit fix_hv_known_source fix_hv_known_refit; do pull mpa-fix3-20261117 $b; done
 pull mpa-fix-hh-20261117 fix_hh_main_backup
 for b in fix_oh_ppc fix_oh_permute fix_oh_placebo fix_oh_null_source fix_oh_null_refit; do pull mpa-fix4-20261118 $b; done
+for b in fix_tr_real fix_tr_sim; do pull mpa-fix5-20261120 $b; done
 python3 code/joint_model/report_fixes_20261117.py

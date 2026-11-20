@@ -80,9 +80,14 @@ def mass_logp(M, P_, curve, mass_scale=1.0, obs="gamma"):
         lp += st.norm(0, 0.3 * mass_scale).logpdf(v("m_inc_first")) + st.halfnorm(scale=0.15 * mass_scale).logpdf(v("m_sigma_curve")) + st.norm.logpdf(v("m_z_curve")).sum()
         inc = v("m_inc_first") + np.concatenate([[0.0], np.cumsum(v("m_sigma_curve") * v("m_z_curve"))])
     lp += st.halfnorm(scale=0.5).logpdf(v("m_tau_D")) + st.norm.logpdf(v("m_z_D")).sum() + st.norm(0, 0.5).logpdf(v("m_zone")).sum()
-    lp += (st.halfnorm(scale=1.0).logpdf(v("m_sd_log")).sum() if obs in ("lognormal", "lognormal_ind") else st.lognorm(s=1.0, scale=1.0).logpdf(v("m_shape")).sum())
-    if obs == "lognormal_ind":
+    lp += (st.halfnorm(scale=1.0).logpdf(v("m_sd_log")).sum() if obs in ("lognormal", "lognormal_ind", "lognormal_trc") else st.lognorm(s=1.0, scale=1.0).logpdf(v("m_shape")).sum())
+    if obs in ("lognormal_ind", "lognormal_trc"):
         lp += st.halfnorm(scale=0.5).logpdf(v("m_sigma_group")).sum() + st.norm.logpdf(v("m_z_group")).sum()
+    if obs == "lognormal_trc":            # group effects centred (animal-weighted) within station x period cells, loop form
+        raw = v("m_sigma_group")[M["g_prog"]] * v("m_z_group"); eps_c = raw.copy()
+        for cc in np.unique(M["g_cell"]):
+            k_ = M["g_cell"] == cc
+            eps_c[k_] = raw[k_] - np.sum(M["g_n"][k_] * raw[k_]) / np.sum(M["g_n"][k_])
     c = v("m_mu")[M["st_prog"]] + v("m_sigma_station")[M["st_prog"]] * v("m_z_station")
     lam = np.where(M["mpa_ba"] == 1, v("m_mu_lambda") + v("m_sigma_lambda") * v("m_z_lambda"), 1.5 * v("m_z_lambda"))
     c = c + M["st_prot"] * lam[M["st_mpa"]]
@@ -117,6 +122,20 @@ def mass_logp(M, P_, curve, mass_scale=1.0, obs="gamma"):
             else:
                 s2 = np.log(1.0 + (np.exp(sd_ ** 2) - 1.0) / n_)
                 lik += st.lognorm(s=np.sqrt(s2), scale=np.exp(lm - 0.5 * s2)).logpdf(M["g_mean"][i])
+        elif obs == "lognormal_trc":            # truncated normal on log mass; location by root finding (brentq)
+            from scipy.optimize import brentq
+            sd_ = v("m_sd_log")[M["g_prog"]][i]; n_ = M["g_n"][i]; U_ = M["trunc_U"][M["g_prog"][i]]
+            lm = min(np.log(mean) + eps_c[i], U_ - 0.05)
+            fm = lambda m_: m_ + sd_ ** 2 / 2 + st.norm.logcdf((U_ - m_) / sd_ - sd_) - st.norm.logcdf((U_ - m_) / sd_) - lm
+            mu_ = brentq(fm, lm - sd_ ** 2 / 2 - 1e-9, lm + 40 * sd_, xtol=1e-14, rtol=1e-15)
+            a_ = (U_ - mu_) / sd_
+            if M["g_ind"][i] > 0:
+                lik += -n_ * np.log(sd_) - (M["g_slog2"][i] - 2 * mu_ * M["g_slog"][i] + n_ * mu_ ** 2) / (2 * sd_ ** 2) - n_ * st.norm.logcdf(a_)
+            else:
+                m2 = np.exp(2 * mu_ + 2 * sd_ ** 2 + st.norm.logcdf(a_ - 2 * sd_) - st.norm.logcdf(a_))
+                rv = max(m2 / np.exp(2 * lm) - 1.0, 1e-12)
+                s2 = np.log1p(rv / n_)
+                lik += st.lognorm(s=np.sqrt(s2), scale=np.exp(lm - 0.5 * s2)).logpdf(M["g_mean"][i])
         elif obs == "lognormal":                # mean of n lognormal animals, matched on mean and variance
             var_one = np.exp(v("m_sd_log")[M["g_prog"][i]] ** 2) - 1.0
             s2 = np.log(1.0 + var_one / M["g_n"][i])
@@ -131,7 +150,7 @@ worst = 0.0
 for g in ("lob", "pur", "shp"):
     D = attach_counts(dict(data[g]), data[g]["y"]); D.pop("cells")
     M = build_mass(uses, data[g], TAXA[g])
-    for curve, obs in (("rw", "gamma"), ("piecewise", "gamma"), ("rw", "lognormal"), ("piecewise", "lognormal_ind")):
+    for curve, obs in (("rw", "gamma"), ("piecewise", "gamma"), ("rw", "lognormal"), ("piecewise", "lognormal_ind"), ("rw", "lognormal_trc")):
         args = ({g: D}, [], {g: CONFIG[g]}); kw = dict(curve=curve, paths=False, drift="regional", inc_scale=2.0)
         mk = dict(mass={g: M}, mass_obs=obs, **kw)
         i2 = initialize_model(jax.random.PRNGKey(5), mm.model, init_strategy=init_to_uniform(radius=0.5), model_args=args, model_kwargs=mk)
