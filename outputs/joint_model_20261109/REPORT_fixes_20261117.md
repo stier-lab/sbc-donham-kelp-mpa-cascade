@@ -220,26 +220,38 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
-| all |  | M1 convergence | INCOMPLETE | lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned |
-| all |  | M2 seeds agree | INCOMPLETE |  |
-| all |  | M3 std mass coverage | INCOMPLETE | 0.93 of 60 (rule >= 0.82) |
-| all |  | M3 std biomass coverage | INCOMPLETE | 0.85 of 60 (rule >= 0.82) |
-| all |  | M3 null mass coverage | INCOMPLETE | 1.00 of 2 (rule >= 0.48) |
-| all |  | M3 null biomass coverage | INCOMPLETE | 1.00 of 2 (rule >= 0.48) |
-| all |  | M3 null mass intervals excluding zero | INCOMPLETE | 0.00 of 2 (rule <= 0.16) |
-| all |  | M3 trend mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
-| all |  | M3 trend biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M1 convergence | INCOMPLETE | lob rw s1: 1.007/778/0; lob rw s2: 1.005/738/0; lob pw s1: 1.006/743/0; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: 1.005/749/0; kelp rw s2: 1.008/789/0; kelp pw s1: 1.004/907/0 |
+| all |  | M2 seeds agree | INCOMPLETE | lob 0.015; kelp 0.008 |
+| Spiny lobster | rw | effects (main fit) | REPORTED | total +1.06 [+0.56, +1.53]; mass +0.32 [+0.10, +0.56]; biomass +1.38 [+0.82, +1.88] |
+| Spiny lobster | pw | effects (main fit) | REPORTED | total +1.04 [+0.56, +1.52]; mass +0.25 [-0.02, +0.48]; biomass +1.28 [+0.74, +1.83] |
+| Giant kelp (plants) | rw | effects (main fit) | REPORTED | total +0.46 [-0.12, +1.03]; mass +0.05 [-0.15, +0.26]; biomass +0.51 [-0.09, +1.13] |
+| Giant kelp (plants) | pw | effects (main fit) | REPORTED | total +0.28 [-0.24, +0.79]; mass -0.00 [-0.18, +0.19]; biomass +0.27 [-0.26, +0.85] |
+| all |  | M3 std mass coverage | PASS | 0.94 of 100 (rule >= 0.84) |
+| all |  | M3 std biomass coverage | PASS | 0.84 of 100 (rule >= 0.84) |
+| all |  | M3 null mass coverage | INCOMPLETE | 0.96 of 92 (rule >= 0.84) |
+| all |  | M3 null biomass coverage | INCOMPLETE | 0.84 of 92 (rule >= 0.84) |
+| all |  | M3 null mass intervals excluding zero | INCOMPLETE | 0.04 of 92 (rule <= 0.16) |
+| all |  | M3 trend mass coverage | INCOMPLETE | 0.89 of 35 (rule >= 0.80) |
+| all |  | M3 trend biomass coverage | INCOMPLETE | 0.89 of 35 (rule >= 0.80) |
+| all |  | M3 trend mass intervals excluding zero | INCOMPLETE | 0.11 of 35 (rule <= 0.16) |
 | all |  | M4 bimodal mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 bimodal biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 visitnoise mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 visitnoise biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 coupled mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 coupled biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
-| Spiny lobster | rw | M6 space placebo | INCOMPLETE | mass mean -0.05, 0/8 exclude zero; biomass mean +0.32, 0/8 exclude zero |
+| Spiny lobster | rw | M6 space placebo | FAIL | mass mean -0.05, 0/10 exclude zero; biomass mean +0.31, 0/10 exclude zero |
+| Spiny lobster | rw | M7 mass predictive check (contrasts) | FAIL | 3 of 8 outside: q95_log|LTER, sd_log|PISCO, contrast_after_minus_before; size strata outside (reported): q95_log_n2to9|LTER, sd_log_n10plus|LTER, q95_log_n10plus|LTER, sd_log_n1|PISCO, q05_log_n1|PISCO, q05_log_n2to9|PISCO |
+| Spiny lobster | rw | M8 held-out size groups | PASS | 0.94, 0.94 |
+| Purple urchin | rw | M5 time placebo | FAIL | total -0.88 [-2.24, +0.48]; mass -0.68 [-1.41, +0.09]; biomass -1.56 [-3.12, -0.01] |
+| Purple urchin | pw | M5 time placebo | PASS | total -0.42 [-1.60, +0.47]; mass -0.22 [-0.76, +0.21]; biomass -0.64 [-1.87, +0.43] |
 | Red urchin | rw | M5 time placebo | PASS | total -0.26 [-1.10, +0.56]; mass +0.01 [-0.75, +0.80]; biomass -0.25 [-1.48, +0.85] |
 | Red urchin | pw | M5 time placebo | PASS | total -0.10 [-0.62, +0.39]; mass -0.00 [-0.37, +0.36]; biomass -0.10 [-0.73, +0.55] |
 | Giant kelp (plants) | rw | M5 time placebo | PASS | total -1.11 [-5.33, +3.52]; mass +0.04 [-1.17, +1.13]; biomass -1.06 [-5.05, +3.80] |
 | Giant kelp (plants) | pw | M5 time placebo | PASS | total -0.04 [-1.90, +1.71]; mass -0.00 [-0.47, +0.48]; biomass -0.04 [-1.91, +1.79] |
+| Giant kelp (plants) | rw | M7 mass predictive check (contrasts) | PASS | 4 of 8 outside: q95_log|KFM, sd_log|PISCO, q05_log|PISCO, q95_log|PISCO; size strata outside (reported): q95_log_n2to9|KFM, q95_log_n10plus|KFM, q05_log_n1|PISCO, q95_log_n1|PISCO, sd_log_n2to9|PISCO, q95_log_n2to9|PISCO, q05_log_n10plus|PISCO |
+| Giant kelp (plants) | rw | M8 held-out size groups | PASS | 0.92, 0.89 |
+| all | rw | M7 mass predictive check (pooled) | INCOMPLETE | 7 of 16 statistics outside (rule <= 10%), 1 contrast statistics outside (rule 0) |
 
 ## F4 two-part canopy
 
