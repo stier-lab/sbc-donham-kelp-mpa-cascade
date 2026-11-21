@@ -401,3 +401,24 @@ Sheephead without Webster's Arch (KFM a-k-35), count model:
 Size attempt 2 (lognormal_trc): no new verdicts. The trend simulations have 80 of 100 back; biomass coverage is 0.82 against a 0.83 threshold, so the verdict is still open. Bimodal has 38 of 100.
 
 Pending with Adrian: whether to also exclude the three PISCO Webster's Arch stations (sheephead references at SBI, 2005–2008). No change made.
+
+### 21 Nov 15:40 PST — decision: PISCO Webster's Arch stations also excluded for sheephead
+
+Adrian decided at 15:34: extend the Webster's Arch exclusion to the three PISCO stations at the same pinnacle (SBI_WEBSTERS_ARCH_CEN, _E and _N). They are sheephead references for Santa Barbara Island SMR, with 4 survey years each (2005–2008), and no other taxon uses them.
+
+Reason: Scott Gabara's ecological reason (an exposed offshore pinnacle with no comparable protected site) concerns the place, not the survey program, so it applies to both programs. This is a researcher-advised ecological exclusion under the standing rule. It is not chosen from results: no fit has measured these stations' influence, and the 15:25 D7b result did not motivate it (removing the KFM site did not clear the D7b flag, and nobody expects these 12 early station-years to clear it).
+
+Implementation: data.RESEARCHER_EXCLUDED_STATIONS for S. pulcher now holds KFM|a-k-35 plus the three PISCO stations (data.py md5 36480b8a245625174a242a6ec39874bf). The sheephead roster drops from 140 to 137 stations; checked locally with data.build.
+
+Consequences:
+- The fix6 sheephead runs (count gates and size attempt 2) without only the KFM site are superseded. They stay on record and are not used for verdicts.
+- Same gates, rules and job arguments as fix6, in a new snapshot, mpa-fix7-20261121 (fix6 code plus the new data.py).
+
+21 Nov 15:45: cancelled the superseded fix6 sheephead jobs that were still running or pending (hw-perm 1297102, hw-hold 1297104, hw-nref 1297105, sw-real 1297106, sw-sim 1297107). Their completed tasks stay in mpa-fix6-20261121 on record.
+
+New snapshot mpa-fix7-20261121: fix6 code, data and job lists, with data.py replaced (md5 checked on GRIT) and paths rewritten. Jobs:
+- test 1297845
+- density: hw-ppc 1297846, hw-nsrc 1297847, hw-perm 1297848, hw-plac 1297849, hw-hold 1297850, and hw-nref 1297851 (afterok on hw-nsrc)
+- size: sw-real 1297852 (5-day limit), sw-sim 1297853
+
+Resources and job arguments are the same as fix6. Throttles are set lower so running cores stay under ~285: perm 4, nref 4, sw-real 6, sw-sim 6. The pull script now reads hw and sw results from fix7. ANALYSIS_GUIDE and CLAUDE.md are updated to match.

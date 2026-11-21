@@ -19,7 +19,8 @@ COARSE = {"three": {"N Channel Islands": "Northern islands", "Santa Barbara Isla
                     "SB mainland": "Mainland", "Malibu": "Mainland", "Palos Verdes": "Mainland", "San Diego": "Mainland"}}
 KNOTS = np.array([0, 4, 8, 12, 16, 20], dtype=float)
 ZONES = ["INNER", "MID", "OUTER", "DEEP"]
-RESEARCHER_EXCLUDED_STATIONS = {"S. pulcher": ("KFM|a-k-35",)}   # see build(); researcher advice, applied to every fit
+RESEARCHER_EXCLUDED_STATIONS = {"S. pulcher": ("KFM|a-k-35", "PISCO|SBI_WEBSTERS_ARCH_CEN", "PISCO|SBI_WEBSTERS_ARCH_E",
+                                               "PISCO|SBI_WEBSTERS_ARCH_N")}   # see build(); researcher advice, applied to every fit
 
 
 def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_stations=(),
@@ -53,7 +54,9 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
     # Researcher-advised exclusions applied to every fit of a taxon (not sensitivities). 2026-11-21: Scott Gabara (KFM,
     # email of 19 Nov) advised leaving Webster's Arch (KFM a-k-35), an offshore pinnacle with no comparable protected
     # site, out of the sheephead comparison, as it already is for the benthic taxa and kelp. Adopted by Adrian Stier
-    # 21 Nov before any refit without it. PISCO stations at Webster's Arch are not covered by that advice and stay.
+    # 21 Nov before any refit without it. 21 Nov 15:34: Adrian extended it to the three PISCO stations at the same
+    # pinnacle (SBI_WEBSTERS_ARCH_CEN/E/N, sheephead references 2005-2008), because the ecological reason is about the
+    # place, not the program; decided before any result on the PISCO stations' influence.
     excl = RESEARCHER_EXCLUDED_STATIONS.get(taxon, ())
     researcher_excluded = sorted(set(excl) & set(u.station))
     u = u[~u.station.isin(list(excl))].copy()
