@@ -385,3 +385,7 @@ Test 1297099 ALL CHECKS PASSED. Sheephead roster now 140 stations, researcher_ex
 ### Log 21 Nov 08:16 — reply to Scott sent
 
 Adrian asked to send the reply (08:15). Sent to Scott Gabara (NPS) in the reference-site thread. It asks him to confirm the plan (Webster's Arch out of sheephead, Gull/Yellow Banks out, Harris Point kept with its limits stated) and gives our understanding of his two key-table questions for him to correct. If he advises differently, the sheephead reruns are adjusted.
+
+### Log 21 Nov 12:20 — check
+
+GRIT reachable; running cores 233 after the 10:12 peak at 300 (no lock-out). Throttles set: tr-real 25, tr-sim 20, sw-real 8, hw-perm 4, hw-plac 3, hw-nref 4, sw-sim 6, hw-hold 2. No failures apart from node failures on sheephead tasks already cancelled. Sheephead without Webster's Arch: D1 PASS under both curves (0 of 9, no extended miss; D9 clear). Size attempt 2: no new verdicts; null 92/100, trend 74/100, bimodal 25/100 returned, all tracking above their rules so far.

@@ -131,6 +131,25 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Red urchin | rw | KFM+LTER-only response | REPORTED | E10 -0.522 [-1.630, +0.542]; 2 of 6 summaries outside; numerical ok |
 | Red urchin | piecewise | KFM+LTER-only response | REPORTED | E10 -0.001 [-0.526, +0.506]; 2 of 6 summaries outside; numerical ok |
 
+## F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)
+
+| Response | Curve | Check | Result | Detail |
+|---|---|---|---|---|
+| California sheephead | rw | numerical | PASS | R-hat 1.008, ESS 339, divergences 0 |
+| California sheephead | rw | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
+| California sheephead | rw | E10 (ppc fit) | REPORTED | +0.306 [-0.025, +0.613] |
+| California sheephead | rw | D7a label permutation | INCOMPLETE | 1 usable shuffles |
+| California sheephead | rw | D7b reference-only placebo | INCOMPLETE | 5 usable placebos |
+| California sheephead | rw | D2 known-zero coverage | INCOMPLETE | 3 of 20 refits returned |
+| California sheephead | rw | held-out log score (report) | REPORTED | 2 splits; mean log score per unit KFM -1.221, LTER -1.162, PISCO -1.465 |
+| California sheephead | piecewise | numerical | PASS | R-hat 1.012, ESS 223, divergences 0 |
+| California sheephead | piecewise | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
+| California sheephead | piecewise | E10 (ppc fit) | REPORTED | +0.200 [-0.060, +0.480] |
+| California sheephead | piecewise | D7a label permutation | INCOMPLETE | 1 usable shuffles |
+| California sheephead | piecewise | D7b reference-only placebo | INCOMPLETE | 4 usable placebos |
+| California sheephead | piecewise | D2 known-zero coverage | INCOMPLETE | 3 of 20 refits returned |
+| California sheephead | both | D9 summaries missed under both curves | CLEAR | none |
+
 ## F2 attempt 2: hurdle_occ_heap
 
 | Response | Curve | Check | Result | Detail |
@@ -231,11 +250,11 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | all |  | M3 null mass coverage | INCOMPLETE | 0.96 of 92 (rule >= 0.84) |
 | all |  | M3 null biomass coverage | INCOMPLETE | 0.84 of 92 (rule >= 0.84) |
 | all |  | M3 null mass intervals excluding zero | INCOMPLETE | 0.04 of 92 (rule <= 0.16) |
-| all |  | M3 trend mass coverage | INCOMPLETE | 0.89 of 35 (rule >= 0.80) |
-| all |  | M3 trend biomass coverage | INCOMPLETE | 0.89 of 35 (rule >= 0.80) |
-| all |  | M3 trend mass intervals excluding zero | INCOMPLETE | 0.11 of 35 (rule <= 0.16) |
-| all |  | M4 bimodal mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
-| all |  | M4 bimodal biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 trend mass coverage | INCOMPLETE | 0.93 of 74 (rule >= 0.83) |
+| all |  | M3 trend biomass coverage | INCOMPLETE | 0.84 of 74 (rule >= 0.83) |
+| all |  | M3 trend mass intervals excluding zero | INCOMPLETE | 0.07 of 74 (rule <= 0.16) |
+| all |  | M4 bimodal mass coverage | INCOMPLETE | 0.96 of 25 (rule >= 0.78) |
+| all |  | M4 bimodal biomass coverage | INCOMPLETE | 0.84 of 25 (rule >= 0.78) |
 | all |  | M4 visitnoise mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 visitnoise biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 coupled mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
@@ -249,9 +268,29 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Red urchin | pw | M5 time placebo | PASS | total -0.10 [-0.62, +0.39]; mass -0.00 [-0.37, +0.36]; biomass -0.10 [-0.73, +0.55] |
 | Giant kelp (plants) | rw | M5 time placebo | PASS | total -1.11 [-5.33, +3.52]; mass +0.04 [-1.17, +1.13]; biomass -1.06 [-5.05, +3.80] |
 | Giant kelp (plants) | pw | M5 time placebo | PASS | total -0.04 [-1.90, +1.71]; mass -0.00 [-0.47, +0.48]; biomass -0.04 [-1.91, +1.79] |
+| Giant kelp (plants) | rw | M6 space placebo | INCOMPLETE | mass mean -0.22, 2/9 exclude zero; biomass mean -0.56, 1/9 exclude zero |
 | Giant kelp (plants) | rw | M7 mass predictive check (contrasts) | PASS | 4 of 8 outside: q95_log|KFM, sd_log|PISCO, q05_log|PISCO, q95_log|PISCO; size strata outside (reported): q95_log_n2to9|KFM, q95_log_n10plus|KFM, q05_log_n1|PISCO, q95_log_n1|PISCO, sd_log_n2to9|PISCO, q95_log_n2to9|PISCO, q05_log_n10plus|PISCO |
 | Giant kelp (plants) | rw | M8 held-out size groups | PASS | 0.92, 0.89 |
 | all | rw | M7 mass predictive check (pooled) | INCOMPLETE | 7 of 16 statistics outside (rule <= 10%), 1 contrast statistics outside (rule 0) |
+
+## F3 attempt 2, sheephead without Webster's Arch
+
+| Response | Curve | Check | Result | Detail |
+|---|---|---|---|---|
+| all |  | M1 convergence | INCOMPLETE | lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned |
+| all |  | M2 seeds agree | INCOMPLETE |  |
+| all |  | M3 std mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 std biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 null mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 null biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 trend mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 trend biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 bimodal mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 bimodal biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 visitnoise mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 visitnoise biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 coupled mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 coupled biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 
 ## F4 two-part canopy
 
