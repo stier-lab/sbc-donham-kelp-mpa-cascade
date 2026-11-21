@@ -389,3 +389,15 @@ Adrian asked to send the reply (08:15). Sent to Scott Gabara (NPS) in the refere
 ### Log 21 Nov 12:20 — check
 
 GRIT reachable; running cores 233 after the 10:12 peak at 300 (no lock-out). Throttles set: tr-real 25, tr-sim 20, sw-real 8, hw-perm 4, hw-plac 3, hw-nref 4, sw-sim 6, hw-hold 2. No failures apart from node failures on sheephead tasks already cancelled. Sheephead without Webster's Arch: D1 PASS under both curves (0 of 9, no extended miss; D9 clear). Size attempt 2: no new verdicts; null 92/100, trend 74/100, bimodal 25/100 returned, all tracking above their rules so far.
+
+### 21 Nov 15:25 PST — scheduled check
+
+GRIT up (hpc-07). 253 running cores. No FAILED, out-of-memory or time-limit tasks in mpa-fix5-20261120 or mpa-fix6-20261121. Nothing resubmitted. tr-real 1294513 still has 31 tasks running, so no throttles were raised. urchin-* jobs untouched.
+
+Sheephead without Webster's Arch (KFM a-k-35), count model:
+- D7b reference-only placebo is now complete (10 usable) and stays FLAGGED under both curves. Random walk: placebo mean +0.281 against observed +0.306. Piecewise: placebo +0.156 against observed +0.200. Removing the KFM site did not clear the flag.
+- D1 PASS and D9 CLEAR stand. D7a (3 shuffles) and D2 (6 of 20) are still running.
+
+Size attempt 2 (lognormal_trc): no new verdicts. The trend simulations have 80 of 100 back; biomass coverage is 0.82 against a 0.83 threshold, so the verdict is still open. Bimodal has 38 of 100.
+
+Pending with Adrian: whether to also exclude the three PISCO Webster's Arch stations (sheephead references at SBI, 2005–2008). No change made.

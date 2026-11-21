@@ -138,16 +138,17 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | rw | numerical | PASS | R-hat 1.008, ESS 339, divergences 0 |
 | California sheephead | rw | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
 | California sheephead | rw | E10 (ppc fit) | REPORTED | +0.306 [-0.025, +0.613] |
-| California sheephead | rw | D7a label permutation | INCOMPLETE | 1 usable shuffles |
-| California sheephead | rw | D7b reference-only placebo | INCOMPLETE | 5 usable placebos |
-| California sheephead | rw | D2 known-zero coverage | INCOMPLETE | 3 of 20 refits returned |
-| California sheephead | rw | held-out log score (report) | REPORTED | 2 splits; mean log score per unit KFM -1.221, LTER -1.162, PISCO -1.465 |
+| California sheephead | rw | D7a label permutation | INCOMPLETE | 3 usable shuffles |
+| California sheephead | rw | D7b reference-only placebo | FLAGGED | 10 usable, mean +0.281 against observed +0.306 |
+| California sheephead | rw | D2 known-zero coverage | INCOMPLETE | 6 of 20 refits returned |
+| California sheephead | rw | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -1.239, LTER -1.137, PISCO -1.457 |
 | California sheephead | piecewise | numerical | PASS | R-hat 1.012, ESS 223, divergences 0 |
 | California sheephead | piecewise | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
 | California sheephead | piecewise | E10 (ppc fit) | REPORTED | +0.200 [-0.060, +0.480] |
-| California sheephead | piecewise | D7a label permutation | INCOMPLETE | 1 usable shuffles |
-| California sheephead | piecewise | D7b reference-only placebo | INCOMPLETE | 4 usable placebos |
-| California sheephead | piecewise | D2 known-zero coverage | INCOMPLETE | 3 of 20 refits returned |
+| California sheephead | piecewise | D7a label permutation | INCOMPLETE | 3 usable shuffles |
+| California sheephead | piecewise | D7b reference-only placebo | FLAGGED | 10 usable, mean +0.156 against observed +0.200 |
+| California sheephead | piecewise | D2 known-zero coverage | INCOMPLETE | 6 of 20 refits returned |
+| California sheephead | piecewise | held-out log score (report) | REPORTED | 1 splits; mean log score per unit KFM -1.241, LTER -1.099, PISCO -1.450 |
 | California sheephead | both | D9 summaries missed under both curves | CLEAR | none |
 
 ## F2 attempt 2: hurdle_occ_heap
@@ -250,11 +251,11 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | all |  | M3 null mass coverage | INCOMPLETE | 0.96 of 92 (rule >= 0.84) |
 | all |  | M3 null biomass coverage | INCOMPLETE | 0.84 of 92 (rule >= 0.84) |
 | all |  | M3 null mass intervals excluding zero | INCOMPLETE | 0.04 of 92 (rule <= 0.16) |
-| all |  | M3 trend mass coverage | INCOMPLETE | 0.93 of 74 (rule >= 0.83) |
-| all |  | M3 trend biomass coverage | INCOMPLETE | 0.84 of 74 (rule >= 0.83) |
-| all |  | M3 trend mass intervals excluding zero | INCOMPLETE | 0.07 of 74 (rule <= 0.16) |
-| all |  | M4 bimodal mass coverage | INCOMPLETE | 0.96 of 25 (rule >= 0.78) |
-| all |  | M4 bimodal biomass coverage | INCOMPLETE | 0.84 of 25 (rule >= 0.78) |
+| all |  | M3 trend mass coverage | INCOMPLETE | 0.94 of 80 (rule >= 0.83) |
+| all |  | M3 trend biomass coverage | INCOMPLETE | 0.82 of 80 (rule >= 0.83) |
+| all |  | M3 trend mass intervals excluding zero | INCOMPLETE | 0.06 of 80 (rule <= 0.16) |
+| all |  | M4 bimodal mass coverage | INCOMPLETE | 0.95 of 38 (rule >= 0.80) |
+| all |  | M4 bimodal biomass coverage | INCOMPLETE | 0.82 of 38 (rule >= 0.80) |
 | all |  | M4 visitnoise mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 visitnoise biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 coupled mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
