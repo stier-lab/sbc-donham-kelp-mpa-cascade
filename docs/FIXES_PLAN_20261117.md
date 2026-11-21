@@ -381,3 +381,7 @@ Scott Gabara (email 19 Nov) advised leaving KFM Webster's Arch (a-k-35), an offs
 ### Log 21 Nov 08:10 — Webster rerun started
 
 Test 1297099 ALL CHECKS PASSED. Sheephead roster now 140 stations, researcher_excluded [KFM|a-k-35], no a-k-35 station. hw-ppc, hw-nsrc, hw-perm and sw-sim running. Running cores reached 299 (QOS 300) because tasks of 1294513/1294514 above their lowered throttles keep running; to avoid an ssh lock-out, sw-real, hw-perm and hw-plac throttles were cut to 4, 2 and 2 until those drain, to be raised at the next check.
+
+### Log 21 Nov 08:16 — reply to Scott sent
+
+Adrian asked to send the reply (08:15). Sent to Scott Gabara (NPS) in the reference-site thread. It asks him to confirm the plan (Webster's Arch out of sheephead, Gull/Yellow Banks out, Harris Point kept with its limits stated) and gives our understanding of his two key-table questions for him to correct. If he advises differently, the sheephead reruns are adjusted.
