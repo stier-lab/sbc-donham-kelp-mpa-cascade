@@ -30,6 +30,7 @@ The full session log that used to live here (entries A44–A100, Oct 30 – Nov 
 ## Decisions that stay in force
 
 - Researcher-advised and ecological exclusions are retained; baseline-trend/result-direction exclusions are removed (Nov 1).
+- KFM Webster's Arch (a-k-35) is excluded for sheephead too (Scott Gabara, 19 Nov; adopted 21 Nov), so for every response; PISCO Webster's Arch stations stay. Joint model: `RESEARCHER_EXCLUDED_STATIONS` in `code/joint_model/data.py`.
 - Calendar time: designation year counts as after; three matched strictly earlier years for before–after eligibility
   (four as sensitivity); all observed follow-up years; post-protection trends reported separately (Nov 3 policy).
 - Shared recorded depth zones; all valid survey months with repeat visits averaged; density retained where biomass lacks sizes.

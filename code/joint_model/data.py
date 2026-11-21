@@ -19,6 +19,7 @@ COARSE = {"three": {"N Channel Islands": "Northern islands", "Santa Barbara Isla
                     "SB mainland": "Mainland", "Malibu": "Mainland", "Palos Verdes": "Mainland", "San Diego": "Mainland"}}
 KNOTS = np.array([0, 4, 8, 12, 16, 20], dtype=float)
 ZONES = ["INNER", "MID", "OUTER", "DEEP"]
+RESEARCHER_EXCLUDED_STATIONS = {"S. pulcher": ("KFM|a-k-35",)}   # see build(); researcher advice, applied to every fit
 
 
 def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_stations=(),
@@ -49,6 +50,13 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
     u["zone"] = u.zone.replace({"OUTER MIDDLE": "OUTER", "INMID": "MID", "OUTMID": "OUTER"})
     u.loc[~u.zone.isin(ZONES), "zone"] = "none"
     u["station"] = u.Source + "|" + u.site
+    # Researcher-advised exclusions applied to every fit of a taxon (not sensitivities). 2026-11-21: Scott Gabara (KFM,
+    # email of 19 Nov) advised leaving Webster's Arch (KFM a-k-35), an offshore pinnacle with no comparable protected
+    # site, out of the sheephead comparison, as it already is for the benthic taxa and kelp. Adopted by Adrian Stier
+    # 21 Nov before any refit without it. PISCO stations at Webster's Arch are not covered by that advice and stay.
+    excl = RESEARCHER_EXCLUDED_STATIONS.get(taxon, ())
+    researcher_excluded = sorted(set(excl) & set(u.station))
+    u = u[~u.station.isin(list(excl))].copy()
     n_before_omit = u.station.nunique()
     # "PROGRAM|*" leaves out a whole program (fix plan 2026-11-17 F2: KFM+LTER-only urchin response)
     omit_programs = [x[:-2] for x in omit_stations if x.endswith("|*")]
@@ -164,7 +172,7 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
     span_first = (yy == span["min"].values[None, :]).astype(float)
     span_inside = ((yy > span["min"].values[None, :]) & (yy <= span["max"].values[None, :])).astype(float)
     D = dict(
-        span_first=span_first, span_inside=span_inside, stations_removed=int(removed), relabelled=relabelled, units_capped=capped, units_size25_adjusted=adjusted,
+        span_first=span_first, span_inside=span_inside, stations_removed=int(removed), researcher_excluded=researcher_excluded, relabelled=relabelled, units_capped=capped, units_size25_adjusted=adjusted,
         unit_id=units.unit_id.astype(str).values,
         unit_station=units.station.map(s_ix).values, unit_year=units.year.values.astype(int), unit_area=units.area.values.astype(float),
         taxon=taxon, stations=stations, mpas=mpas, programs=programs, regions=regions, years=years, knots=KNOTS,

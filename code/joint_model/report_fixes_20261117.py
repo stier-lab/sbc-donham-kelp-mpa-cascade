@@ -166,6 +166,8 @@ hh_main = load("fix_hh_main+fix_hh_main_backup")
 density("F2 hurdle_cell_heap", "hh", ("pur", "red"),
         dict(ppc="fix_hh_main+fix_hh_main_backup", hold="fix_hh_main", perm="fix_hh_permute", plac="fix_hh_placebo",
              nref="fix_hh_null_refit"), kl=hh_main)
+density("F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)", "hw", ("shp",),
+        dict(ppc="fix_hw_ppc", hold="fix_hw_holdout", perm="fix_hw_permute", plac="fix_hw_placebo", nref="fix_hw_null_refit"))
 oh_ppc = load("fix_oh_ppc")
 density("F2 attempt 2: hurdle_occ_heap", "oh", ("pur", "red"),
         dict(ppc="fix_oh_ppc", hold="none", perm="fix_oh_permute", plac="fix_oh_placebo",
@@ -173,7 +175,8 @@ density("F2 attempt 2: hurdle_occ_heap", "oh", ("pur", "red"),
 
 # ---- F3 mass: M1-M9 with the 12 Nov rules -----------------------------------------------------------------------
 for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim"),
-                           ("F3 attempt 2: lognormal_trc", "tr", "fix_tr_real", "fix_tr_sim")):
+                           ("F3 attempt 2: lognormal_trc", "tr", "fix_tr_real", "fix_tr_sim"),
+                           ("F3 attempt 2, sheephead without Webster's Arch", "sw", "fix_sw_real", "fix_sw_sim")):
     F = load(B3R); S = load(B3S)
     MT = ("lob", "shp", "pur", "red", "kelp")
     main = lambda g, c, s: F.get(f"{P3}_{'mx' if g == 'shp' else 'mm'}_{g}_{c}_s{s}")
