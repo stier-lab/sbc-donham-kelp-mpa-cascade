@@ -210,7 +210,7 @@ for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim
                 res = "INCOMPLETE" if n < 100 else ("PASS" if np.mean(c_) >= thr - 1e-9 else "FAIL")  # 84 of 100 meets ">= 0.84"; guard against float rounding
                 add(FAM3, "all", "", f"{label} {sc} {q.split('_')[1]} coverage", res, f"{np.mean(c_) if n else float('nan'):.2f} of {n} (rule >= {thr:.2f})")
             if sc in ("null", "trend") and ex:
-                add(FAM3, "all", "", f"{label} {sc} mass intervals excluding zero", "PASS" if np.mean(ex) <= .16 else "FAIL", f"{np.mean(ex):.2f} of {len(ex)} (rule <= 0.16)")
+                add(FAM3, "all", "", f"{label} {sc} mass intervals excluding zero", "INCOMPLETE" if len(ex) < 100 else ("PASS" if np.mean(ex) <= .16 else "FAIL"), f"{np.mean(ex):.2f} of {len(ex)} (rule <= 0.16)")
 
 
     M7 = []

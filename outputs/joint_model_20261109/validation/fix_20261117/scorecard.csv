@@ -185,10 +185,11 @@ F3 lognormal_ind,kelp,rw,M9 leave one MPA out,PASS,total largest shift +0.21; ma
 F3 lognormal_ind,all,rw,M7 mass predictive check (pooled),INCOMPLETE,"23 of 38 statistics outside (rule <= 10%), 2 contrast statistics outside (rule 0)"
 F3 attempt 2: lognormal_trc,all,,M1 convergence,INCOMPLETE,lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned
 F3 attempt 2: lognormal_trc,all,,M2 seeds agree,INCOMPLETE,
-F3 attempt 2: lognormal_trc,all,,M3 std mass coverage,INCOMPLETE,0.94 of 34 (rule >= 0.80)
-F3 attempt 2: lognormal_trc,all,,M3 std biomass coverage,INCOMPLETE,0.88 of 34 (rule >= 0.80)
-F3 attempt 2: lognormal_trc,all,,M3 null mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
-F3 attempt 2: lognormal_trc,all,,M3 null biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M3 std mass coverage,INCOMPLETE,0.93 of 60 (rule >= 0.82)
+F3 attempt 2: lognormal_trc,all,,M3 std biomass coverage,INCOMPLETE,0.85 of 60 (rule >= 0.82)
+F3 attempt 2: lognormal_trc,all,,M3 null mass coverage,INCOMPLETE,1.00 of 2 (rule >= 0.48)
+F3 attempt 2: lognormal_trc,all,,M3 null biomass coverage,INCOMPLETE,1.00 of 2 (rule >= 0.48)
+F3 attempt 2: lognormal_trc,all,,M3 null mass intervals excluding zero,INCOMPLETE,0.00 of 2 (rule <= 0.16)
 F3 attempt 2: lognormal_trc,all,,M3 trend mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 F3 attempt 2: lognormal_trc,all,,M3 trend biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 F3 attempt 2: lognormal_trc,all,,M4 bimodal mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
@@ -197,6 +198,7 @@ F3 attempt 2: lognormal_trc,all,,M4 visitnoise mass coverage,INCOMPLETE,nan of 0
 F3 attempt 2: lognormal_trc,all,,M4 visitnoise biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 F3 attempt 2: lognormal_trc,all,,M4 coupled mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 F3 attempt 2: lognormal_trc,all,,M4 coupled biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,lob,rw,M6 space placebo,INCOMPLETE,"mass mean -0.05, 0/8 exclude zero; biomass mean +0.32, 0/8 exclude zero"
 F3 attempt 2: lognormal_trc,red,rw,M5 time placebo,PASS,"total -0.26 [-1.10, +0.56]; mass +0.01 [-0.75, +0.80]; biomass -0.25 [-1.48, +0.85]"
 F3 attempt 2: lognormal_trc,red,pw,M5 time placebo,PASS,"total -0.10 [-0.62, +0.39]; mass -0.00 [-0.37, +0.36]; biomass -0.10 [-0.73, +0.55]"
 F3 attempt 2: lognormal_trc,kelp,rw,M5 time placebo,PASS,"total -1.11 [-5.33, +3.52]; mass +0.04 [-1.17, +1.13]; biomass -1.06 [-5.05, +3.80]"

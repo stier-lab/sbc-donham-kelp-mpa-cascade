@@ -222,10 +222,11 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 |---|---|---|---|---|
 | all |  | M1 convergence | INCOMPLETE | lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned |
 | all |  | M2 seeds agree | INCOMPLETE |  |
-| all |  | M3 std mass coverage | INCOMPLETE | 0.94 of 34 (rule >= 0.80) |
-| all |  | M3 std biomass coverage | INCOMPLETE | 0.88 of 34 (rule >= 0.80) |
-| all |  | M3 null mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
-| all |  | M3 null biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 std mass coverage | INCOMPLETE | 0.93 of 60 (rule >= 0.82) |
+| all |  | M3 std biomass coverage | INCOMPLETE | 0.85 of 60 (rule >= 0.82) |
+| all |  | M3 null mass coverage | INCOMPLETE | 1.00 of 2 (rule >= 0.48) |
+| all |  | M3 null biomass coverage | INCOMPLETE | 1.00 of 2 (rule >= 0.48) |
+| all |  | M3 null mass intervals excluding zero | INCOMPLETE | 0.00 of 2 (rule <= 0.16) |
 | all |  | M3 trend mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M3 trend biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 bimodal mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
@@ -234,6 +235,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | all |  | M4 visitnoise biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 coupled mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 coupled biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| Spiny lobster | rw | M6 space placebo | INCOMPLETE | mass mean -0.05, 0/8 exclude zero; biomass mean +0.32, 0/8 exclude zero |
 | Red urchin | rw | M5 time placebo | PASS | total -0.26 [-1.10, +0.56]; mass +0.01 [-0.75, +0.80]; biomass -0.25 [-1.48, +0.85] |
 | Red urchin | pw | M5 time placebo | PASS | total -0.10 [-0.62, +0.39]; mass -0.00 [-0.37, +0.36]; biomass -0.10 [-0.73, +0.55] |
 | Giant kelp (plants) | rw | M5 time placebo | PASS | total -1.11 [-5.33, +3.52]; mass +0.04 [-1.17, +1.13]; biomass -1.06 [-5.05, +3.80] |
