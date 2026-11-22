@@ -444,3 +444,30 @@ Sheephead without all four Webster's Arch stations (fix7), count model:
 Size attempt 2 (lognormal_trc):
 - Purple urchin M7 (random walk) FAIL: 4 of 11 outside, namely sd_log|KFM, q95_log|KFM, q95_log|PISCO and the after-minus-before contrast. This is the second attempt, so the failure is recorded.
 - Bimodal M4 at 60 of 100 simulations; pooled M7 still open.
+
+### 22 Nov 07:00 PST — check (on request)
+
+The Mac was offline from 21:34 to 06:41, so three checks were skipped. GRIT is reachable again (hpc-17). No FAILED, out-of-memory or timeout tasks.
+
+Running cores were 217, so I raised four throttles (expected about 245 cores): sw-real 1297852 to 10, hw-perm 1297848 to 6, hw-nref 1297851 to 6, sw-sim 1297853 to 8. tr-real 1294513 still has 25 running.
+
+Sheephead without all four Webster's Arch stations (fix7):
+- D7b reference-only placebo is complete and still FLAGGED under both curves: rw placebo mean +0.277 against observed +0.305; pw +0.152 against +0.193.
+- D1 PASS and D9 CLEAR stand.
+- D7a has 14 usable shuffles and D2 has 15–16 of 20 refits; both still running.
+
+Size attempt 2 (lognormal_trc), new final verdicts:
+- Red urchin, rw: M6 PASS, M8 PASS, M7 FAIL (8 of 11 outside, including the after-minus-before contrast).
+- Purple urchin, rw: M8 PASS.
+- Kelp (plants), rw: M6 FAIL (biomass placebo mean -0.55; 1 of 10 placebo intervals exclude zero).
+- Lobster, rw: M9 leave-one-MPA-out PASS (largest shift +0.16).
+
+Still running for size attempt 2: M3 trend and M4 bimodal are near their thresholds (bimodal biomass 0.82 against 0.83, 80 of 100), visit noise is at 60 of 100, and the sheephead size runs have not returned yet.
+
+Main-fit effects:
+| Species | Curve | Total | Mass | Biomass |
+|---|---|---|---|---|
+| Red urchin | rw | -0.54 [-1.02, -0.03] | +0.47 [+0.20, +0.77] | -0.07 [-0.65, +0.50] |
+| Red urchin | pw | -0.23 [-0.67, +0.16] | +0.31 [-0.04, +0.61] | +0.07 [-0.47, +0.62] |
+| Purple urchin | rw | -0.86 [-1.69, -0.06] | +0.21 [-0.06, +0.46] | -0.65 [-1.50, +0.23] |
+| Purple urchin | pw | -0.30 [-0.96, +0.28] | +0.09 [-0.08, +0.33] | -0.21 [-0.92, +0.40] |
