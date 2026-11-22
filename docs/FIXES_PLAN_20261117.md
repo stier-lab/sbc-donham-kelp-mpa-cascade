@@ -422,3 +422,5 @@ New snapshot mpa-fix7-20261121: fix6 code, data and job lists, with data.py repl
 - size: sw-real 1297852 (5-day limit), sw-sim 1297853
 
 Resources and job arguments are the same as fix6. Throttles are set lower so running cores stay under ~285: perm 4, nref 4, sw-real 6, sw-sim 6. The pull script now reads hw and sw results from fix7. ANALYSIS_GUIDE and CLAUDE.md are updated to match.
+
+21 Nov 16:30: fix7 test 1297845 ALL CHECKS PASSED (2 min 53 s). All eight fix7 sheephead arrays are running: hw-nref is waiting on hw-nsrc as designed, and hw-plac has 4 tasks done. Running cores 265. Raised the sw-real 1297852 throttle from 6 to 8 to use the headroom; that should take usage to about 273, under ~285. tr-real 1294513 still has 31 tasks running against its throttle of 25, so the other raises wait. 1249394 (ln-real, held) and the urchin-* jobs were left untouched.
