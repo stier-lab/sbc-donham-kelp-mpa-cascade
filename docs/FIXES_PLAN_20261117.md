@@ -424,3 +424,23 @@ New snapshot mpa-fix7-20261121: fix6 code, data and job lists, with data.py repl
 Resources and job arguments are the same as fix6. Throttles are set lower so running cores stay under ~285: perm 4, nref 4, sw-real 6, sw-sim 6. The pull script now reads hw and sw results from fix7. ANALYSIS_GUIDE and CLAUDE.md are updated to match.
 
 21 Nov 16:30: fix7 test 1297845 ALL CHECKS PASSED (2 min 53 s). All eight fix7 sheephead arrays are running: hw-nref is waiting on hw-nsrc as designed, and hw-plac has 4 tasks done. Running cores 265. Raised the sw-real 1297852 throttle from 6 to 8 to use the headroom; that should take usage to about 273, under ~285. tr-real 1294513 still has 31 tasks running against its throttle of 25, so the other raises wait. 1249394 (ln-real, held) and the urchin-* jobs were left untouched.
+
+### 21 Nov 18:35 PST — scheduled check
+
+GRIT up (hpc-08). Running cores 257. tr-real 1294513 has 29 tasks running, so no throttles were raised. No FAILED, out-of-memory or time-limit tasks in fix5 or fix7. The 18:25 check (written for fix6) was superseded and not acted on.
+
+Pull fix. The first pull rsynced fix7 into the local folders that already held fix6 files with the same names, which mixed the two batches. I moved the mixed folders to tmp/mixed_fix6_fix7_20261121 (ignored), then re-pulled:
+- fix6 into validation/fix_20261117/superseded_fix6_20261121/ (kept on record);
+- fix7 into clean fix_hw_* and fix_sw_* folders.
+
+The 15:25 entry was not affected: that pull was fix6 only, so its D7b statement (FLAGGED with only the KFM site removed) stands for fix6.
+
+Sheephead without all four Webster's Arch stations (fix7), count model:
+- D1 PASS under both curves (0 of 9 summaries outside, none in the extended set) and D9 CLEAR. Count prediction is a final pass.
+- R-hat 1.019 and 1.012, no divergences.
+- E10 random walk +0.305 [-0.030, +0.619]; piecewise +0.193 [-0.070, +0.479].
+- Still running: D7b (7 and 6 of 10), D7a (2 shuffles) and D2.
+
+Size attempt 2 (lognormal_trc):
+- Purple urchin M7 (random walk) FAIL: 4 of 11 outside, namely sd_log|KFM, q95_log|KFM, q95_log|PISCO and the after-minus-before contrast. This is the second attempt, so the failure is recorded.
+- Bimodal M4 at 60 of 100 simulations; pooled M7 still open.
