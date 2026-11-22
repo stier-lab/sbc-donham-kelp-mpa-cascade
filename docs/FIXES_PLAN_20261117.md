@@ -471,3 +471,21 @@ Main-fit effects:
 | Red urchin | pw | -0.23 [-0.67, +0.16] | +0.31 [-0.04, +0.61] | +0.07 [-0.47, +0.62] |
 | Purple urchin | rw | -0.86 [-1.69, -0.06] | +0.21 [-0.06, +0.46] | -0.65 [-1.50, +0.23] |
 | Purple urchin | pw | -0.30 [-0.96, +0.28] | +0.09 [-0.08, +0.33] | -0.21 [-0.92, +0.40] |
+
+### 22 Nov 09:45 PST — scheduled check
+
+GRIT up (hpc-17). Running cores 225; tr-real has 25 tasks running. The raised throttles took effect. No failures, nothing resubmitted.
+
+Sheephead without all four Webster's Arch stations (fix7):
+- D7a label permutation: PASS under both curves, with 17 usable shuffles each.
+  - Random walk: shuffle mean +0.077 (SD 0.148); 1 shuffle at least as large as the observed +0.305.
+  - Piecewise: shuffle mean +0.051 (SD 0.099); 1 at least as large as +0.193.
+- D2 known-zero coverage: PASS for piecewise (zero inside 18 of 18). Random walk has 19 of 20 refits back.
+- D3: NOT ROBUST for piecewise, with lean +0.007 (chain SE 0.006). Adjusted interval [-0.078, +0.471].
+- D1 PASS, D9 CLEAR and D7b FLAGGED stand.
+
+Size attempt 2: purple urchin M6 PASS (0 of 10 placebos exclude zero).
+
+Still open:
+- M3 and M4: visit-noise biomass coverage is 0.82 against 0.83 with 74 of 100 back; M3 std has 11.
+- Sheephead size fits.
