@@ -316,6 +316,22 @@ def trunc_rel_var(L, mu, s, a):
     return jnp.maximum(jnp.expm1(log_m2 - 2 * L), 1e-12)
 
 
+LOG2 = float(np.log(2.0))
+
+
+def skn_location(L, om, al):
+    """Location xi of a skew-normal on log mass (scale om, shape al) whose exponential has mean exp(L):
+    E[exp(X)] = 2 exp(xi + om^2 / 2) Phi(delta om), delta = al / sqrt(1 + al^2)  (closed form; plan 23 Nov R6)."""
+    dl = al / jnp.sqrt(1.0 + al ** 2)
+    return L - 0.5 * om ** 2 - LOG2 - log_ndtr(dl * om)
+
+
+def skn_rel_var(om, al):
+    """Var(m) / E(m)^2 for one skew-normal-on-log individual: exp(om^2) Phi(2 delta om) / (2 Phi(delta om)^2) - 1."""
+    dl = al / jnp.sqrt(1.0 + al ** 2)
+    return jnp.maximum(jnp.expm1(om ** 2 + log_ndtr(2 * dl * om) - LOG2 - 2 * log_ndtr(dl * om)), 1e-12)
+
+
 def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expose=False, mass_obs="gamma"):
     """Mean individual mass on the year x station grid of the stations that have measured animals (design 4.2).
 
@@ -419,6 +435,34 @@ def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expos
         s2n = jnp.log1p(trunc_rel_var(lm, mu_i, sd, la) / n_)
         ll_mean = dist.LogNormal(lm - 0.5 * s2n, jnp.sqrt(s2n)).log_prob(M["g_mean"])
         numpyro.factor("m_obs", jnp.sum(jnp.where(M["g_ind"] > 0, ll_ind, ll_mean)))
+        if "g_post" in M and "g_prot" in M:
+            w_ = jnp.asarray(M["g_n"], dtype=float); pr = jnp.asarray(M["g_prot"]) > 0; po = jnp.asarray(M["g_post"]) > 0
+            def wm(mask):
+                ww = w_ * mask
+                return jnp.sum(ww * eps) / jnp.maximum(jnp.sum(ww), 1e-12)
+            numpyro.deterministic("m_eps_contrast", (wm(pr & po) - wm(~pr & po)) - (wm(pr & ~po) - wm(~pr & ~po)))
+    elif mass_obs == "skewnorm_ind":
+        # Plan 2026-11-23 R6 (size model attempt 3, approved exception to the two-attempt rule). As lognormal_trc
+        # without truncation; individual log masses are skew-normal with scale omega[program] and shape alpha[program]
+        # (attempts 1-2: KFM log sizes are left-skewed). The group location xi solves the group's arithmetic mean in
+        # closed form. Individual groups: the normal part of the density from n, sum x, sum x^2 plus the skew factor
+        # sum w log Phi(alpha (x - xi) / omega) over the group's unique log masses (i_g, i_lm, i_w). Mean-only groups:
+        # lognormal matched on the mean and variance of the mean of n skew-normal individuals.
+        sd = numpyro.sample("m_sd_log", HN(1.0).expand([P]))[M["g_prog"]]
+        alpha = numpyro.sample("m_skew", dist.Normal(0.0, 3.0).expand([P]))
+        al = alpha[M["g_prog"]]
+        tau = numpyro.sample("m_sigma_group", HN(0.5).expand([P]))
+        eps = centre_in_cells(tau[M["g_prog"]] * numpyro.sample("m_z_group", dist.Normal(0, 1).expand([len(M["g_prog"])])),
+                              M["g_n"], M["g_cell"], M["n_cell"])
+        lm = jnp.log(mean) + eps
+        xi = skn_location(lm, sd, al)
+        n_ = M["g_n"]
+        ll_ind = n_ * (LOG2 - jnp.log(sd)) - (M["g_slog2"] - 2 * xi * M["g_slog"] + n_ * xi ** 2) / (2 * sd ** 2)
+        ig = jnp.asarray(M["i_g"])
+        ll_skew = jnp.sum(jnp.asarray(M["i_w"]) * log_ndtr(al[ig] * (jnp.asarray(M["i_lm"]) - xi[ig]) / sd[ig]))
+        s2n = jnp.log1p(skn_rel_var(sd, al) / n_)
+        ll_mean = dist.LogNormal(lm - 0.5 * s2n, jnp.sqrt(s2n)).log_prob(M["g_mean"])
+        numpyro.factor("m_obs", jnp.sum(jnp.where(M["g_ind"] > 0, ll_ind, ll_mean)) + ll_skew)
         if "g_post" in M and "g_prot" in M:
             w_ = jnp.asarray(M["g_n"], dtype=float); pr = jnp.asarray(M["g_prot"]) > 0; po = jnp.asarray(M["g_post"]) > 0
             def wm(mask):

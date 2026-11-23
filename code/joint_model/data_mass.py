@@ -78,7 +78,9 @@ def mass_groups(uses_path, taxon, inv_path=None, variant="main", drop=()):
             g["lmax"] = np.nan
         if variant != "main":       # log-mass sums are kept for the adopted allometry and all animals only
             g["individual"] = False
-        g = g[["station", "year", "zone", "n", "mean", "kind", "individual", "slog", "slog2", "lmax"]]
+        if "gid" not in g:
+            g["gid"] = -1
+        g = g[["station", "year", "zone", "n", "mean", "kind", "individual", "slog", "slog2", "lmax", "gid"]]
         return g[(g.n > 0) & (g["mean"] > 0)], str(f.name)
     if variant != "main":
         raise FileNotFoundError("mass_groups.parquet (from prep_mass.py) is needed for variant " + variant)
@@ -93,13 +95,14 @@ def mass_groups(uses_path, taxon, inv_path=None, variant="main", drop=()):
     inv = inv[(inv.Taxa == taxon) & inv.Source.isin(["KFM", "PISCO"]) & (inv.n_sized > 0) & (inv.mean_mass > 0)]
     p = pd.DataFrame(dict(station=inv.Source + "|" + inv.site, year=inv.year.astype(int), zone=inv.zone, n=inv.n_sized.astype(float),
                           mean=inv.mean_mass, kind="pool"))
-    g = pd.concat([a, p], ignore_index=True).assign(individual=False, slog=np.nan, slog2=np.nan, lmax=np.nan)
+    g = pd.concat([a, p], ignore_index=True).assign(individual=False, slog=np.nan, slog2=np.nan, lmax=np.nan, gid=-1)
     for d in drop:
         g = g[~g.station.str.startswith(d + "|")]
     return g[(g.n > 0) & (g["mean"] > 0)], "size_pool_inventory.csv + survey-unit table"
 
 
-def build_mass(uses_path, D, taxon, min_before=3, inv_path=None, variant="main", drop=(), holdout_seed=None, holdout_frac=0.2):
+def build_mass(uses_path, D, taxon, min_before=3, inv_path=None, variant="main", drop=(), holdout_seed=None, holdout_frac=0.2,
+               individuals=False):
     """Mass inputs aligned to the density inputs D of the same taxon. Returns None if there are no groups."""
     g, source = mass_groups(uses_path, taxon, inv_path, variant, drop)
     s_ix = {s: i for i, s in enumerate(D["stations"])}
@@ -147,6 +150,19 @@ def build_mass(uses_path, D, taxon, min_before=3, inv_path=None, variant="main",
     g_year = g.year.values
     extra = dict(g_post=(g_year >= T_st[g.s.values]).astype(float), g_prot=st_prot[g.s.values], g_age=(g_year - T_st[g.s.values]).astype(float))
     extra.update(trunc_U=trunc_U, g_cell=(2 * g.s.values + (g_year >= T_st[g.s.values])).astype(int), n_cell=int(2 * len(keep)))
+    if individuals:
+        # skewnorm_ind (plan 23 Nov R6): frequency-weighted unique log masses of the fitted individual groups,
+        # i_g = index of the group in the fitted order
+        f = find_beside(uses_path, "mass_individuals.parquet")
+        assert f is not None, "mass_individuals.parquet (prep_mass.py) is needed for mass_obs=skewnorm_ind"
+        iv = pd.read_parquet(f)
+        gi = g.reset_index(drop=True); gi = gi[gi.individual.astype(bool)]
+        assert (gi.gid >= 0).all()
+        pos = pd.Series(gi.index.values, index=gi.gid.values)
+        iv = iv[iv.gid.isin(pos.index)]
+        extra.update(i_g=pos.loc[iv.gid.values].values.astype(int), i_lm=iv.lm.values.astype(float), i_w=iv.w.values.astype(float))
+        chk = np.bincount(extra['i_g'], weights=extra['i_w'], minlength=len(g))
+        assert np.allclose(chk[gi.index.values], gi.n.values) and np.all(chk[~g.individual.values.astype(bool)] == 0)
     if len(held):
         extra.update(h_s=held.s.values.astype(int), h_t=held.t.values.astype(int), h_n=held.n.values.astype(float),
                      h_mean=held["mean"].values.astype(float), h_prog=prog[held.s.values], h_zone=held.zone.map(ZMAP).fillna(0).values.astype(int),

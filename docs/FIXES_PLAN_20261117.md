@@ -535,3 +535,40 @@ Adrian (06:40) asked for all of the biomass follow-ups, including a third size m
 
 **R9. Direct sizes only.**
 - The joint model already uses only animals measured at the station itself; borrowed and calibrated sizes are left out (see the data_mass.py header). No extra run is needed; the report will say so.
+
+### 23 Nov 07:30 PST — attempt 3 and sensitivities implemented and submitted
+
+Code (see the 06:45 declaration):
+- prep_mass.py now also writes mass_individuals.parquet: 101,016 unique log masses covering 11,517 individual groups and 279,233 animals. Their totals match each group's n, sum log m and sum (log m)^2. mass_groups.parquet gains a gid column; every existing column is unchanged (checked against a copy).
+- data_mass.build_mass(individuals=True) attaches the individual records.
+- model_multi.py has a new branch, mass_obs="skewnorm_ind", with closed-form helpers skn_location and skn_rel_var. Checked against numerical integration: log-mean and relative-variance errors are at most 1.2e-14, and the individual log density agrees with SciPy's skewnorm.logpdf up to the dropped constant.
+- run_multi.py adds skew-normal simulation (true alpha = -2; log masses rounded to 1e-3), predictive-check draws, an m_skew summary and the new option.
+- test_multi.py adds an independent SciPy check of the branch.
+- The report adds:
+  - an "attempt 2 as run" family that pools the 100-simulation rule across tr (lobster, urchins, kelp) and sw (sheephead without Webster's Arch);
+  - an attempt-3 family;
+  - R7 rows (KFM sizes left out), R8 rows (effect against placebos) and an R9 statement (sizes used).
+- Attempts 1 and 2 are unchanged.
+
+GRIT snapshot mpa-fix8-20261123: fix7 code and data, plus the five changed files and both mass parquets (md5-checked). Jobs:
+
+| Job | ID | Tasks | Throttle | Notes |
+|---|---|---|---|---|
+| test | 1323232 | 1 | – | – |
+| sk-smoke | 1323233 | 4 | – | short runs |
+| sk-real | 1323234 | 155 | 6 | – |
+| sk-sim | 1323235 | 600 | 8 | – |
+| kd-real | 1323236 | 16 | 4 | R7; 8 attempt-2 fits and 8 attempt-3 fits |
+
+Each job starts only after the one before it succeeds. Throttles are low while tr-real 1294513 uses 100 cores; I will raise them as it drains. Expect about a week for attempt 3.
+
+R8 is already available for attempt 2 as run (rw main fit against the 10 space placebos):
+
+| Species | Mass: observed / placebo mean | Biomass: observed / placebo mean | Placebos as large as observed (biomass) |
+|---|---|---|---|
+| Lobster | +0.32 / -0.05 | +1.38 / +0.31 | 0 of 10 |
+| Purple urchin | – | -0.65 / +0.11 | 0 of 10 |
+| Red urchin | – | -0.07 / -0.02 | 3 of 10 |
+| Kelp plants | – | +0.51 / -0.55 | 0 of 10 |
+
+Reported only.

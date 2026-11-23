@@ -80,10 +80,15 @@ def mass_logp(M, P_, curve, mass_scale=1.0, obs="gamma"):
         lp += st.norm(0, 0.3 * mass_scale).logpdf(v("m_inc_first")) + st.halfnorm(scale=0.15 * mass_scale).logpdf(v("m_sigma_curve")) + st.norm.logpdf(v("m_z_curve")).sum()
         inc = v("m_inc_first") + np.concatenate([[0.0], np.cumsum(v("m_sigma_curve") * v("m_z_curve"))])
     lp += st.halfnorm(scale=0.5).logpdf(v("m_tau_D")) + st.norm.logpdf(v("m_z_D")).sum() + st.norm(0, 0.5).logpdf(v("m_zone")).sum()
-    lp += (st.halfnorm(scale=1.0).logpdf(v("m_sd_log")).sum() if obs in ("lognormal", "lognormal_ind", "lognormal_trc") else st.lognorm(s=1.0, scale=1.0).logpdf(v("m_shape")).sum())
-    if obs in ("lognormal_ind", "lognormal_trc"):
+    lp += (st.halfnorm(scale=1.0).logpdf(v("m_sd_log")).sum() if obs in ("lognormal", "lognormal_ind", "lognormal_trc", "skewnorm_ind") else st.lognorm(s=1.0, scale=1.0).logpdf(v("m_shape")).sum())
+    if obs in ("lognormal_ind", "lognormal_trc", "skewnorm_ind"):
         lp += st.halfnorm(scale=0.5).logpdf(v("m_sigma_group")).sum() + st.norm.logpdf(v("m_z_group")).sum()
-    if obs == "lognormal_trc":            # group effects centred (animal-weighted) within station x period cells, loop form
+    if obs == "skewnorm_ind":
+        lp += st.norm(0, 3.0).logpdf(v("m_skew")).sum()
+        ind_rows = {}                          # group -> (unique log masses, frequencies)
+        for gi_, x_, w_ in zip(M["i_g"], M["i_lm"], M["i_w"]):
+            ind_rows.setdefault(int(gi_), []).append((x_, w_))
+    if obs in ("lognormal_trc", "skewnorm_ind"):            # group effects centred (animal-weighted) within station x period cells, loop form
         raw = v("m_sigma_group")[M["g_prog"]] * v("m_z_group"); eps_c = raw.copy()
         for cc in np.unique(M["g_cell"]):
             k_ = M["g_cell"] == cc
@@ -136,6 +141,16 @@ def mass_logp(M, P_, curve, mass_scale=1.0, obs="gamma"):
                 rv = max(m2 / np.exp(2 * lm) - 1.0, 1e-12)
                 s2 = np.log1p(rv / n_)
                 lik += st.lognorm(s=np.sqrt(s2), scale=np.exp(lm - 0.5 * s2)).logpdf(M["g_mean"][i])
+        elif obs == "skewnorm_ind":             # skew-normal on log mass (SciPy density), location from the group mean
+            pg = M["g_prog"][i]; om = v("m_sd_log")[pg]; a_ = v("m_skew")[pg]; n_ = M["g_n"][i]
+            lm = np.log(mean) + eps_c[i]; dl = a_ / np.sqrt(1 + a_ ** 2)
+            xi = lm - om ** 2 / 2 - np.log(2.0) - st.norm.logcdf(dl * om)
+            if M["g_ind"][i] > 0:              # SciPy skew-normal log density; the model drops the -log(2 pi)/2 constant
+                xw = np.array(ind_rows[i]); lik += float(xw[:, 1] @ st.skewnorm.logpdf(xw[:, 0], a_, loc=xi, scale=om)) + n_ * 0.5 * np.log(2 * np.pi)
+            else:                              # mean of n individuals, lognormal matched on mean and variance
+                m1 = 2 * np.exp(xi + om ** 2 / 2) * st.norm.cdf(dl * om); m2 = 2 * np.exp(2 * xi + 2 * om ** 2) * st.norm.cdf(2 * dl * om)
+                s2 = np.log1p(max(m2 / m1 ** 2 - 1.0, 1e-12) / n_)
+                lik += st.lognorm(s=np.sqrt(s2), scale=np.exp(lm - 0.5 * s2)).logpdf(M["g_mean"][i])
         elif obs == "lognormal":                # mean of n lognormal animals, matched on mean and variance
             var_one = np.exp(v("m_sd_log")[M["g_prog"][i]] ** 2) - 1.0
             s2 = np.log(1.0 + var_one / M["g_n"][i])
@@ -149,8 +164,9 @@ def mass_logp(M, P_, curve, mass_scale=1.0, obs="gamma"):
 worst = 0.0
 for g in ("lob", "pur", "shp"):
     D = attach_counts(dict(data[g]), data[g]["y"]); D.pop("cells")
-    M = build_mass(uses, data[g], TAXA[g])
-    for curve, obs in (("rw", "gamma"), ("piecewise", "gamma"), ("rw", "lognormal"), ("piecewise", "lognormal_ind"), ("rw", "lognormal_trc")):
+    M = build_mass(uses, data[g], TAXA[g], individuals=True)
+    for curve, obs in (("rw", "gamma"), ("piecewise", "gamma"), ("rw", "lognormal"), ("piecewise", "lognormal_ind"), ("rw", "lognormal_trc"),
+                       ("piecewise", "skewnorm_ind")):
         args = ({g: D}, [], {g: CONFIG[g]}); kw = dict(curve=curve, paths=False, drift="regional", inc_scale=2.0)
         mk = dict(mass={g: M}, mass_obs=obs, **kw)
         i2 = initialize_model(jax.random.PRNGKey(5), mm.model, init_strategy=init_to_uniform(radius=0.5), model_args=args, model_kwargs=mk)

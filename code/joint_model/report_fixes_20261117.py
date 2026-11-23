@@ -174,10 +174,36 @@ density("F2 attempt 2: hurdle_occ_heap", "oh", ("pur", "red"),
              nref="fix_oh_null_refit"), kl=oh_ppc)
 
 # ---- F3 mass: M1-M9 with the 12 Nov rules -----------------------------------------------------------------------
+def merged(tr_batch, sw_batch):
+    """Attempt 2 as run: lobster, urchins and kelp from the tr batch, sheephead (without the four Webster's Arch
+    stations) from the sw batch, keys renamed to the tr prefix (plan 23 Nov: the 100-simulation rule pools all five)."""
+    a = {k: v for k, v in load(tr_batch).items() if "_shp_" not in k}
+    a.update({"tr_" + k[3:]: v for k, v in load(sw_batch).items()})
+    return a
+
+
+def kfm_dropped(F, P3, FAM3, kd):
+    """Plan 23 Nov R7 (reported only): main-fit effects with KFM mass groups left out, beside the full-data fit."""
+    for g in ("pur", "red", "kelp", "shp"):
+        for c in ("rw", "pw"):
+            full = F.get(f"{P3}_{'mx' if g == 'shp' else 'mm'}_{g}_{c}_s1"); r = kd.get(f"kd_{P3}_{'mx' if g == 'shp' else 'mm'}_{g}_{c}_s1")
+            if r is None:
+                add(FAM3, g, c, "R7 KFM sizes left out", "INCOMPLETE", "fit not returned"); continue
+            fmt = lambda x, q: f"{x[f'{g}:{q}']['mean']:+.2f} [{x[f'{g}:{q}']['5.0%']:+.2f}, {x[f'{g}:{q}']['95.0%']:+.2f}]"
+            add(FAM3, g, c, "R7 KFM sizes left out", "REPORTED",
+                "; ".join(f"{q.split('_')[1]} {fmt(r, q)}" + (f" (all data {fmt(full, q)})" if full else "") for q in ("E10_total", "E10_mass", "E10_biomass"))
+                + f"; numerical {'ok' if numerical(r) else 'NOT ok'}")
+
+
+KD = load("fix_kd_real")
 for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim"),
                            ("F3 attempt 2: lognormal_trc", "tr", "fix_tr_real", "fix_tr_sim"),
-                           ("F3 attempt 2, sheephead without Webster's Arch", "sw", "fix_sw_real", "fix_sw_sim")):
-    F = load(B3R); S = load(B3S)
+                           ("F3 attempt 2, sheephead without Webster's Arch", "sw", "fix_sw_real", "fix_sw_sim"),
+                           ("F3 attempt 2 as run (lobster, urchins, kelp + sheephead without Webster's Arch)", "tr", ("fix_tr_real", "fix_sw_real"), ("fix_tr_sim", "fix_sw_sim")),
+                           ("F3 attempt 3: skewnorm_ind (23 Nov R6, approved exception)", "sk", "fix_sk_real", "fix_sk_sim")):
+    F = merged(*B3R) if isinstance(B3R, tuple) else load(B3R); S = merged(*B3S) if isinstance(B3S, tuple) else load(B3S)
+    if P3 == "sk" or isinstance(B3R, tuple):
+        add(FAM3, "all", "", "R9 sizes used", "REPORTED", "only animals measured at the station itself; no borrowed or calibrated sizes (data_mass.py)")
     MT = ("lob", "shp", "pur", "red", "kelp")
     main = lambda g, c, s: F.get(f"{P3}_{'mx' if g == 'shp' else 'mm'}_{g}_{c}_s{s}")
     rs = [(g, c, s, main(g, c, s)) for g in MT for c, s in (("rw", 1), ("rw", 2), ("pw", 1))]
@@ -234,6 +260,16 @@ for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim
                 bad = x.mean() > .25 or ((np.all(v > 0) or np.all(v < 0)) and abs(v.mean()) > .22)
                 ok &= not bad; msg.append(f"{q.split('_')[1]} mean {v.mean():+.2f}, {x.sum()}/{len(sp)} exclude zero")
             add(FAM3, g, "rw", "M6 space placebo", ("PASS" if ok else "FAIL") if len(sp) >= 10 else "INCOMPLETE", "; ".join(msg))
+            m0_ = main(g, "rw", 1)
+            if m0_ and len(sp) >= 10 and (P3 == "sk" or isinstance(B3R, tuple)):
+                # plan 23 Nov R8 (reported only): the main-fit effect beside the reference-only placebo effects
+                msg8 = []
+                for q in ("E10_mass", "E10_biomass"):
+                    v = np.array([r[f"{g}:{q}"]["mean"] for r in sp]); o = m0_[f"{g}:{q}"]["mean"]
+                    k8 = int((v >= o).sum()) if o > 0 else int((v <= o).sum())
+                    msg8.append(f"{q.split('_')[1]} observed {o:+.2f}, placebos mean {v.mean():+.2f} SD {v.std(ddof=1):.2f}, "
+                                f"{k8} of {len(v)} at least as large, observed minus placebo mean {o - v.mean():+.2f}")
+                add(FAM3, g, "rw", "R8 effect against placebos", "REPORTED", "; ".join(msg8))
         pp = F.get(f"{P3}_v_ppc_{g}")
         if pp and "mass_ppc" in pp:
             allst = pp["mass_ppc"][g]
@@ -263,6 +299,8 @@ for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim
                 msg.append(f"{q.split('_')[1]} largest shift {max(sh, key=abs):+.2f}")
             add(FAM3, g, "rw", "M9 leave one MPA out", "PASS" if not rev else "FAIL", "; ".join(msg) + f"; {len(lo_)} runs")
 
+    if P3 in ("tr", "sk") and (P3 == "sk" or isinstance(B3R, tuple)):
+        kfm_dropped(F, P3, FAM3, KD)
     if M7:
         o, n, c = (sum(x[i] for x in M7) for i in range(3))
         add(FAM3, "all", "rw", "M7 mass predictive check (pooled)",

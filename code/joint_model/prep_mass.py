@@ -35,6 +35,7 @@ for tx, (a, b) in COEF.items():          # the coefficients here must be the rev
     assert np.allclose(C.mass(tx, np.array([10., 50., 120.])), a * np.array([10., 50., 120.]) ** b)
 
 rows = []
+indiv = []   # (row position, unique log mass, frequency) for individual groups (skewnorm_ind, plan 23 Nov R6)
 
 def add(tx, source, site, year, date, zone, kind, size, count, thr=None, individual=True):
     """One group from individual sizes (same units as the review passes to mass()) and their frequencies.
@@ -52,6 +53,10 @@ def add(tx, source, site, year, date, zone, kind, size, count, thr=None, individ
     if thr is not None:
         k = size >= thr; r["n25"] = float(count[k].sum())
         r["mean25"] = float(np.average(mvar(tx, size[k], 0), weights=count[k])) if k.any() else np.nan
+    if individual:
+        ul, inv_ = np.unique(lm[count > 0], return_inverse=True)
+        uw = np.bincount(inv_, weights=count[count > 0])
+        indiv.extend((len(rows), float(a_), float(b_)) for a_, b_ in zip(ul, uw))
     rows.append(r)
 
 # 1. size pools: same construction as code/integrated_review/biomass.py
@@ -143,7 +148,17 @@ checks["individual_groups"] = {f"{t}|{s}": dict(groups=int(len(x)), individual=i
                                                                          / max(np.sum(x.n[x.individual] - 1), 1))) if x.individual.any() else None)
                                for (t, s), x in g.groupby(["Taxa", "Source"])}
 assert not any(C.blocked(a, b, t) for a, b, t in zip(g.Source, g.site, g.Taxa))
+g["gid"] = np.arange(len(g))
 g.to_parquet(OUTP / "mass_groups.parquet", index=False)
+# individual log masses of individual groups (skewnorm_ind): same totals as the group rows
+iv = pd.DataFrame(indiv, columns=["gid", "lm", "w"]); iv["gid"] = iv.gid.astype(int)
+chk = iv.assign(wl=iv.w * iv.lm, wl2=iv.w * iv.lm ** 2).groupby("gid")[["w", "wl", "wl2"]].sum()
+gi = g.loc[ind].set_index("gid")
+assert set(chk.index) == set(gi.index)
+assert (chk.w - gi.n).abs().max() < 1e-6 and (chk.wl - gi.slog).abs().max() < 1e-6 * max(1.0, gi.slog.abs().max())
+assert ((chk.wl2 - gi.slog2).abs() / gi.slog2.abs().clip(lower=1.0)).max() < 1e-9
+iv.to_parquet(OUTP / "mass_individuals.parquet", index=False)
+checks["individuals"] = dict(rows=int(len(iv)), groups=int(chk.shape[0]), animals=float(iv.w.sum()))
 
 # 4. share of measured urchins >= 25 mm by station-year (KFM pools, LTER quadrat groups), for a common density definition
 q = g[g.Taxa.isin(URCHINS) & g.Source.isin(["KFM", "LTER"])].groupby(["Taxa", "Source", "site", "year"], as_index=False).agg(n=("n", "sum"), n25=("n25", "sum"))
