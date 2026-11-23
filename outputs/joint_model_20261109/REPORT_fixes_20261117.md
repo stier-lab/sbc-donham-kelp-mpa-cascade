@@ -275,7 +275,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Purple urchin | rw | M6 space placebo | PASS | mass mean +0.08, 0/10 exclude zero; biomass mean +0.11, 0/10 exclude zero |
 | Purple urchin | rw | M7 mass predictive check (contrasts) | FAIL | 4 of 11 outside: sd_log|KFM, q95_log|KFM, q95_log|PISCO, contrast_after_minus_before; size strata outside (reported): sd_log_n10plus|KFM, q95_log_n10plus|KFM, q05_log_n1|LTER, q95_log_n1|LTER, sd_log_n1|PISCO, q05_log_n1|PISCO, sd_log_n2to9|PISCO, q95_log_n2to9|PISCO, sd_log_n10plus|PISCO |
 | Purple urchin | rw | M8 held-out size groups | PASS | 0.92, 0.94 |
-| Purple urchin | rw | M9 leave one MPA out | INCOMPLETE | total largest shift -0.19; mass largest shift +0.08; biomass largest shift -0.17; 2 of 13 runs |
+| Purple urchin | rw | M9 leave one MPA out | INCOMPLETE | total largest shift -0.19; mass largest shift +0.08; biomass largest shift -0.17; 4 of 13 runs |
 | Red urchin | rw | M5 time placebo | PASS | total -0.26 [-1.10, +0.56]; mass +0.01 [-0.75, +0.80]; biomass -0.25 [-1.48, +0.85] |
 | Red urchin | pw | M5 time placebo | PASS | total -0.10 [-0.62, +0.39]; mass -0.00 [-0.37, +0.36]; biomass -0.10 [-0.73, +0.55] |
 | Red urchin | rw | M6 space placebo | PASS | mass mean +0.11, 0/10 exclude zero; biomass mean -0.02, 0/10 exclude zero |
@@ -297,11 +297,12 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | all |  | M2 seeds agree | INCOMPLETE |  |
 | all |  | M3 std mass coverage | INCOMPLETE | 1.00 of 20 (rule >= 0.77) |
 | all |  | M3 std biomass coverage | INCOMPLETE | 0.90 of 20 (rule >= 0.77) |
-| all |  | M3 null mass coverage | INCOMPLETE | 1.00 of 9 (rule >= 0.70) |
-| all |  | M3 null biomass coverage | INCOMPLETE | 1.00 of 9 (rule >= 0.70) |
-| all |  | M3 null mass intervals excluding zero | INCOMPLETE | 0.00 of 9 (rule <= 0.16) |
-| all |  | M3 trend mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
-| all |  | M3 trend biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 null mass coverage | INCOMPLETE | 1.00 of 17 (rule >= 0.75) |
+| all |  | M3 null biomass coverage | INCOMPLETE | 0.94 of 17 (rule >= 0.75) |
+| all |  | M3 null mass intervals excluding zero | INCOMPLETE | 0.00 of 17 (rule <= 0.16) |
+| all |  | M3 trend mass coverage | INCOMPLETE | 0.50 of 4 (rule >= 0.60) |
+| all |  | M3 trend biomass coverage | INCOMPLETE | 1.00 of 4 (rule >= 0.60) |
+| all |  | M3 trend mass intervals excluding zero | INCOMPLETE | 0.50 of 4 (rule <= 0.16) |
 | all |  | M4 bimodal mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 bimodal biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M4 visitnoise mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
@@ -328,12 +329,12 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Giant kelp (plants) | pw | effects (main fit) | REPORTED | total +0.28 [-0.24, +0.79]; mass -0.00 [-0.18, +0.19]; biomass +0.27 [-0.26, +0.85] |
 | all |  | M3 std mass coverage | PASS | 0.96 of 100 (rule >= 0.84) |
 | all |  | M3 std biomass coverage | PASS | 0.84 of 100 (rule >= 0.84) |
-| all |  | M3 null mass coverage | INCOMPLETE | 0.97 of 89 (rule >= 0.84) |
-| all |  | M3 null biomass coverage | INCOMPLETE | 0.85 of 89 (rule >= 0.84) |
-| all |  | M3 null mass intervals excluding zero | INCOMPLETE | 0.03 of 89 (rule <= 0.16) |
-| all |  | M3 trend mass coverage | INCOMPLETE | 0.94 of 80 (rule >= 0.83) |
-| all |  | M3 trend biomass coverage | INCOMPLETE | 0.82 of 80 (rule >= 0.83) |
-| all |  | M3 trend mass intervals excluding zero | INCOMPLETE | 0.06 of 80 (rule <= 0.16) |
+| all |  | M3 null mass coverage | INCOMPLETE | 0.97 of 97 (rule >= 0.84) |
+| all |  | M3 null biomass coverage | INCOMPLETE | 0.86 of 97 (rule >= 0.84) |
+| all |  | M3 null mass intervals excluding zero | INCOMPLETE | 0.03 of 97 (rule <= 0.16) |
+| all |  | M3 trend mass coverage | INCOMPLETE | 0.92 of 84 (rule >= 0.83) |
+| all |  | M3 trend biomass coverage | INCOMPLETE | 0.83 of 84 (rule >= 0.83) |
+| all |  | M3 trend mass intervals excluding zero | INCOMPLETE | 0.08 of 84 (rule <= 0.16) |
 | all |  | M4 bimodal mass coverage | INCOMPLETE | 0.95 of 80 (rule >= 0.83) |
 | all |  | M4 bimodal biomass coverage | INCOMPLETE | 0.82 of 80 (rule >= 0.83) |
 | all |  | M4 visitnoise mass coverage | INCOMPLETE | 0.93 of 80 (rule >= 0.83) |
@@ -353,7 +354,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Purple urchin | rw | R8 effect against placebos | REPORTED | mass observed +0.21, placebos mean +0.08 SD 0.15, 1 of 10 at least as large, observed minus placebo mean +0.12; biomass observed -0.65, placebos mean +0.11 SD 0.17, 0 of 10 at least as large, observed minus placebo mean -0.76 |
 | Purple urchin | rw | M7 mass predictive check (contrasts) | FAIL | 4 of 11 outside: sd_log|KFM, q95_log|KFM, q95_log|PISCO, contrast_after_minus_before; size strata outside (reported): sd_log_n10plus|KFM, q95_log_n10plus|KFM, q05_log_n1|LTER, q95_log_n1|LTER, sd_log_n1|PISCO, q05_log_n1|PISCO, sd_log_n2to9|PISCO, q95_log_n2to9|PISCO, sd_log_n10plus|PISCO |
 | Purple urchin | rw | M8 held-out size groups | PASS | 0.92, 0.94 |
-| Purple urchin | rw | M9 leave one MPA out | INCOMPLETE | total largest shift -0.19; mass largest shift +0.08; biomass largest shift -0.17; 2 of 13 runs |
+| Purple urchin | rw | M9 leave one MPA out | INCOMPLETE | total largest shift -0.19; mass largest shift +0.08; biomass largest shift -0.17; 4 of 13 runs |
 | Red urchin | rw | M5 time placebo | PASS | total -0.26 [-1.10, +0.56]; mass +0.01 [-0.75, +0.80]; biomass -0.25 [-1.48, +0.85] |
 | Red urchin | pw | M5 time placebo | PASS | total -0.10 [-0.62, +0.39]; mass -0.00 [-0.37, +0.36]; biomass -0.10 [-0.73, +0.55] |
 | Red urchin | rw | M6 space placebo | PASS | mass mean +0.11, 0/10 exclude zero; biomass mean -0.02, 0/10 exclude zero |
@@ -384,8 +385,8 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | all |  | R9 sizes used | REPORTED | only animals measured at the station itself; no borrowed or calibrated sizes (data_mass.py) |
 | all |  | M1 convergence | INCOMPLETE | lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned |
 | all |  | M2 seeds agree | INCOMPLETE |  |
-| all |  | M3 std mass coverage | INCOMPLETE | 0.81 of 16 (rule >= 0.75) |
-| all |  | M3 std biomass coverage | INCOMPLETE | 0.88 of 16 (rule >= 0.75) |
+| all |  | M3 std mass coverage | INCOMPLETE | 0.85 of 20 (rule >= 0.77) |
+| all |  | M3 std biomass coverage | INCOMPLETE | 0.85 of 20 (rule >= 0.77) |
 | all |  | M3 null mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M3 null biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
 | all |  | M3 trend mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |

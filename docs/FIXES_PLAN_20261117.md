@@ -611,3 +611,5 @@ No new final verdicts:
 - Attempt 2: purple and red urchin M9 have 2 and 5 of their 13 runs back.
 - Attempt 2 sheephead: M6 has 4 of 10 placebos back; M8 still needs its second held-out run.
 - Attempt 3: the first M3 standard simulations are in (16 so far).
+
+23 Nov 15:31 PST check: GRIT up; running cores 277; no failures; throttles unchanged (tr-real 25 running, 87 done). sw-sim 40 done, sk-sim 20 done. No new final verdicts.
