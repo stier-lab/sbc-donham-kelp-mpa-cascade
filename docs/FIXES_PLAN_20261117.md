@@ -593,3 +593,11 @@ Reported only.
 - kd-real 1323290: 4 tasks running.
 
 Running cores: 277, so no throttle raises until tr-real 1294513 drains.
+
+### 23 Nov 09:25 PST — scheduled check
+
+GRIT up. Running cores 277. No failures. tr-real 1294513 has 82 tasks done and 25 running; it is not stuck (tasks run about a day each against a 3-day limit). No throttles were raised. Fix8 is running.
+
+Report fix: M9 (leave one MPA out) was shown as PASS or FAIL even before all of its runs had returned. It is now INCOMPLETE until every leave-one-out run is back: 13 for lobster, urchins and kelp, 17 for sheephead. The rule itself is unchanged.
+
+Consequence: the lobster M9 PASS I reported on 22 Nov was premature (10 of 13 runs then). It now has all 13 runs and still passes. The red urchin M9 shown today rests on 4 of 13 runs, so it is not a verdict.

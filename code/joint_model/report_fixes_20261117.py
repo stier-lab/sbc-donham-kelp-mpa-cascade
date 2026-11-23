@@ -297,7 +297,9 @@ for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim
                 if clear:
                     rev += [q for r in lo_ if np.sign(r[f"{g}:{q}"]["mean"]) != np.sign(base["mean"])]
                 msg.append(f"{q.split('_')[1]} largest shift {max(sh, key=abs):+.2f}")
-            add(FAM3, g, "rw", "M9 leave one MPA out", "PASS" if not rev else "FAIL", "; ".join(msg) + f"; {len(lo_)} runs")
+            n_loo = {"lob": 13, "shp": 17, "pur": 13, "red": 13, "kelp": 13}[g]   # one run per MPA with mass data (job lists)
+            add(FAM3, g, "rw", "M9 leave one MPA out", ("PASS" if not rev else "FAIL") if len(lo_) >= n_loo else "INCOMPLETE",
+                "; ".join(msg) + f"; {len(lo_)} of {n_loo} runs")
 
     if P3 in ("tr", "sk") and (P3 == "sk" or isinstance(B3R, tuple)):
         kfm_dropped(F, P3, FAM3, KD)
