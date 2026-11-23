@@ -601,3 +601,13 @@ GRIT up. Running cores 277. No failures. tr-real 1294513 has 82 tasks done and 2
 Report fix: M9 (leave one MPA out) was shown as PASS or FAIL even before all of its runs had returned. It is now INCOMPLETE until every leave-one-out run is back: 13 for lobster, urchins and kelp, 17 for sheephead. The rule itself is unchanged.
 
 Consequence: the lobster M9 PASS I reported on 22 Nov was premature (10 of 13 runs then). It now has all 13 runs and still passes. The red urchin M9 shown today rests on 4 of 13 runs, so it is not a verdict.
+
+23 Nov 12:27 PST check: GRIT up; running cores 277; no failures, nothing resubmitted; throttles unchanged (tr-real still has 25 tasks running).
+Progress since the last check:
+- tr-real: 85 done.
+- sw-real: 5 done.
+- sk-sim: 16 done.
+No new final verdicts:
+- Attempt 2: purple and red urchin M9 have 2 and 5 of their 13 runs back.
+- Attempt 2 sheephead: M6 has 4 of 10 placebos back; M8 still needs its second held-out run.
+- Attempt 3: the first M3 standard simulations are in (16 so far).
