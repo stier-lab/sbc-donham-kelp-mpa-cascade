@@ -111,14 +111,15 @@ F2 hurdle_cell_heap,red,piecewise,KFM+LTER-only response,REPORTED,"E10 -0.001 [-
 "F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,rw,numerical,PASS,"R-hat 1.019, ESS 298, divergences 0"
 "F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,rw,D1 count prediction,PASS,0 of 9 outside: none; extended outside: none
 "F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,rw,E10 (ppc fit),REPORTED,"+0.305 [-0.030, +0.619]"
-"F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,rw,D7a label permutation,PASS,"17 usable, mean +0.077 (SD 0.148), 1 at least as large as +0.305"
+"F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,rw,D7a label permutation,PASS,"20 usable, mean +0.074 (SD 0.145), 1 at least as large as +0.305"
 "F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,rw,D7b reference-only placebo,FLAGGED,"10 usable, mean +0.277 against observed +0.305"
-"F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,rw,D2 known-zero coverage,INCOMPLETE,19 of 20 refits returned
+"F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,rw,D2 known-zero coverage,PASS,"20 usable, zero inside 20"
+"F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,rw,D3 known-zero bias,NOT ROBUST,"lean +0.038 (chain SE 0.014); offset used +0.038; adjusted interval [-0.067, +0.582]"
 "F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,rw,held-out log score (report),REPORTED,"4 splits; mean log score per unit KFM -1.249, LTER -1.088, PISCO -1.458"
 "F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,piecewise,numerical,PASS,"R-hat 1.012, ESS 361, divergences 0"
 "F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,piecewise,D1 count prediction,PASS,0 of 9 outside: none; extended outside: none
 "F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,piecewise,E10 (ppc fit),REPORTED,"+0.193 [-0.070, +0.479]"
-"F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,piecewise,D7a label permutation,PASS,"17 usable, mean +0.051 (SD 0.099), 1 at least as large as +0.193"
+"F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,piecewise,D7a label permutation,PASS,"20 usable, mean +0.045 (SD 0.094), 1 at least as large as +0.193"
 "F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,piecewise,D7b reference-only placebo,FLAGGED,"10 usable, mean +0.152 against observed +0.193"
 "F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,piecewise,D2 known-zero coverage,PASS,"18 usable, zero inside 18"
 "F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)",shp,piecewise,D3 known-zero bias,NOT ROBUST,"lean +0.007 (chain SE 0.006); offset used +0.007; adjusted interval [-0.078, +0.471]"
@@ -219,10 +220,10 @@ F3 attempt 2: lognormal_trc,all,,M3 trend biomass coverage,INCOMPLETE,0.82 of 80
 F3 attempt 2: lognormal_trc,all,,M3 trend mass intervals excluding zero,INCOMPLETE,0.06 of 80 (rule <= 0.16)
 F3 attempt 2: lognormal_trc,all,,M4 bimodal mass coverage,INCOMPLETE,0.95 of 80 (rule >= 0.83)
 F3 attempt 2: lognormal_trc,all,,M4 bimodal biomass coverage,INCOMPLETE,0.82 of 80 (rule >= 0.83)
-F3 attempt 2: lognormal_trc,all,,M4 visitnoise mass coverage,INCOMPLETE,0.92 of 74 (rule >= 0.83)
-F3 attempt 2: lognormal_trc,all,,M4 visitnoise biomass coverage,INCOMPLETE,0.82 of 74 (rule >= 0.83)
-F3 attempt 2: lognormal_trc,all,,M4 coupled mass coverage,INCOMPLETE,1.00 of 1 (rule >= 0.30)
-F3 attempt 2: lognormal_trc,all,,M4 coupled biomass coverage,INCOMPLETE,1.00 of 1 (rule >= 0.30)
+F3 attempt 2: lognormal_trc,all,,M4 visitnoise mass coverage,INCOMPLETE,0.93 of 80 (rule >= 0.83)
+F3 attempt 2: lognormal_trc,all,,M4 visitnoise biomass coverage,INCOMPLETE,0.84 of 80 (rule >= 0.83)
+F3 attempt 2: lognormal_trc,all,,M4 coupled mass coverage,INCOMPLETE,0.94 of 80 (rule >= 0.83)
+F3 attempt 2: lognormal_trc,all,,M4 coupled biomass coverage,INCOMPLETE,0.82 of 80 (rule >= 0.83)
 F3 attempt 2: lognormal_trc,lob,rw,M6 space placebo,FAIL,"mass mean -0.05, 0/10 exclude zero; biomass mean +0.31, 0/10 exclude zero"
 F3 attempt 2: lognormal_trc,lob,rw,M7 mass predictive check (contrasts),FAIL,"3 of 8 outside: q95_log|LTER, sd_log|PISCO, contrast_after_minus_before; size strata outside (reported): q95_log_n2to9|LTER, sd_log_n10plus|LTER, q95_log_n10plus|LTER, sd_log_n1|PISCO, q05_log_n1|PISCO, q05_log_n2to9|PISCO"
 F3 attempt 2: lognormal_trc,lob,rw,M8 held-out size groups,PASS,"0.94, 0.94"
@@ -245,10 +246,11 @@ F3 attempt 2: lognormal_trc,kelp,rw,M8 held-out size groups,PASS,"0.92, 0.89"
 F3 attempt 2: lognormal_trc,all,rw,M7 mass predictive check (pooled),INCOMPLETE,"19 of 38 statistics outside (rule <= 10%), 3 contrast statistics outside (rule 0)"
 "F3 attempt 2, sheephead without Webster's Arch",all,,M1 convergence,INCOMPLETE,lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned
 "F3 attempt 2, sheephead without Webster's Arch",all,,M2 seeds agree,INCOMPLETE,
-"F3 attempt 2, sheephead without Webster's Arch",all,,M3 std mass coverage,INCOMPLETE,1.00 of 11 (rule >= 0.72)
-"F3 attempt 2, sheephead without Webster's Arch",all,,M3 std biomass coverage,INCOMPLETE,0.91 of 11 (rule >= 0.72)
-"F3 attempt 2, sheephead without Webster's Arch",all,,M3 null mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
-"F3 attempt 2, sheephead without Webster's Arch",all,,M3 null biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+"F3 attempt 2, sheephead without Webster's Arch",all,,M3 std mass coverage,INCOMPLETE,1.00 of 20 (rule >= 0.77)
+"F3 attempt 2, sheephead without Webster's Arch",all,,M3 std biomass coverage,INCOMPLETE,0.90 of 20 (rule >= 0.77)
+"F3 attempt 2, sheephead without Webster's Arch",all,,M3 null mass coverage,INCOMPLETE,1.00 of 8 (rule >= 0.69)
+"F3 attempt 2, sheephead without Webster's Arch",all,,M3 null biomass coverage,INCOMPLETE,1.00 of 8 (rule >= 0.69)
+"F3 attempt 2, sheephead without Webster's Arch",all,,M3 null mass intervals excluding zero,INCOMPLETE,0.00 of 8 (rule <= 0.16)
 "F3 attempt 2, sheephead without Webster's Arch",all,,M3 trend mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 "F3 attempt 2, sheephead without Webster's Arch",all,,M3 trend biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 "F3 attempt 2, sheephead without Webster's Arch",all,,M4 bimodal mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
@@ -257,6 +259,7 @@ F3 attempt 2: lognormal_trc,all,rw,M7 mass predictive check (pooled),INCOMPLETE,
 "F3 attempt 2, sheephead without Webster's Arch",all,,M4 visitnoise biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 "F3 attempt 2, sheephead without Webster's Arch",all,,M4 coupled mass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
 "F3 attempt 2, sheephead without Webster's Arch",all,,M4 coupled biomass coverage,INCOMPLETE,nan of 0 (rule >= 0.30)
+"F3 attempt 2, sheephead without Webster's Arch",shp,rw,M6 space placebo,INCOMPLETE,"mass mean -0.04, 0/2 exclude zero; biomass mean +0.07, 0/2 exclude zero"
 F4 two-part canopy,can,rw,C2 convergence,FAIL,1.067/38/0
 F4 two-part canopy,can,rw,E10,REPORTED,"+0.608 [+0.012, +1.203]"
 F4 two-part canopy,can,rw,C4 shuffles,INCOMPLETE,0 usable

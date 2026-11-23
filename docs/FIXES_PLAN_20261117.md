@@ -489,3 +489,22 @@ Size attempt 2: purple urchin M6 PASS (0 of 10 placebos exclude zero).
 Still open:
 - M3 and M4: visit-noise biomass coverage is 0.82 against 0.83 with 74 of 100 back; M3 std has 11.
 - Sheephead size fits.
+
+### 23 Nov 06:20 PST — check (on request)
+
+Checks between 22 Nov 18:47 and 23 Nov 03:53 failed because ssh to GRIT timed out. At 06:20, port 22 answered again and ssh worked (hpc-09). The cause is not established. No FAILED, out-of-memory or timeout tasks.
+
+Job status:
+- tr-sim 1294514 has finished, as have fix7 hw-perm and hw-nref.
+- tr-real 1294513 still has 25 tasks running and 78 completed, the same count as 22 Nov 09:45.
+- Running cores were 157, so I raised the sw-real 1297852 and sw-sim 1297853 throttles to 20. That should bring usage to about 221.
+
+Sheephead count gates, without all four Webster's Arch stations (fix7), are now all complete:
+- D1 PASS under both curves.
+- D2 PASS under both curves: random walk 20 of 20, piecewise 18 of 18.
+- D3 NOT ROBUST under both curves: random walk lean +0.038 (chain SE 0.014), adjusted interval [-0.067, +0.582]; piecewise lean +0.007, adjusted interval [-0.078, +0.471].
+- D7a PASS under both curves (20 shuffles; 1 of 20 as large as the observed effect).
+- D7b FLAGGED under both curves.
+- D9 CLEAR.
+
+Size attempt 2: the non-sheephead simulations are complete at 80 per scenario; the remaining 20 per scenario are the sheephead simulations, still running in sw-sim. Visit noise biomass is at 0.84 and coupled biomass at 0.82, against a rule of 0.83. The sheephead size runs (sw) are at M3 std 20 and null 8.
