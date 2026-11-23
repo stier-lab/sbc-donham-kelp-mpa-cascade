@@ -586,3 +586,10 @@ Reported only.
 | sk-real | 1323288 | 6 |
 | sk-sim | 1323289 | 8 |
 | kd-real | 1323290 | 4 |
+
+23 Nov 08:10: smoke rerun 1323287 completed. The kelp visit-noise simulation now runs (518 s, no divergences; R-hat is high, as expected for 150-draw smoke chains).
+- sk-real 1323288: 6 tasks running.
+- sk-sim 1323289: 8 tasks running.
+- kd-real 1323290: 4 tasks running.
+
+Running cores: 277, so no throttle raises until tr-real 1294513 drains.
