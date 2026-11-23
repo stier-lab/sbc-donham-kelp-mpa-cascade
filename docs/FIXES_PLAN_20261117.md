@@ -572,3 +572,17 @@ R8 is already available for attempt 2 as run (rw main fit against the 10 space p
 | Kelp plants | – | +0.51 / -0.55 | 0 of 10 |
 
 Reported only.
+
+### 23 Nov 07:40 PST — fix8 startup
+
+- **Test 1323232: ALL CHECKS PASSED.** The skewnorm_ind mass-layer log density matches the independent SciPy calculation for lobster, purple urchin and sheephead.
+- **Smoke 1323233:** 3 of 4 tasks completed, each in 11–15 minutes at warmup 150. That length is too short for convergence, as in earlier smokes. m_skew is estimated in all three. In the standard lobster simulation (true skew -2), two programs come back near -2.
+- **Smoke failure:** the kelp visit-noise simulation crashed because kelp has no individual groups, so the simulated individual arrays were empty. Code fix only, in run_multi.py: empty arrays are now allowed, and the skew factor is then zero. The declared model is unchanged.
+- **Resubmission:** I cancelled the three arrays left waiting on the failed smoke (1323234–1323236) and resubmitted:
+
+| Job | ID | Throttle |
+|---|---|---|
+| smoke (finished tasks are skipped) | 1323287 | – |
+| sk-real | 1323288 | 6 |
+| sk-sim | 1323289 | 8 |
+| kd-real | 1323290 | 4 |

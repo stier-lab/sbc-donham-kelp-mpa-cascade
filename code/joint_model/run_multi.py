@@ -290,7 +290,9 @@ def simulate_mass(mass, truth, seed, scenario="std", obs="gamma"):
             for i in np.flatnonzero(np.asarray(M["g_ind"]) > 0):
                 u_, c_ = np.unique(xs[i], return_counts=True)
                 ig.append(np.full(len(u_), i)); il.append(u_); iw.append(c_.astype(float))
-            M2["i_g"] = np.concatenate(ig).astype(int); M2["i_lm"] = np.concatenate(il); M2["i_w"] = np.concatenate(iw)
+            # taxa without individual groups (kelp: mean-only) get empty arrays; the skew factor is then zero
+            M2["i_g"] = np.concatenate(ig).astype(int) if ig else np.zeros(0, int)
+            M2["i_lm"] = np.concatenate(il) if il else np.zeros(0); M2["i_w"] = np.concatenate(iw) if iw else np.zeros(0)
         if "h_s" in M:
             M2["h_mean"] = draw(M["h_t"], M["h_s"], M["h_zone"], M["h_n"])
         out[g] = M2
