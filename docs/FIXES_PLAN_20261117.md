@@ -508,3 +508,30 @@ Sheephead count gates, without all four Webster's Arch stations (fix7), are now 
 - D9 CLEAR.
 
 Size attempt 2: the non-sheephead simulations are complete at 80 per scenario; the remaining 20 per scenario are the sheephead simulations, still running in sw-sim. Visit noise biomass is at 0.84 and coupled biomass at 0.82, against a rule of 0.83. The sheephead size runs (sw) are at M3 std 20 and null 8.
+
+### 23 Nov 06:45 PST — declarations before any fit: size attempt 3 and biomass sensitivities
+
+Adrian (06:40) asked for all of the biomass follow-ups, including a third size model. This is an explicit exception, approved by him, to the two-attempt rule for the size gates. Everything below is fixed now, before any attempt-3 or sensitivity result exists. Attempt 3 is the last: whatever it fails stays failed.
+
+**R6. Size model attempt 3 (mass_obs = skewnorm_ind).**
+- **Diagnosis (from attempts 1 and 2, before this declaration):** KFM log sizes are left-skewed, and that skew is part of the M7 misfit.
+- **Distribution:** individual log masses x follow a skew-normal with location xi_g, scale omega[program] and shape alpha[program]. Priors: omega HalfNormal(1), alpha Normal(0, 3). The truncation from attempt 2 is dropped; group effects stay centred within station x period cells, as in attempt 2.
+- **Location:** set from the group's arithmetic mean in closed form: log mean = xi + omega^2/2 + log 2 + log Phi(delta * omega), with delta = alpha / sqrt(1 + alpha^2).
+- **Individual groups:** an exact individual likelihood from frequency-weighted unique log masses, written to a new private file, mass_individuals.parquet. It stays on the Mac and GRIT scratch only.
+- **Mean-only groups (LTER urchins, kelp):** a lognormal matched on the mean and variance of the mean of n skew-normal individuals.
+- **Simulations:** identical to attempt 2 except that individuals are drawn from a skew-normal with true alpha = -2 (left skew, set now). The bimodal, visit-noise and coupled scenarios break the assumptions in the same way as before.
+- **Fits and gates:** both curves, all five species, sheephead without the four Webster's Arch stations. Same gates M1–M9, same rules, same chains and job arguments as attempt 2.
+- **Rejected:** a two-component mixture, because of label switching and cost.
+- **Not expected:** a fix for the M6 placebo failures. Those concern site trends, not size shape.
+
+**R7. KFM sizes left out (sensitivity, reported only).**
+- Main fits with --mass-drop KFM --mass-drop KFM-roving, for red urchin, purple urchin, kelp and sheephead. Lobster is excluded because it has no KFM sizes.
+- Both curves, with the attempt-2 model and with the attempt-3 model.
+- It does not change any gate verdict and is not grounds to choose a model.
+
+**R8. Biomass against its placebos (reported only).**
+- For each species and curve, the report shows the main-fit biomass and mass effects next to the M6 space-placebo distribution: placebo mean, SD, number of placebos at least as large as the observed effect, and observed minus placebo mean.
+- The M6 verdicts are unchanged.
+
+**R9. Direct sizes only.**
+- The joint model already uses only animals measured at the station itself; borrowed and calibrated sizes are left out (see the data_mass.py header). No extra run is needed; the report will say so.
