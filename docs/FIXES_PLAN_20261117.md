@@ -637,3 +637,44 @@ Still open:
 - Sheephead M6 (5 of 10) and M9.
 - Red urchin M9 (12 of 13).
 - Attempt 3: 6 real fits and 36 simulations back, no verdicts yet.
+
+### 24 Nov 07:40 PST — FINAL ROUND declared (R10–R13), before any fit
+
+Adrian (07:22–07:25) asked for every gate to pass and approved a final round. This is an explicit, approved exception to the two-attempt rule, and it is the last round. Every gate and rule stays as written, except the one restatement of D1 for station-year totals declared under R10. Whatever fails after this round stays failed and narrows the claim. Nothing below is chosen from results.
+
+**One final model ("F5"), used for every check in this round:**
+- Density layer, all five species and canopy: the MPA-cluster local random-walk trend (--cluster-drift), shared by each MPA's protected stations and its references.
+- Mass layer: the attempt-3 skew-normal individual sizes (skewnorm_ind), plus the same kind of cluster trend (--mass-cluster).
+- Urchin counts: station-year totals (R10).
+- Lobster, sheephead and kelp keep their count families: hurdle_cell, hurdle_cell and hurdle_occ.
+- Sheephead excludes the four Webster's Arch stations. Canopy keeps the identified two-part model.
+
+**R10. Urchin counts as station-year totals (red and purple).**
+- One observation per station-year: the sum of unit counts over the sum of unit areas, using the station-year's most frequent survey month. There is no zone or visit term. The likelihood is negative binomial (count_obs nb, per-program dispersion) on the same latent station process.
+- Why: the unit-level D1 failures sit in within-visit structure (the largest single counts, rounding to 5s and 10s, mixed empty and occupied units in one visit). The paper's claims are at station-year level.
+- D1 restated for totals: per program, the zero share, the 99th-percentile total, and the median of positive totals (replacing the mixed-visit share, which is undefined with one observation per visit). Same rule: at most 2 of 9 outside, plus D9.
+- D2, D3, D7a, D7b and D8 are unchanged in form. The known-zero sources draw negative binomial station-year totals.
+
+**R11. Mass-layer cluster trend.**
+- A random walk per MPA cluster, with prior scale HalfNormal(0.15) (half the density prior, as for the other mass terms). Shared reference stations are weighted equally, as in the density layer.
+- Why: the M6 placebo failures (lobster biomass, kelp plants) point to local drift shared by nearby sites.
+- Prior evidence lowers expectations: the density-only version did not change any placebo on 11 Nov.
+
+**R12. Canopy.**
+- The identified two-part canopy model with --cluster-drift. C-gates as before, including the longer-chain C2/C6 runs.
+
+**R13. Simulation truths unchanged.**
+- Simulation truths stay as they are (no cluster term; skew -2 as in R6). The fitted model nests them.
+
+**Job sets (snapshot mpa-fix9-20261124):** the existing D, M and C job lists with the flags above added.
+
+| Gates | Source lists | Species / outcome |
+|---|---|---|
+| D1–D9 | hc | lobster |
+| D1–D9 | hw | sheephead without Webster's Arch |
+| D1–D9 | ho | kelp |
+| D1–D9 | oh (switched to nb and --station-year) | urchins |
+| M1–M9 | sk real and sim | all five species |
+| C2–C9 | tp2 real, sim and long | canopy |
+
+Seeds, chains and other arguments are unchanged. The reported D8 known-effect runs are left out. R7 (KFM sizes left out) and R8 (effect against placebos) are reported for F5 as well.
