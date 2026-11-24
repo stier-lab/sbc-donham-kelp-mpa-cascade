@@ -715,3 +715,18 @@ Jobs submitted:
 - To make room I lowered the fix8 throttles: sk-real to 12 and sk-sim to 14. Running cores were 279 at submission. Throttles will be raised as fix5, fix7 and fix8 drain.
 
 Expected run time: about 2–3 weeks at the core cap, longer if attempt 3 keeps its share.
+
+### 24 Nov 10:00 PST — final-round startup checked over sftp; GRIT lock-out
+
+Startup results:
+- **Test 1326270:** ALL CHECKS PASSED (1-5). Station-year totals and areas match the unit sums (pur and red: 14,429 units into 1,515 station-years). The NB station-year likelihood with cluster drift matches SciPy exactly.
+- **Smokes:** all six produced results: urchin station-year ppc, lobster cluster ppc, red F5 mass fit, kelp simulation, canopy, and urchin NB null source.
+- **Full arrays:** the fix9 arrays started around 07:58.
+
+The problem: ssh through the srun gateway now hangs while the port is open. This is the 300-core lock-out described in GRIT_NOTES. The fix9 tasks started on top of fix5/7/8 before fix8's lowered throttles had taken effect.
+
+The way out, as in GRIT_NOTES:
+- I edited fix_fm_sim.tsv over sftp. Lines 3–6 (the next fm-sim tasks) now run three commands before their normal fit: lower the sk-real 1323288 and sk-sim 1323289 throttles to 6, and write the running-core count and the queue state to mpa-fix9-20261124/logs/cores_now_* and squeue_now_*.
+- Each fit's arguments are unchanged, so its result is unchanged.
+- The original list is kept in tmp/fix9_fm_sim_orig.tsv and will be put back once those tasks have started.
+- Target is about 244 running cores.
