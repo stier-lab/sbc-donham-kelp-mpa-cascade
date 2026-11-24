@@ -80,6 +80,15 @@ def mass_logp(M, P_, curve, mass_scale=1.0, obs="gamma"):
         lp += st.norm(0, 0.3 * mass_scale).logpdf(v("m_inc_first")) + st.halfnorm(scale=0.15 * mass_scale).logpdf(v("m_sigma_curve")) + st.norm.logpdf(v("m_z_curve")).sum()
         inc = v("m_inc_first") + np.concatenate([[0.0], np.cumsum(v("m_sigma_curve") * v("m_z_curve"))])
     lp += st.halfnorm(scale=0.5).logpdf(v("m_tau_D")) + st.norm.logpdf(v("m_z_D")).sum() + st.norm(0, 0.5).logpdf(v("m_zone")).sum()
+    chi_m = None
+    if "m_z_cluster" in P_:               # plan 24 Nov R11: mass-layer local trend per MPA cluster, loop form
+        lp += st.halfnorm(scale=0.15).logpdf(v("m_sigma_cluster")) + st.norm.logpdf(v("m_z_cluster")).sum()
+        chi_m = np.zeros_like(v("m_z_cluster"))
+        for mi in range(chi_m.shape[0]):
+            acc = 0.0
+            for t_ in range(chi_m.shape[1]):
+                acc += v("m_sigma_cluster") * v("m_z_cluster")[mi, t_]; chi_m[mi, t_] = acc
+            chi_m[mi] -= chi_m[mi].mean()
     lp += (st.halfnorm(scale=1.0).logpdf(v("m_sd_log")).sum() if obs in ("lognormal", "lognormal_ind", "lognormal_trc", "skewnorm_ind") else st.lognorm(s=1.0, scale=1.0).logpdf(v("m_shape")).sum())
     if obs in ("lognormal_ind", "lognormal_trc", "skewnorm_ind"):
         lp += st.halfnorm(scale=0.5).logpdf(v("m_sigma_group")).sum() + st.norm.logpdf(v("m_z_group")).sum()
@@ -117,6 +126,8 @@ def mass_logp(M, P_, curve, mass_scale=1.0, obs="gamma"):
         t_, s_ = M["g_t"][i], M["g_s"][i]
         age = M["grid_age"][t_, s_]
         logM = c[s_] + gam[M["st_region"][s_], t_] + e[t_, s_] + M["grid_after"][t_, s_] * (basis_row(age) @ inc + Dm[M["st_mpa"][s_]] * age / 10.0)
+        if chi_m is not None:
+            logM += sum(M["st_cluster_weights"][s_, mi] * chi_m[mi, t_] for mi in range(chi_m.shape[0]))
         mean = np.exp(logM + zeta[M["g_zone"][i]])
         if obs == "lognormal_ind":
             sd_ = v("m_sd_log")[M["g_prog"][i]]; n_ = M["g_n"][i]
@@ -166,9 +177,10 @@ for g in ("lob", "pur", "shp"):
     D = attach_counts(dict(data[g]), data[g]["y"]); D.pop("cells")
     M = build_mass(uses, data[g], TAXA[g], individuals=True)
     for curve, obs in (("rw", "gamma"), ("piecewise", "gamma"), ("rw", "lognormal"), ("piecewise", "lognormal_ind"), ("rw", "lognormal_trc"),
-                       ("piecewise", "skewnorm_ind")):
+                       ("piecewise", "skewnorm_ind"), ("rw", "skewnorm_ind+cluster")):
+        mcl = obs.endswith("+cluster"); obs = obs.replace("+cluster", "")
         args = ({g: D}, [], {g: CONFIG[g]}); kw = dict(curve=curve, paths=False, drift="regional", inc_scale=2.0)
-        mk = dict(mass={g: M}, mass_obs=obs, **kw)
+        mk = dict(mass={g: M}, mass_obs=obs, mass_cluster=mcl, **kw)
         i2 = initialize_model(jax.random.PRNGKey(5), mm.model, init_strategy=init_to_uniform(radius=0.5), model_args=args, model_kwargs=mk)
         rng = np.random.default_rng(11)
         z = {k: 0.3 * rng.normal(size=np.shape(v_)) for k, v_ in sorted(i2.param_info.z.items())}
@@ -232,3 +244,38 @@ else:
         if tp == "identified":
             assert "can:c_det0" not in con and "can:c_det_pix" in con
     print("ALL CHECKS PASSED (1-4)")
+
+# 5. Station-year totals (plan 24 Nov R10): every station-year's total equals the sum of its unit counts, areas add up,
+#    and the totals model's count likelihood equals a separate SciPy negative-binomial calculation.
+from data import build as build1
+for tx in ("S. purpuratus", "M. franciscanus"):
+    A = build1(uses, tx, regions="three"); B_ = build1(uses, tx, regions="three", station_year=True)
+    ca, cb = A["cells"], B_["cells"]
+    sa = ca.groupby(["station", "year"]).agg(y=("y", "sum"), area=("area", lambda x: float((x * ca.loc[x.index, "n"]).sum())))
+    sb = cb.set_index(["station", "year"])[["y", "area"]]
+    assert len(sb) == len(sa) and (sb.y.sort_index().values == sa.y.sort_index().values).all()
+    assert np.allclose(sb.area.sort_index().values, sa.area.sort_index().values)
+    assert B_["station_year"] and len(B_["y"]) == len(sb) and int(B_["y"].sum()) == int(A["y"].sum())
+    print(f"5. {tx}: {len(A['y'])} units -> {len(sb)} station-years; totals and areas match")
+from scipy.stats import nbinom
+for g in ("pur", "red"):
+    dS, _ = build_multi(uses, (g,), edges=[], station_year=True)
+    D = attach_counts(dict(dS[g]), dS[g]["y"]); D.pop("cells")
+    args = ({g: D}, [], {g: CONFIG[g]}); kw = dict(curve="rw", paths=False, drift="regional", inc_scale=2.0, count_obs="nb", cluster_drift=True)
+    i2 = initialize_model(jax.random.PRNGKey(9), mm.model, init_strategy=init_to_uniform(radius=0.5), model_args=args, model_kwargs=kw)
+    rng = np.random.default_rng(21); z = {k: 0.3 * rng.normal(size=np.shape(v_)) for k, v_ in sorted(i2.param_info.z.items())}
+    con = constrain_fn(mm.model, args, kw, z)
+    from numpyro.handlers import substitute, trace
+    tr_ = trace(substitute(mm.model, con)).get_trace(*args, **{**kw, "expose": True})
+    mu = np.asarray(tr_[f"{g}:count_expected"]["value"])[np.asarray(D["unit_cell"])]
+    phi = 1.0 / np.clip(np.asarray(con[f"{g}:inv_sqrt_phi"]), 1e-4, None) ** 2
+    ph = phi[np.asarray(D["unit_prog"])]
+    ind = float(nbinom.logpmf(np.asarray(D["y"]), ph, ph / (ph + mu)).sum())
+    from jax.scipy.special import gammaln as jg
+    # the model drops log(y!) and is written per cell; restore it for the comparison
+    site = tr_[f"{g}:y"]; model_ll = float(np.asarray(site["fn"].log_prob(site["value"])).sum())
+    model_ll += float(-np.sum(np.asarray(jg(np.asarray(D["y"]) + 1.0))))
+    d = abs(model_ll - ind) / abs(ind)
+    print(f"5. {g} station-year nb count likelihood: model {model_ll:.6f}  independent {ind:.6f}")
+    assert d < 1e-9, d
+print("ALL CHECKS PASSED (1-5)")

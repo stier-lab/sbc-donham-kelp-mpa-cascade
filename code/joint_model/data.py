@@ -24,7 +24,7 @@ RESEARCHER_EXCLUDED_STATIONS = {"S. pulcher": ("KFM|a-k-35", "PISCO|SBI_WEBSTERS
 
 
 def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_stations=(),
-          space_placebo_seed=None, pisco_cap=None, regions="seven", size25=None, permute_seed=None):
+          space_placebo_seed=None, pisco_cap=None, regions="seven", size25=None, permute_seed=None, station_year=False):
     """Model inputs for one taxon.
 
     placebo_year: time placebo (KFM years before the real designation, fake designation year).
@@ -125,6 +125,17 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
         share = pd.Series(pd.MultiIndex.from_frame(units[["station", "year"]]).map(sy), index=units.index)
         share = share.fillna(units.station.map(stq)).fillna(units.Source.map(prq)).clip(0.05, 1.0)
         units.loc[m, "area"] = units.loc[m, "area"] / share[m]; adjusted = int(m.sum())
+    if station_year:
+        # Final round (plan 24 Nov R10): one observation per station-year, the sum of its unit counts over the sum of
+        # their areas. Visit, zone and transect structure are given up on purpose (the unit-level count gates failed
+        # on exactly that structure); the station process carries year-to-year variation. The month is the
+        # station-year's most frequent survey month.
+        n0 = int(units["count"].sum())
+        g_ = units.groupby(["station", "year"], sort=True)
+        units = g_.agg(count=("count", "sum"), area=("area", "sum"), Source=("Source", "first"), date=("date", "min"),
+                       month=("month", lambda x: int(x.mode().iloc[0])), n_raw=("unit_id", "size")).reset_index()
+        assert int(units["count"].sum()) == n0
+        units["zone"] = "none"; units["unit_id"] = units.station + "|" + units.year.astype(str)
     # cells = units sharing a visit, zone and unit area (identical expected count). The likelihood uses cell
     # totals for the mean and every unit count for the dispersion, which is exact for the negative binomial.
     key = ["station", "year", "date", "zone", "month", "area"]
@@ -195,6 +206,7 @@ def build(uses_path, taxon, min_before=3, placebo_year=None, omit_mpas=(), omit_
         vz_first=cells.reset_index(drop=True).groupby("vz").head(1).sort_values("vz").index.values.astype(int), n_vz=int(cells.vz.max() + 1),
         log_mean_density=float(np.log(cells.y.sum() / cells.area.sum())),
         cells=cells[["station", "year", "date", "zone", "y", "area", "n", "MPA", "status", "Source", "T"]],
+        station_year=bool(station_year),
     )
     return D
 

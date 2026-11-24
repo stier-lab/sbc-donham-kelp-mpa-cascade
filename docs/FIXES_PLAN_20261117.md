@@ -678,3 +678,40 @@ Adrian (07:22–07:25) asked for every gate to pass and approved a final round. 
 | C2–C9 | tp2 real, sim and long | canopy |
 
 Seeds, chains and other arguments are unchanged. The reported D8 known-effect runs are left out. R7 (KFM sizes left out) and R8 (effect against placebos) are reported for F5 as well.
+
+### 24 Nov 08:25 PST — final round (F5) built and submitted
+
+Code changes:
+- data.build(station_year=True) sums unit counts and areas per station-year. The total count is asserted unchanged.
+- The model drops the visit term for station-year data. A new mass_layer(mass_cluster=True) adds an MPA-cluster random walk with prior scale HN(0.15). build_mass passes cluster weights.
+- run_multi gains --station-year and --mass-cluster. D1 uses the declared positive-median summary for station-year totals. The count simulation has no visit term for station-year data.
+- The null-source script gains --family nb, --station-year and --cluster-drift.
+- test_multi gains:
+  - a loop-form check of the mass-cluster term;
+  - station-year totals checked against the unit sums;
+  - a SciPy check of the station-year NB likelihood with cluster drift.
+- The report gains F5 families for density, mass and canopy, with R7, R8 and R9 rows. The pull script reads fix9.
+
+Snapshot mpa-fix9-20261124 = fix8 code and data plus the changed files (md5-checked). make_fix9_jobs_20261124.py turns the existing lists into F5 lists:
+
+| List | Jobs |
+|---|---|
+| fd ppc | 14 |
+| fd holdout | 16 |
+| fd permute | 200 |
+| fd placebo | 100 |
+| fd null source | 20 |
+| fd null refit | 200 |
+| fm real | 155 |
+| fm sim | 600 |
+| fk real | 8 |
+| fc real | 109 |
+| fc sim | 40 |
+| fc long | 3 |
+
+Jobs submitted:
+- Test 1326270, then two smoke runs: 1326271 (5 short fits: urchin station-year, lobster cluster, red mass F5, kelp simulation, canopy) and 1326272 (urchin NB null source).
+- After both smokes, the full arrays 1326273–1326284. Throttles start at 1–2 each.
+- To make room I lowered the fix8 throttles: sk-real to 12 and sk-sim to 14. Running cores were 279 at submission. Throttles will be raised as fix5, fix7 and fix8 drain.
+
+Expected run time: about 2–3 weeks at the core cap, longer if attempt 3 keeps its share.

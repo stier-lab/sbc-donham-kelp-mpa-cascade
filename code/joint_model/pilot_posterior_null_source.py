@@ -84,7 +84,9 @@ def summaries(y, p, keep, programs):
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--taxon", required=True, choices=("lob", "shp", "kelp", "pur", "red"))
-ap.add_argument("--family", default="hurdle", choices=("hurdle", "hurdle_varyphi", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi", "hurdle_occ_heap"))
+ap.add_argument("--family", default="hurdle", choices=("hurdle", "hurdle_varyphi", "hurdle_cell", "hurdle_cell_heap", "hurdle_occ", "hurdle_cell_varyphi", "hurdle_occ_heap", "nb"))
+ap.add_argument("--station-year", action="store_true", help="plan 24 Nov R10")
+ap.add_argument("--cluster-drift", action="store_true", help="plan 24 Nov R11-R12")
 ap.add_argument("--curve", default="piecewise", choices=("piecewise", "rw"))
 ap.add_argument("--uses", required=True)
 ap.add_argument("--out", required=True)
@@ -104,7 +106,7 @@ ap.add_argument("--keep-protection", action="store_true",
                      "Each draw's E10_total is then the known truth for a refit of that draw")
 a = ap.parse_args()
 
-data, edges = build_multi(a.uses, (a.taxon,), edges=[], omit_stations=a.omit_station)
+data, edges = build_multi(a.uses, (a.taxon,), edges=[], omit_stations=a.omit_station, station_year=a.station_year)
 stations_removed = int(data[a.taxon]["stations_removed"])
 assert not edges
 config = {a.taxon: CONFIG[a.taxon]}
@@ -113,7 +115,7 @@ mc, seconds, data2, kw = fit(data, edges, ys, config, curve=a.curve,
                             paths=False, count_obs=a.family,
                             pretrend=(a.taxon != "kelp"), warmup=a.warmup,
                             samples=a.samples, chains=1, seed=a.seed,
-                            depth=a.depth, thin=1)
+                            depth=a.depth, thin=1, cluster_drift=a.cluster_drift)
 posterior = mc.get_samples()
 draws = min(a.draws, len(next(iter(posterior.values()))))
 index = np.linspace(0, len(next(iter(posterior.values()))) - 1, draws).astype(int)
@@ -165,14 +167,17 @@ for i in range(draws):
         phi = np.asarray(null[f"{a.taxon}:count_phi"])[i, cell]
     else:
         phi = 1 / np.clip(np.asarray(thin[f"{a.taxon}:inv_sqrt_phi"])[i, p], 1e-4, None) ** 2
-    intercept = np.asarray(thin[f"{a.taxon}:count_zero_intercept"])[i]
-    slope = float(np.asarray(thin[f"{a.taxon}:count_zero_slope"])[i])
-    p_zero = expit(intercept[p] - slope * np.log1p(mu) + zero_shift)
     prob = phi / (phi + mu)
-    nb_zero = nbinom.pmf(0, phi, prob)
-    q = np.minimum(nb_zero + (1 - nb_zero) * rng.random(len(mu)), np.nextafter(1.0, 0.0))
-    y = np.where(rng.random(len(mu)) < p_zero, 0,
-                 np.maximum(1, nbinom.ppf(q, phi, prob))).astype(int)
+    if a.family == "nb":     # plan 24 Nov R10: plain negative binomial (station-year totals), no hurdle
+        y = rng.negative_binomial(phi, prob).astype(int)
+    else:
+        intercept = np.asarray(thin[f"{a.taxon}:count_zero_intercept"])[i]
+        slope = float(np.asarray(thin[f"{a.taxon}:count_zero_slope"])[i])
+        p_zero = expit(intercept[p] - slope * np.log1p(mu) + zero_shift)
+        nb_zero = nbinom.pmf(0, phi, prob)
+        q = np.minimum(nb_zero + (1 - nb_zero) * rng.random(len(mu)), np.nextafter(1.0, 0.0))
+        y = np.where(rng.random(len(mu)) < p_zero, 0,
+                     np.maximum(1, nbinom.ppf(q, phi, prob))).astype(int)
     if occ:   # empty visit x zones drawn from the zeroed (or kept) latent field
         pe = expit(np.asarray((actual if a.keep_protection else null)[f"{a.taxon}:count_empty_logit"])[i])
         y = np.where((rng.random(len(pe)) < pe)[np.asarray(D["vz"], dtype=int)][cell], 0, y)

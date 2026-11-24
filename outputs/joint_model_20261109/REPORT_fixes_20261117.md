@@ -153,6 +153,21 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | piecewise | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -1.252, LTER -1.087, PISCO -1.457 |
 | California sheephead | both | D9 summaries missed under both curves | CLEAR | none |
 
+## F5 FINAL ROUND (24 Nov R10-R13): density, cluster trend; urchins as station-year totals
+
+| Response | Curve | Check | Result | Detail |
+|---|---|---|---|---|
+| Spiny lobster | rw | D1 count prediction | INCOMPLETE | fit not returned |
+| Spiny lobster | piecewise | D1 count prediction | INCOMPLETE | fit not returned |
+| California sheephead | rw | D1 count prediction | INCOMPLETE | fit not returned |
+| California sheephead | piecewise | D1 count prediction | INCOMPLETE | fit not returned |
+| Giant kelp (plants) | rw | D1 count prediction | INCOMPLETE | fit not returned |
+| Giant kelp (plants) | piecewise | D1 count prediction | INCOMPLETE | fit not returned |
+| Purple urchin | rw | D1 count prediction | INCOMPLETE | fit not returned |
+| Purple urchin | piecewise | D1 count prediction | INCOMPLETE | fit not returned |
+| Red urchin | rw | D1 count prediction | INCOMPLETE | fit not returned |
+| Red urchin | piecewise | D1 count prediction | INCOMPLETE | fit not returned |
+
 ## F2 attempt 2: hurdle_occ_heap
 
 | Response | Curve | Check | Result | Detail |
@@ -419,6 +434,34 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | rw | R7 KFM sizes left out | INCOMPLETE | fit not returned |
 | California sheephead | pw | R7 KFM sizes left out | INCOMPLETE | fit not returned |
 
+## F5 FINAL ROUND: mass, skewnorm_ind + cluster trends (24 Nov R10-R13)
+
+| Response | Curve | Check | Result | Detail |
+|---|---|---|---|---|
+| all |  | R9 sizes used | REPORTED | only animals measured at the station itself; no borrowed or calibrated sizes (data_mass.py) |
+| all |  | M1 convergence | INCOMPLETE | lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: not returned; shp rw s2: not returned; shp pw s1: not returned; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned |
+| all |  | M2 seeds agree | INCOMPLETE |  |
+| all |  | M3 std mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 std biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 null mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 null biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 trend mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 trend biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 bimodal mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 bimodal biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 visitnoise mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 visitnoise biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 coupled mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 coupled biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| Purple urchin | rw | R7 KFM sizes left out | INCOMPLETE | fit not returned |
+| Purple urchin | pw | R7 KFM sizes left out | INCOMPLETE | fit not returned |
+| Red urchin | rw | R7 KFM sizes left out | INCOMPLETE | fit not returned |
+| Red urchin | pw | R7 KFM sizes left out | INCOMPLETE | fit not returned |
+| Giant kelp (plants) | rw | R7 KFM sizes left out | INCOMPLETE | fit not returned |
+| Giant kelp (plants) | pw | R7 KFM sizes left out | INCOMPLETE | fit not returned |
+| California sheephead | rw | R7 KFM sizes left out | INCOMPLETE | fit not returned |
+| California sheephead | pw | R7 KFM sizes left out | INCOMPLETE | fit not returned |
+
 ## F4 two-part canopy
 
 | Response | Curve | Check | Result | Detail |
@@ -502,6 +545,32 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Kelp canopy, presence | piecewise | E10 | REPORTED | +0.405 [-0.450, +1.441] |
 | Kelp canopy, presence | piecewise | C4 shuffles | INCOMPLETE | 0 usable |
 | Kelp canopy, presence | rw | C6 seeds | PASS | 0.005 |
+| Kelp canopy, presence | rw | C3 calibration std | INCOMPLETE | 0 of 20 |
+| Kelp canopy, presence | rw | C3 calibration null | INCOMPLETE | 0 of 20 |
+
+## F5 FINAL ROUND: canopy with cluster trend
+
+| Response | Curve | Check | Result | Detail |
+|---|---|---|---|---|
+| Kelp canopy, amount when present | rw | C2 convergence | INCOMPLETE | not returned |
+| Kelp canopy, amount when present | piecewise | C2 convergence | INCOMPLETE | not returned |
+| Kelp canopy, amount when present | rw | C3 calibration std | INCOMPLETE | 0 of 20 |
+| Kelp canopy, amount when present | rw | C3 calibration null | INCOMPLETE | 0 of 20 |
+| Kelp canopy, presence | rw | C2 convergence | INCOMPLETE | not returned |
+| Kelp canopy, presence | piecewise | C2 convergence | INCOMPLETE | not returned |
+| Kelp canopy, presence | rw | C3 calibration std | INCOMPLETE | 0 of 20 |
+| Kelp canopy, presence | rw | C3 calibration null | INCOMPLETE | 0 of 20 |
+
+## F5 FINAL ROUND: canopy, longer chains (C2 and C6 only)
+
+| Response | Curve | Check | Result | Detail |
+|---|---|---|---|---|
+| Kelp canopy, amount when present | rw | C2 convergence | INCOMPLETE | not returned |
+| Kelp canopy, amount when present | piecewise | C2 convergence | INCOMPLETE | not returned |
+| Kelp canopy, amount when present | rw | C3 calibration std | INCOMPLETE | 0 of 20 |
+| Kelp canopy, amount when present | rw | C3 calibration null | INCOMPLETE | 0 of 20 |
+| Kelp canopy, presence | rw | C2 convergence | INCOMPLETE | not returned |
+| Kelp canopy, presence | piecewise | C2 convergence | INCOMPLETE | not returned |
 | Kelp canopy, presence | rw | C3 calibration std | INCOMPLETE | 0 of 20 |
 | Kelp canopy, presence | rw | C3 calibration null | INCOMPLETE | 0 of 20 |
 

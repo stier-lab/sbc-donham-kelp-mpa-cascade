@@ -168,6 +168,8 @@ density("F2 hurdle_cell_heap", "hh", ("pur", "red"),
              nref="fix_hh_null_refit"), kl=hh_main)
 density("F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)", "hw", ("shp",),
         dict(ppc="fix_hw_ppc", hold="fix_hw_holdout", perm="fix_hw_permute", plac="fix_hw_placebo", nref="fix_hw_null_refit"))
+density("F5 FINAL ROUND (24 Nov R10-R13): density, cluster trend; urchins as station-year totals", "fd", ("lob", "shp", "kelp", "pur", "red"),
+        dict(ppc="fix_fd_ppc", hold="fix_fd_holdout", perm="fix_fd_permute", plac="fix_fd_placebo", nref="fix_fd_null_refit"))
 oh_ppc = load("fix_oh_ppc")
 density("F2 attempt 2: hurdle_occ_heap", "oh", ("pur", "red"),
         dict(ppc="fix_oh_ppc", hold="none", perm="fix_oh_permute", plac="fix_oh_placebo",
@@ -196,13 +198,15 @@ def kfm_dropped(F, P3, FAM3, kd):
 
 
 KD = load("fix_kd_real")
+KD.update({"kd_fm_" + k[3:]: v for k, v in load("fix_fk_real").items()})   # F5 R7 runs, keyed like the fix8 ones
 for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim"),
                            ("F3 attempt 2: lognormal_trc", "tr", "fix_tr_real", "fix_tr_sim"),
                            ("F3 attempt 2, sheephead without Webster's Arch", "sw", "fix_sw_real", "fix_sw_sim"),
                            ("F3 attempt 2 as run (lobster, urchins, kelp + sheephead without Webster's Arch)", "tr", ("fix_tr_real", "fix_sw_real"), ("fix_tr_sim", "fix_sw_sim")),
-                           ("F3 attempt 3: skewnorm_ind (23 Nov R6, approved exception)", "sk", "fix_sk_real", "fix_sk_sim")):
+                           ("F3 attempt 3: skewnorm_ind (23 Nov R6, approved exception)", "sk", "fix_sk_real", "fix_sk_sim"),
+                           ("F5 FINAL ROUND: mass, skewnorm_ind + cluster trends (24 Nov R10-R13)", "fm", "fix_fm_real", "fix_fm_sim")):
     F = merged(*B3R) if isinstance(B3R, tuple) else load(B3R); S = merged(*B3S) if isinstance(B3S, tuple) else load(B3S)
-    if P3 == "sk" or isinstance(B3R, tuple):
+    if P3 in ("sk", "fm") or isinstance(B3R, tuple):
         add(FAM3, "all", "", "R9 sizes used", "REPORTED", "only animals measured at the station itself; no borrowed or calibrated sizes (data_mass.py)")
     MT = ("lob", "shp", "pur", "red", "kelp")
     main = lambda g, c, s: F.get(f"{P3}_{'mx' if g == 'shp' else 'mm'}_{g}_{c}_s{s}")
@@ -261,7 +265,7 @@ for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim
                 ok &= not bad; msg.append(f"{q.split('_')[1]} mean {v.mean():+.2f}, {x.sum()}/{len(sp)} exclude zero")
             add(FAM3, g, "rw", "M6 space placebo", ("PASS" if ok else "FAIL") if len(sp) >= 10 else "INCOMPLETE", "; ".join(msg))
             m0_ = main(g, "rw", 1)
-            if m0_ and len(sp) >= 10 and (P3 == "sk" or isinstance(B3R, tuple)):
+            if m0_ and len(sp) >= 10 and (P3 in ("sk", "fm") or isinstance(B3R, tuple)):
                 # plan 23 Nov R8 (reported only): the main-fit effect beside the reference-only placebo effects
                 msg8 = []
                 for q in ("E10_mass", "E10_biomass"):
@@ -301,7 +305,7 @@ for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim
             add(FAM3, g, "rw", "M9 leave one MPA out", ("PASS" if not rev else "FAIL") if len(lo_) >= n_loo else "INCOMPLETE",
                 "; ".join(msg) + f"; {len(lo_)} of {n_loo} runs")
 
-    if P3 in ("tr", "sk") and (P3 == "sk" or isinstance(B3R, tuple)):
+    if P3 in ("tr", "sk", "fm") and (P3 in ("sk", "fm") or isinstance(B3R, tuple)):
         kfm_dropped(F, P3, FAM3, KD)
     if M7:
         o, n, c = (sum(x[i] for x in M7) for i in range(3))
@@ -312,7 +316,9 @@ for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim
 # ---- F4 canopy two-part: C2-C7 for each part -------------------------------------------------------------------
 for FAMC, PX, br, bs in (("F4 two-part canopy", "tp", "fix_tp_real", "fix_tp_sim"),
                          ("F4 attempt 2: identified two-part canopy", "tp2", "fix_tp2_real", "fix_tp2_sim"),
-                         ("F4 attempt 2, longer chains (C2 and C6 only; other checks are in the block above)", "tp2long", "fix_tp2_long", "none")):
+                         ("F4 attempt 2, longer chains (C2 and C6 only; other checks are in the block above)", "tp2long", "fix_tp2_long", "none"),
+                         ("F5 FINAL ROUND: canopy with cluster trend", "fc", "fix_fc_real", "fix_fc_sim"),
+                         ("F5 FINAL ROUND: canopy, longer chains (C2 and C6 only)", "fclong", "fix_fc_long", "none")):
     T = load(br); TS = load(bs)
     for g in ("can", "canp"):
         for curve, c in CURVES:

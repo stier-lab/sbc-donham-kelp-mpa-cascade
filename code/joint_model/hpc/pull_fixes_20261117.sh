@@ -24,4 +24,5 @@ for b in fix_oh_ppc fix_oh_permute fix_oh_placebo fix_oh_null_source fix_oh_null
 for b in fix_tr_real fix_tr_sim; do pull mpa-fix5-20261120 $b; done
 for b in fix_hw_ppc fix_hw_holdout fix_hw_permute fix_hw_placebo fix_hw_null_source fix_hw_null_refit fix_sw_real fix_sw_sim; do pull mpa-fix7-20261121 $b; done
 for b in fix_sk_real fix_sk_sim fix_sk_smoke fix_kd_real; do pull mpa-fix8-20261123 $b; done   # plan 23 Nov R6-R7
+for b in fix_fd_ppc fix_fd_holdout fix_fd_permute fix_fd_placebo fix_fd_null_source fix_fd_null_refit fix_fm_real fix_fm_sim fix_fk_real fix_fc_real fix_fc_sim fix_fc_long fix_f5_smoke; do pull mpa-fix9-20261124 $b; done   # final round 24 Nov
 python3 code/joint_model/report_fixes_20261117.py

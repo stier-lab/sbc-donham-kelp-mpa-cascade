@@ -25,7 +25,7 @@ from scipy import stats
 from count_holdout import partition as partition_count_holdout, draws as count_holdout_draws, summarize as summarize_count_holdout
 
 SITES = ["count_empty_intercept", "count_empty_slope", "c_det_pix", "c_quarter_p", "c_quarter", "c_det0", "c_det_slope", "c_sd", "c_sigma_det_poly", "c_z_det_poly", "count_zero_intercept", "count_zero_slope", "count_phi_slope", "sigma_cluster", "sigma_trend", "mu_pretrend", "sigma_pretrend", "pretrend", "E10_mass", "E10_biomass", "m_g_knots", "m_rho", "m_sigma_process", "m_sigma_region_year", "m_sigma_drift", "m_sigma_drift_region",
-         "m_sigma_station", "m_shape", "m_sd_log", "m_skew", "m_sigma_group", "m_eps_contrast", "m_tau_D", "m_mu_lambda", "m_sigma_lambda", "m_sigma_curve", "m_zone", "m_theta",
+         "m_sigma_station", "m_shape", "m_sd_log", "m_skew", "m_sigma_cluster", "m_sigma_group", "m_eps_contrast", "m_tau_D", "m_mu_lambda", "m_sigma_lambda", "m_sigma_curve", "m_zone", "m_theta",
          "E10_direct", "E10_total", "g_knots", "rho", "sigma_process", "sigma_region_year", "sigma_drift", "sigma_drift_region",
          "sigma_visit", "sigma_visit_zero", "sigma_cell", "sigma_cell_zero", "sigma_b", "inv_sqrt_phi", "tau_D", "tau_L", "sigma_shock", "mu_lambda", "sigma_lambda", "sigma_curve"]
 
@@ -96,7 +96,7 @@ def simulate(data, edges, scenario, seed, lag=1, direct=True, common_sd=0.0, sta
         dev[g] = D["span"] * (d - (D["span"] * d).sum(0) / np.where(n > 0, n, 1.0))
         lv = b[None, :] + delta
         FLUCT[g] = D["span"] * (lv - (D["span"] * lv).sum(0) / np.where(n > 0, n, 1.0))
-        nu = tr["sigma_visit"] * rng.normal(size=len(D["visit_prog"]))
+        nu = (0.0 if D.get("station_year") else tr["sigma_visit"]) * rng.normal(size=len(D["visit_prog"]))   # R10: no visit term for station-year totals
         eta = d[D["t"], D["s"]] + gam[D["st_region"][D["s"]], D["t"]] + nu[D["v"]] + np.array(tr["zeta"])[D["zone"]]
         mu = np.exp(eta + D["log_area"])[D["unit_cell"]]; phi = 1.0 / tr["inv_sqrt_phi"] ** 2
         if sim_count_obs == "hurdle":
@@ -483,7 +483,9 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
             yrep = rng.negative_binomial(phi, prob)
         yobs = np.asarray(D["y"])
         q90 = {pi: np.quantile(yobs[p == pi], .90) for pi in range(len(D["programs"]))}
-        names = [f"{stat}|{src}" for src in D["programs"] for stat in ("zero_share", "q99_count", "mixed_visit_share")]
+        sy_ = bool(D.get("station_year"))   # plan 24 Nov R10: station-year totals have one observation per visit, so the
+        # mixed-visit summary is replaced, as declared, by the median of the positive totals
+        names = [f"{stat}|{src}" for src in D["programs"] for stat in ("zero_share", "q99_count", "positive_median" if sy_ else "mixed_visit_share")]
 
         def stats(y):
             vals = []
@@ -495,8 +497,12 @@ def count_checks(mc, data, edges, config, kw, n_draws, seed):
                 mx = np.zeros(len(vp)); np.maximum.at(mx, v, y)
                 ok = ix[nv[ix] >= 2]
                 mixed = (nz[ok] > 0) & (mx[ok] > q90[pi])
-                vals += [float((z == 0).mean()), float(np.quantile(z, .99)),
-                         float(mixed.mean()) if len(ok) else np.nan]
+                if sy_:
+                    pz = z[z > 0]
+                    vals += [float((z == 0).mean()), float(np.quantile(z, .99)), float(np.median(pz)) if len(pz) else np.nan]
+                else:
+                    vals += [float((z == 0).mean()), float(np.quantile(z, .99)),
+                             float(mixed.mean()) if len(ok) else np.nan]
             return vals
         out[f"{g}|c_names"] = np.array(names)
         out[f"{g}|c_obs"] = np.array(stats(yobs))
@@ -850,6 +856,8 @@ def main():
     ap.add_argument("--beta-scale", type=float, default=0.5, help="prior SD of the path coefficients")
     ap.add_argument("--curve", default="rw", choices=["piecewise", "rw"])
     ap.add_argument("--cluster-drift", action="store_true", help="local random-walk trend shared by each MPA's protected and reference stations")
+    ap.add_argument("--mass-cluster", action="store_true", help="plan 24 Nov R11: the same local trend in the mean-mass layer")
+    ap.add_argument("--station-year", action="store_true", help="plan 24 Nov R10: counts summed to one observation per station-year (use --count-obs nb)")
     ap.add_argument("--station-trend", action="store_true", help="a slope of its own for every station")
     ap.add_argument("--sim-station-trend", type=float, default=0.0, help="simulate: SD of station slopes (log units per decade)")
     ap.add_argument("--sim-pretrend", type=float, nargs=2, default=[0.0, 0.0], metavar=("MEAN", "SD"), help="simulate: protected-minus-reference trend per decade at before-and-after MPAs, extended through the after years")
@@ -911,7 +919,7 @@ def main():
         drop = [m for m, f in zip(D0["mpas"], D0["mpa_ba"]) if (f == 1) != (a.evidence == "ba")]
         a.omit_mpa = list(a.omit_mpa) + drop
     data, edges = build_multi(a.uses, tags, ed, lag=a.lag, regions=a.regions, omit_mpas=a.omit_mpa, omit_stations=a.omit_station, size25=s25,
-                              placebo_year=a.placebo_year, space_placebo_seed=a.space_placebo_seed, permute_seed=a.permute_seed,
+                              placebo_year=a.placebo_year, space_placebo_seed=a.space_placebo_seed, permute_seed=a.permute_seed, station_year=a.station_year,
                               canopy=dict(path=a.canopy, season=a.canopy_season, after=a.canopy_after, depth_band=a.canopy_depth))
     if a.count_holdout is not None:
         data[tags[0]] = partition_count_holdout(data[tags[0]], a.count_holdout)
@@ -923,7 +931,7 @@ def main():
                 canopy_polygon_detection=a.canopy_polygon_detection, canopy_two_part=("identified" if a.canopy_identified else a.canopy_two_part), warmup=a.warmup, samples=a.samples,
                 chains=a.chains, seed=a.seed, depth=a.depth, accept=a.accept, step0=a.step0, thin=a.thin, drift=a.drift, inc_scale=a.inc_scale, cluster_drift=a.cluster_drift, station_trend=a.station_trend, pretrend=a.pretrend)
     if mass is not None:
-        opts.update(mass_scale=a.mass_scale, mass_link=a.mass_link, mass_obs=a.mass_obs)
+        opts.update(mass_scale=a.mass_scale, mass_link=a.mass_link, mass_obs=a.mass_obs, mass_cluster=a.mass_cluster)
     meta = dict(mode=a.mode, canopy={g: {k: D[k] for k in ("season", "after", "depth_band", "quarters")} | dict(zero_fraction=float((D["y"] == 0).mean())) for g, D in data.items() if D.get("canopy")}, evidence=a.evidence, permute_seed=a.permute_seed, placebo_year=a.placebo_year, space_placebo_seed=a.space_placebo_seed, relabelled={g: D["relabelled"] for g, D in data.items()},
                 mass_holdout_seed=a.mass_holdout, count_holdout_seed=a.count_holdout,
                 count_holdout_design={g: D["count_holdout_meta"] for g, D in data.items() if "count_holdout_meta" in D},

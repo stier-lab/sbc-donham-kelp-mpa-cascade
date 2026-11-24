@@ -181,8 +181,13 @@ def observe(D, state, count_obs="nb", expose=False):
     """Count likelihood for one taxon given its latent log density on the grid (region-year effect included)."""
     P, V = len(D["programs"]), len(D["visit_prog"])
     s, t = D["s"], D["t"]
-    sigma_v = numpyro.sample("sigma_visit", HN(1.0).expand([P]))
-    nu = sigma_v[D["visit_prog"]] * numpyro.sample("z_visit", dist.Normal(0, 1).expand([V]))
+    if D.get("station_year"):
+        # plan 24 Nov R10: one observation per station-year, so a visit effect would be an observation-level term
+        # confounded with the negative binomial dispersion; none is fitted
+        nu = jnp.zeros(V)
+    else:
+        sigma_v = numpyro.sample("sigma_visit", HN(1.0).expand([P]))
+        nu = sigma_v[D["visit_prog"]] * numpyro.sample("z_visit", dist.Normal(0, 1).expand([V]))
     zeta = jnp.concatenate([jnp.zeros(1), numpyro.sample("zone", dist.Normal(0, 1.0).expand([3]))])
     mon = numpyro.sample("month_raw", dist.Normal(0, 0.5).expand([12]))
     mon = mon - mon.mean()
@@ -332,7 +337,7 @@ def skn_rel_var(om, al):
     return jnp.maximum(jnp.expm1(om ** 2 + log_ndtr(2 * dl * om) - LOG2 - 2 * log_ndtr(dl * om)), 1e-12)
 
 
-def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expose=False, mass_obs="gamma"):
+def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expose=False, mass_obs="gamma", mass_cluster=False):
     """Mean individual mass on the year x station grid of the stations that have measured animals (design 4.2).
 
         log M[s, t] = station level + siting difference (protected stations) + region-year effect (independent part,
@@ -385,6 +390,13 @@ def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expos
     numpyro.deterministic("m_D_mpa", Dm)
     m = M["st_mpa"]
     logM = c[None, :] + gam[M["st_region"]].T + e + M["grid_after"] * (M["grid_B"] @ inc + Dm[m][None, :] * M["grid_age"] / 10.0)
+    if mass_cluster:
+        # plan 24 Nov R11: local random-walk trend in mean mass shared by one MPA's protected stations and its
+        # references (the mass-layer analogue of cluster_drift; prior half as wide, as for the other mass terms)
+        s_mc = numpyro.sample("m_sigma_cluster", HN(0.15))
+        chi = jnp.cumsum(s_mc * numpyro.sample("m_z_cluster", dist.Normal(0, 1).expand([Mn, T])), axis=1)
+        chi = chi - chi.mean(1, keepdims=True)
+        logM = logM + chi.T @ jnp.asarray(M["st_cluster_weights"]).T
     if mass_link and fluct is not None:
         theta = numpyro.sample("m_theta", dist.Normal(0, 0.5))
         logM = logM + theta * fluct[:, M["dens_index"]]
@@ -542,7 +554,7 @@ def observe_canopy(D, state, expose=False, polygon_detection=False, presence_sta
     numpyro.factor("y", jnp.sum(ll))
 
 
-def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, split=False, mass=None, mass_scale=1.0, mass_link=False, expose=False, mass_obs="gamma", count_obs="nb", canopy_polygon_detection=False, counterfactual_zero=False, canopy_two_part=False, **common):
+def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, split=False, mass=None, mass_scale=1.0, mass_link=False, expose=False, mass_obs="gamma", count_obs="nb", canopy_polygon_detection=False, counterfactual_zero=False, canopy_two_part=False, mass_cluster=False, **common):
     canopy_identified = canopy_two_part == "identified"
     """data: {tag: inputs}; edges: [(target, source, link)]; config: {tag: dict(centered=, level_dev=)}.
     paths=False fits the taxa side by side with no links (must reproduce the single-taxon fits).
@@ -610,7 +622,8 @@ def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, sp
             if mass is not None and mass.get(g) is not None:
                 lv = L["level"]
                 fl = D["span"] * (lv - jnp.sum(D["span"] * lv, 0) / jnp.where(n > 0, n, 1.0)) if mass_link else None
-                minc = mass_layer(mass[g], curve=curve, mass_scale=mass_scale, fluct=fl, mass_link=mass_link, expose=expose, mass_obs=mass_obs)
+                minc = mass_layer(mass[g], curve=curve, mass_scale=mass_scale, fluct=fl, mass_link=mass_link, expose=expose, mass_obs=mass_obs,
+                                  mass_cluster=mass_cluster)
                 e10m = jnp.asarray(basis_row(10.0)) @ minc
                 numpyro.deterministic("E10_mass", e10m)
                 numpyro.deterministic("E10_biomass", tot(10.0) + e10m)
