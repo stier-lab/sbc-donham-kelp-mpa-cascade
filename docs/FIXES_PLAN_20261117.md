@@ -613,3 +613,27 @@ No new final verdicts:
 - Attempt 3: the first M3 standard simulations are in (16 so far).
 
 23 Nov 15:31 PST check: GRIT up; running cores 277; no failures; throttles unchanged (tr-real 25 running, 87 done). sw-sim 40 done, sk-sim 20 done. No new final verdicts.
+
+### 24 Nov 07:15 PST — check (on request), after the overnight outage
+
+From 23 Nov 18:33 GRIT, then the Mac, was unreachable. Reachable again by 07:12. No FAILED, out-of-memory or timeout tasks.
+
+Job state:
+- tr-real 1294513: 121 done, 1 still running.
+- Running cores were 181, so I raised throttles: sk-real 1323288 to 20, sk-sim 1323289 to 20, kd-real 1323290 to 8. Expected peak about 277 cores.
+
+Attempt 2 as run (pooled across the tr and sw batches), new final verdicts:
+- M3 PASS for all three scenarios and both outcomes. Standard: mass 0.96, biomass 0.84 of 100. Null: 0.97 and 0.86, with 0.03 excluding zero. Trend: 0.91 and 0.84, with 0.09 excluding zero.
+- Sheephead (without Webster's Arch): M7 FAIL (8 of 11 outside, including the contrast). M8 PASS (0.89, 0.91).
+- M9 PASS for purple urchin and kelp (13 of 13 runs each).
+- M7 pooled FAIL: 27 of 49 statistics outside, 4 contrast statistics outside.
+- Sheephead main fit:
+  - random walk: total +0.19 [-0.05, +0.44], mass +0.09 [-0.12, +0.31], biomass +0.28 [-0.06, +0.59];
+  - piecewise: biomass +0.18 [-0.08, +0.46].
+
+Still open:
+- M4 bimodal (95 of 100), visit noise and coupled (80 of 100).
+- M1 and M2 (sheephead seed 2).
+- Sheephead M6 (5 of 10) and M9.
+- Red urchin M9 (12 of 13).
+- Attempt 3: 6 real fits and 36 simulations back, no verdicts yet.
