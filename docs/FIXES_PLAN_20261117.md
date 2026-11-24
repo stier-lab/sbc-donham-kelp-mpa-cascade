@@ -730,3 +730,9 @@ The way out, as in GRIT_NOTES:
 - Each fit's arguments are unchanged, so its result is unchanged.
 - The original list is kept in tmp/fix9_fm_sim_orig.tsv and will be put back once those tasks have started.
 - Target is about 244 running cores.
+
+### 24 Nov 12:15 PST — GRIT unlocked
+- SSH works again. Running cores 297 (cap 300). Throttles lowered: sk-real/sk-sim/kd-real 1323288–90 to 4; sw-sim 1297853 to 12. Cores fall as running tasks finish; no running task was killed.
+- Failure scan: 0 failed tasks in fix5, fix7, fix8, fix9.
+- Lock-out injection: fm-sim tasks 2 and 3 ran the scontrol/snapshot commands and then their original simulation (seeds 103, 104), so no simulation was lost. Original fm-sim task list restored (md5 e816a6713b8d, matches tmp/fix9_fm_sim_orig.tsv) before task 4 started.
+- Pull and report started in the background (tmp/pull_report_1215.log).
