@@ -736,3 +736,10 @@ The way out, as in GRIT_NOTES:
 - Failure scan: 0 failed tasks in fix5, fix7, fix8, fix9.
 - Lock-out injection: fm-sim tasks 2 and 3 ran the scontrol/snapshot commands and then their original simulation (seeds 103, 104), so no simulation was lost. Original fm-sim task list restored (md5 e816a6713b8d, matches tmp/fix9_fm_sim_orig.tsv) before task 4 started.
 - Pull and report started in the background (tmp/pull_report_1215.log).
+
+### 24 Nov 15:10 PST — regular check
+- Cores 247 at check; no FAILED/TIMEOUT/OOM tasks in fix5/7/8/9. Raised fix9 throttles into the headroom: fm-real 4, fm-sim 6, fd-ppc/hold/perm/plac/nsrc 2 (projected ≤ ~285 as sk-real/kd-real drain to 4).
+- Report rebuilt 15:07. New verdicts (partial; nothing adopted):
+  - Attempt 3 (skewnorm_ind): lobster M7 FAIL (2 of 8 outside: LTER q95, after−before contrast), M8 PASS; kelp M7 PASS, M8 PASS; M5 time placebo: purple rw FAIL (biomass −1.54 [−3.09, −0.01]), purple pw PASS, red PASS both curves.
+  - F5 density: lobster and kelp numerical and D1 PASS under both available curves.
+  - F5 canopy (standard chains): C2 convergence FAIL (R-hat 1.02, ESS ~270 both curves); C5, C6 PASS. The long-chain run (fc-long) is the planned C2 check.
