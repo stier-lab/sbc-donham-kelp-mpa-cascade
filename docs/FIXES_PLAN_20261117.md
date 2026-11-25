@@ -743,3 +743,11 @@ The way out, as in GRIT_NOTES:
   - Attempt 3 (skewnorm_ind): lobster M7 FAIL (2 of 8 outside: LTER q95, after−before contrast), M8 PASS; kelp M7 PASS, M8 PASS; M5 time placebo: purple rw FAIL (biomass −1.54 [−3.09, −0.01]), purple pw PASS, red PASS both curves.
   - F5 density: lobster and kelp numerical and D1 PASS under both available curves.
   - F5 canopy (standard chains): C2 convergence FAIL (R-hat 1.02, ESS ~270 both curves); C5, C6 PASS. The long-chain run (fc-long) is the planned C2 check.
+
+### 24 Nov 18:15 PST — regular check
+- Cores 265; no failed tasks in fix5/7/8/9. Raised fk-real, fc-real, fc-sim throttles to 2 (projected ~277). fc-long complete.
+- New verdicts since 15:10 (nothing adopted):
+  - F5 canopy, longer chains: C2 PASS both components, both curves (R-hat 1.004/1.007, ESS 621/637, 0 divergences); C6 PASS. Effects: amount +0.69 [+0.36, +1.05] rw, +0.59 [+0.21, +0.98] pw; presence +1.05 [+0.03, +2.10] rw, +0.55 [−0.25, +1.57] pw.
+  - F5 canopy, standard chains: C5 time placebo PASS under piecewise too.
+  - F5 density: kelp piecewise numerical FAIL (R-hat 1.004, ESS 946, 0 divergences; fails the tree-depth-ceiling rule, ≥1% of transitions at max depth). Lobster and kelp D9: BOUNDED (singleton share; kelp PISCO positive median).
+  - F5 mass: lobster effects reported (biomass +1.42 [+0.93, +1.93] rw, +1.35 [+0.83, +1.85] pw). Purple R7 (KFM sizes out) rw run numerically NOT ok; result not interpretable.
