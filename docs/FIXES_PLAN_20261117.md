@@ -811,3 +811,12 @@ The negative binomial uses one dispersion to produce both the zeros and the uppe
 - Mass layer: the urchin size and biomass results from F5 stay as run (station-year NB density layer). If R14 passes the D gates, the urchin mass fits are rerun with R14 as one batch; until then the biomass numbers are labelled with the F5 count family.
 
 **Purple urchin M5 (random walk), no fix proposed.** The fake-date effect is large under the random walk in attempt 2, attempt 3 and F5. Under the piecewise curve it passes every time. This is a property of the purple pre-protection record interacting with the more flexible curve, not of the size likelihood, which changed three times. The only "fixes" would change the estimand (a protected-specific pre-trend) or drop the curve. Both would be chosen after seeing the result, so neither is done. Purple random-walk biomass is reported with M5 failed.
+
+### 25 Nov 12:55 PST — R14 submitted
+- Snapshot `mpa-fix10-20261125`: a copy of the fix9 code and data, plus the job generator `make_fix10_jobs_20261125.py`. The generator copies the F5 urchin D lists and changes only the count family. 216 lines: ppc 8, permute 80, placebo 40, null source 8, null refit 80.
+- Test job 1329571: `test_hurdle.py` plus a short red-urchin station-year `hurdle_varyphi` smoke fit.
+- Arrays:
+  - fh-ppc 1329573 (%4), after the test.
+  - Held: fh-perm 1329574, fh-plac 1329575, fh-nsrc 1329576, fh-nref 1329577 (after nsrc). These are released only if D1 passes under both curves for that taxon.
+- To make room, fm-sim 1326280 was lowered to 20 and fd-plac 1326276 to 4.
+- The report gains an R14 block, and the pull script gains the fix10 batches.
