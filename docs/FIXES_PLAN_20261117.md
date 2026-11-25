@@ -787,3 +787,27 @@ What the failures share: every family misses either the upper tail (unit level) 
   - F5 density purple pw D7b PASS (placebo mean +0.06 against observed −0.87).
   - Attempt 2 as run, M4 coupled scenario PASS (mass 0.93, biomass 0.85 of 100; rule ≥ 0.84).
   - Attempt 3 red rw M8 held-out 0.89 so far. F5 kelp pw biomass +0.42 [−0.09, +0.91].
+
+### 25 Nov 12:45 PST — R14 declared before any fit: urchin station-year hurdle (Adrian, 12:36: "Fix")
+
+Adrian asked for a fix after the final round. This is a further explicit exception to the final-round rule, approved by him. Gates and rules are unchanged.
+
+**Diagnosis (F5 predictive check, aggregate summaries only).** In every program, the observed station-year totals have more zeros than the replicates. They also have a higher median positive total and a lower 99th-percentile total.
+- Purple, random walk:
+  - Zero share: KFM 0.025 observed vs replicate 95% upper 0.016; LTER 0.20 vs 0.18; PISCO 0.026 vs 0.022.
+  - Positive median: KFM 397 vs 378.
+  - q99: PISCO 10,236 vs lower 13,202.
+- Red: same pattern.
+
+The negative binomial uses one dispersion to produce both the zeros and the upper tail. The data want true absences plus positive totals that are less spread out.
+
+**R14. Urchin counts: station-year totals with `hurdle_varyphi`.**
+- This is the existing simple hurdle (zero chance logistic in log expected count, per-program intercept) with a zero-truncated negative binomial for positive totals.
+- Positive-count dispersion changes with the expected count (per-program slope, Normal(0, 0.5)).
+- Same station-year aggregation and cluster trend as F5 (R10). No zone or visit term.
+- The code is already in place and tested (`test_hurdle.py`; predictive and null-source branches in `run_multi.py` and `pilot_posterior_null_source.py`). No new code.
+- D1 is as restated under R10: at most 2 of 9 outside, plus D9. D2, D3, D7a, D7b and D8 are unchanged in form. Known-zero sources draw from `hurdle_varyphi`.
+- Order: predictive checks first (both curves). The other D gates are submitted held and are released only if D1 passes under both curves, as for F1 and F2.
+- Mass layer: the urchin size and biomass results from F5 stay as run (station-year NB density layer). If R14 passes the D gates, the urchin mass fits are rerun with R14 as one batch; until then the biomass numbers are labelled with the F5 count family.
+
+**Purple urchin M5 (random walk), no fix proposed.** The fake-date effect is large under the random walk in attempt 2, attempt 3 and F5. Under the piecewise curve it passes every time. This is a property of the purple pre-protection record interacting with the more flexible curve, not of the size likelihood, which changed three times. The only "fixes" would change the estimand (a protected-specific pre-trend) or drop the curve. Both would be chosen after seeing the result, so neither is done. Purple random-walk biomass is reported with M5 failed.
