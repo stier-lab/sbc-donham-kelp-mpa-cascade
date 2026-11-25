@@ -778,3 +778,12 @@ What the failures share: every family misses either the upper tail (unit level) 
   - Sheephead size, attempt 2 without Webster's Arch: M6 space placebo PASS (10 of 10; biomass 1 of 10 exclude zero). R8: biomass observed +0.28 against placebo mean +0.30, so the sheephead biomass effect is no larger than at reference-only placebo sites; mass +0.09 against +0.03, 3 of 10 placebos as large.
   - F5 mass: purple pw M5 time placebo PASS. Effects: purple rw biomass −0.84 [−1.35, −0.36]; red pw −0.01 [−0.46, +0.43]; kelp rw +0.64 [+0.14, +1.14].
   - Attempt 3 mass: purple effects rw biomass −0.63 [−1.46, +0.27], pw −0.22 [−0.89, +0.45]. M3 std biomass coverage 0.80 on 80 runs (rule ≥ 0.83), still INCOMPLETE.
+
+### 25 Nov 11:55 PST — regular check
+- Cores 257; no failed tasks. sw-sim and fc-real finished. Raised fm-sim 24, fm-real 10 (projected ~277).
+- New since 08:50 (nothing adopted):
+  - F5 mass M5 time placebo: purple rw FAIL (biomass −1.95 [−3.52, −0.37]); purple pw, red rw and red pw PASS. Purple rw has now failed M5 under attempt 2, attempt 3 and the final round. It is recorded as not passed; no further size-model attempt.
+  - F5 canopy C7 leave-one-MPA-out PASS for both components (18 runs; largest shift −0.10 amount, +0.31 presence).
+  - F5 density purple pw D7b PASS (placebo mean +0.06 against observed −0.87).
+  - Attempt 2 as run, M4 coupled scenario PASS (mass 0.93, biomass 0.85 of 100; rule ≥ 0.84).
+  - Attempt 3 red rw M8 held-out 0.89 so far. F5 kelp pw biomass +0.42 [−0.09, +0.91].
