@@ -751,3 +751,14 @@ The way out, as in GRIT_NOTES:
   - F5 canopy, standard chains: C5 time placebo PASS under piecewise too.
   - F5 density: kelp piecewise numerical FAIL (R-hat 1.004, ESS 946, 0 divergences; fails the tree-depth-ceiling rule, ≥1% of transitions at max depth). Lobster and kelp D9: BOUNDED (singleton share; kelp PISCO positive median).
   - F5 mass: lobster effects reported (biomass +1.42 [+0.93, +1.93] rw, +1.35 [+0.83, +1.85] pw). Purple R7 (KFM sizes out) rw run numerically NOT ok; result not interpretable.
+
+### 25 Nov 05:50 PST — check after Mac outage (21:12, 00:15, 03:15 checks skipped: Mac offline)
+- Cores 217; no failed tasks in any batch. fix5 drained; fd-ppc/hold/nsrc and fc-sim complete. Raised fix9 throttles: fm-real 8, fm-sim 12, fd-perm 4, fd-plac 4, fd-nref 3, fk-real 3, fc-real 3 (projected ~277).
+- New verdicts since 18:15 (nothing adopted):
+  - F5 density, urchins as station-year totals: D1 FAIL both urchins, both curves (purple 7 of 9 summaries outside; red 5 of 9; zero share and positive median miss in every program). The station-year total fix (R13) did not repair D1. Numerical PASS for both urchins.
+  - F5 density sheephead: numerical PASS (R-hat 1.026 rw / 1.019 pw), D1 PASS both curves (0 of 9, no extended misses). Effect +0.30 [+0.01, +0.58] rw, +0.21 [−0.05, +0.47] pw.
+  - F5 density D7b placebo: lobster PASS both curves (placebo mean +0.16/+0.13 vs observed +0.89/+0.82); kelp PASS both (−0.03/+0.01 vs +0.55/+0.39).
+  - F5 canopy C3 calibration (std and null) PASS for both components.
+  - F5 mass effects: purple pw biomass −0.78 [−1.28, −0.23]; red rw biomass −0.03 [−0.44, +0.40] (total −0.48, mass +0.45).
+  - Attempt 3 M3 std biomass coverage running 0.81 on 77 of the planned runs (rule ≥ 0.83); still INCOMPLETE.
+  - Many R7 (KFM sizes out) refits are numerically NOT ok; those results are not interpretable.
