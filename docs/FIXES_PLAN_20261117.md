@@ -755,10 +755,19 @@ The way out, as in GRIT_NOTES:
 ### 25 Nov 05:50 PST — check after Mac outage (21:12, 00:15, 03:15 checks skipped: Mac offline)
 - Cores 217; no failed tasks in any batch. fix5 drained; fd-ppc/hold/nsrc and fc-sim complete. Raised fix9 throttles: fm-real 8, fm-sim 12, fd-perm 4, fd-plac 4, fd-nref 3, fk-real 3, fc-real 3 (projected ~277).
 - New verdicts since 18:15 (nothing adopted):
-  - F5 density, urchins as station-year totals: D1 FAIL both urchins, both curves (purple 7 of 9 summaries outside; red 5 of 9; zero share and positive median miss in every program). The station-year total fix (R13) did not repair D1. Numerical PASS for both urchins.
+  - F5 density, urchins as station-year totals: D1 FAIL both urchins, both curves (purple 7 of 9 summaries outside; red 5 of 9; zero share and positive median miss in every program). The station-year total fix (R10) did not repair D1. Numerical PASS for both urchins.
   - F5 density sheephead: numerical PASS (R-hat 1.026 rw / 1.019 pw), D1 PASS both curves (0 of 9, no extended misses). Effect +0.30 [+0.01, +0.58] rw, +0.21 [−0.05, +0.47] pw.
   - F5 density D7b placebo: lobster PASS both curves (placebo mean +0.16/+0.13 vs observed +0.89/+0.82); kelp PASS both (−0.03/+0.01 vs +0.55/+0.39).
   - F5 canopy C3 calibration (std and null) PASS for both components.
   - F5 mass effects: purple pw biomass −0.78 [−1.28, −0.23]; red rw biomass −0.03 [−0.44, +0.40] (total −0.48, mass +0.45).
   - Attempt 3 M3 std biomass coverage running 0.81 on 77 of the planned runs (rule ≥ 0.83); still INCOMPLETE.
   - Many R7 (KFM sizes out) refits are numerically NOT ok; those results are not interpretable.
+
+### 25 Nov 06:00 PST — urchin count check (D1) recorded as not passed after the final round
+
+Red and purple urchin counts have now been tried with three count models, each declared before any fit:
+1. `hurdle_cell_heap` (17 Nov): hurdle with visit x zone effects and a rounding term for counts of 20 or more. Red failed D1 under both curves (3 of 9). Purple passed D1 (2 of 9: KFM and PISCO 99th-percentile counts), but those two summaries were missed under both curves (D9). So under the 19 Nov 21:10 rule purple moved to attempt 2.
+2. `hurdle_occ_heap` (19 Nov): kelp's whole-visit-empty hurdle plus the rounding term. Red failed D1 under both curves (rw 4 of 9, pw 3 of 9). Red was recorded as failed under the two-attempt rule (19 Nov 15:45).
+3. Final round R10 (24 Nov, approved exception): negative binomial station-year totals with the MPA-cluster trend. D1 fails under both curves: purple 7 of 9 outside, red 5 of 9. Zero share and median positive total are missed in every program. Numerics pass.
+
+What the failures share: every family misses either the upper tail (unit level) or the zero share and typical size (station-year level). The latent station process plus a single count likelihood does not reproduce urchin abundance, which is patchy and comes in barrens-or-not states. The final round was declared the last, so no further count family will be tried. D1 for both urchins stays failed. Urchin density and biomass effects remain on record as reported, not cleared on model checks. Nothing loosened.
