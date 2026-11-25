@@ -820,3 +820,8 @@ The negative binomial uses one dispersion to produce both the zeros and the uppe
   - Held: fh-perm 1329574, fh-plac 1329575, fh-nsrc 1329576, fh-nref 1329577 (after nsrc). These are released only if D1 passes under both curves for that taxon.
 - To make room, fm-sim 1326280 was lowered to 20 and fd-plac 1326276 to 4.
 - The report gains an R14 block, and the pull script gains the fix10 batches.
+
+### 25 Nov 14:55 PST — regular check
+- Cores 255; no failed tasks (fix7/8/9/10). fd-plac finished. Raised fd-perm 8, fd-nref 6 (projected ~271).
+- R14 predictive checks running (4 of 8); none returned yet, so the held fix10 arrays stay held.
+- New since 12:55: F5 lobster D7a label permutation PASS both curves (0 of 20 and 0 of 19 shuffles as large as observed). Attempt 3 red rw M8 held-out PASS (0.89, 0.88). Nothing adopted.
