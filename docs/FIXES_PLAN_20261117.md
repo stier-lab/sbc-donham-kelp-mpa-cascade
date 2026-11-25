@@ -771,3 +771,10 @@ Red and purple urchin counts have now been tried with three count models, each d
 3. Final round R10 (24 Nov, approved exception): negative binomial station-year totals with the MPA-cluster trend. D1 fails under both curves: purple 7 of 9 outside, red 5 of 9. Zero share and median positive total are missed in every program. Numerics pass.
 
 What the failures share: every family misses either the upper tail (unit level) or the zero share and typical size (station-year level). The latent station process plus a single count likelihood does not reproduce urchin abundance, which is patchy and comes in barrens-or-not states. The final round was declared the last, so no further count family will be tried. D1 for both urchins stays failed. Urchin density and biomass effects remain on record as reported, not cleared on model checks. Nothing loosened.
+
+### 25 Nov 08:50 PST — regular check
+- Cores 249; no failed tasks. Raised fm-sim 18, fd-perm 6, fd-plac 6, fd-nref 4 (projected ~281).
+- New since 05:50 (nothing adopted):
+  - Sheephead size, attempt 2 without Webster's Arch: M6 space placebo PASS (10 of 10; biomass 1 of 10 exclude zero). R8: biomass observed +0.28 against placebo mean +0.30, so the sheephead biomass effect is no larger than at reference-only placebo sites; mass +0.09 against +0.03, 3 of 10 placebos as large.
+  - F5 mass: purple pw M5 time placebo PASS. Effects: purple rw biomass −0.84 [−1.35, −0.36]; red pw −0.01 [−0.46, +0.43]; kelp rw +0.64 [+0.14, +1.14].
+  - Attempt 3 mass: purple effects rw biomass −0.63 [−1.46, +0.27], pw −0.22 [−0.89, +0.45]. M3 std biomass coverage 0.80 on 80 runs (rule ≥ 0.83), still INCOMPLETE.
