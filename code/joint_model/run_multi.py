@@ -7,6 +7,7 @@ Examples (from the repository root):
   python3 code/joint_model/run_multi.py fit --taxa lob,pur                  # two taxa only
 """
 import argparse, hashlib, json, sys, time
+import os
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
@@ -734,7 +735,24 @@ def fit(data, edges, ys, config, curve="rw", lag=1, beta_scale=0.5, paths=True, 
         depth=10, accept=0.99, step0=0.01, thin=1, **common):
     data = {g: (attach_canopy if D.get("canopy") else attach_counts)(dict(D), ys[g]) for g, D in data.items()}
     kw = dict(curve=curve, lag=lag, beta_scale=beta_scale, paths=paths, split=split, mass=mass, **common)
-    kern = NUTS(model, init_strategy=init_to_uniform(radius=0.5), target_accept_prob=accept, max_tree_depth=depth, step_size=step0)
+    # plan 26 Nov R21: optional starting values for the count dispersion parameters (environment variable
+    # MPA_INIT_PHI="slope,inv_sqrt_phi"); every other site starts as before. Unset, nothing changes.
+    _ip = os.environ.get("MPA_INIT_PHI")
+    if _ip:
+        _sl, _iv = (float(x) for x in _ip.split(","))
+
+        def _init(site=None):
+            if site is None:
+                return _init
+            if site["type"] == "sample" and not site["is_observed"]:
+                nm = site["name"].split(":")[-1]
+                if nm in ("count_phi_slope", "inv_sqrt_phi"):
+                    return jnp.full(site["fn"].shape(), _sl if nm == "count_phi_slope" else _iv)
+            return init_to_uniform(site, radius=0.5)
+        init = _init
+    else:
+        init = init_to_uniform(radius=0.5)
+    kern = NUTS(model, init_strategy=init, target_accept_prob=accept, max_tree_depth=depth, step_size=step0)
     mc = MCMC(kern, num_warmup=warmup, num_samples=samples, num_chains=chains, thinning=thin,
               chain_method="parallel" if CPUS > 1 else "sequential", progress_bar=False)
     t0 = time.time()

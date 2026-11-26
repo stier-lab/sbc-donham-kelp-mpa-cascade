@@ -945,3 +945,20 @@ Adrian approved the 06:45 proposal. Each item is declared here before fitting. S
 - **Red (R14b):** D7b reference-only placebo PASS under the random walk (placebo mean −0.01 against observed −0.59). Other red gates are running.
 - **R19 (piecewise, reported):** purple fake-date estimate −0.67 without Santa Barbara Island and −0.84 without Scorpion. Both intervals include zero; both fits numerically NOT ok.
 - **R20:** first 2 kelp simulation refits returned, and neither meets R-hat 1.05 even at 4 chains x 3000. Too few to read.
+
+### 26 Nov 15:35 PST — R21 declared before any fit: purple counts, R15 with fixed starting values (Adrian, 15:29: "Yes")
+
+**Correction to the 15:15 entry.** The R15 chains are not two modes of comparable weight.
+- Per-chain potential energy:
+  - Random walk: one chain at −13,832,653; three at −13,832,526 to −13,832,559.
+  - Piecewise: two chains at about −13,832,666; two at −13,832,576 and −13,832,380.
+- The chains with the KFM slope near 0.8 and inv_sqrt_phi near 0.28 are about 100 log units better. The others are stuck in a far inferior region (slope at the bound).
+- E10 is nearly the same in every chain (−0.99 to −1.24 rw; −0.87 to −1.01 pw).
+- Adrian reopened purple for this one run.
+
+**R21.** The R15 model is unchanged (`hurdle_varyphi`, station-year totals, slope prior truncated to [−2, 2]).
+- Every chain starts with `count_phi_slope` = 0.5 and `inv_sqrt_phi` = 0.4 for all programs. These are round values near the prior scale, not the fitted ones. All other sites start as before.
+- Set with MPA_INIT_PHI=0.5,0.4. Prefix fw.
+- Reported with each fit: per-chain potential energy.
+- Pass needs numerics and D1 under both curves. Then the held D gates are released (same starting values in every refit and source fit).
+- If it fails, purple D1 is closed as failed.
