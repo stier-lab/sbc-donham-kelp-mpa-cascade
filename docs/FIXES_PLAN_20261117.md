@@ -923,3 +923,10 @@ Adrian approved the 06:45 proposal. Each item is declared here before fitting. S
 - Red R14b gates are running: fb-perm 1330719, fb-plac 1330720, fb-nsrc 1330721, then fb-nref 1330722.
 - sk-sim 1323289 cancelled.
 - Throttles lowered to stay under the cap: fd-perm 5, fm-sim 16, fb-perm 2, fb-plac 2.
+
+### 26 Nov 12:10 PST — regular check
+- Cores 229; no failed tasks. Raised fz-sim 8, fp-perm 6, fs-real 4, fb-perm 4, fb-plac 4 (projected ~281).
+- R16: kelp plants piecewise at depth 13: numerics PASS (R-hat 1.005, ESS 840), D1 PASS (1 of 6). The F5 kelp piecewise numerical failure is repaired; effect +0.39 [−0.06, +0.85] (unchanged).
+- R15: purple full-roster fits still running (KFM+LTER-only variants returned); fv gates stay held.
+- R19 (reported): purple M5 placebo with one MPA left out, random walk: biomass −1.38 [−3.11, +0.42] without Harris Point; −1.47 [−3.52, +0.53] without Santa Barbara Island; −2.16 [−4.16, −0.23] without Scorpion. All three fits numerically NOT ok (two placebo MPAs are too few to fit well), so read as indicative only: no single MPA removes the negative fake-date estimate.
+- F5: sheephead D7a label permutation PASS both curves (1 of 20 and 0 of 20). Purple F5 mass M6 space placebo PASS (biomass placebo mean +0.14, 0 of 10 exclude zero); R8: purple biomass −0.84 against placebos +0.14, 0 of 10 as large.
