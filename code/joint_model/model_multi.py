@@ -24,6 +24,7 @@ is the total. Both are reported (E10_direct, E10_total, E10_via:<source>).
 Reading the paths as causal assumes the elasticity seen in station-level fluctuations and in differences between MPAs
 also applies to the average change caused by protection, and that no unmeasured local driver moves both taxa.
 """
+import os
 import numpy as np
 import jax
 import jax.numpy as jnp
@@ -210,7 +211,14 @@ def observe(D, state, count_obs="nb", expose=False):
     # hurdle_cell_varyphi (fix plan, lobster second attempt): cell effects plus dispersion that changes with the expected count
     vary_phi = count_obs in ("hurdle_varyphi", "hurdle_cell_varyphi")
     if vary_phi:
-        slope = numpyro.sample("count_phi_slope", dist.Normal(0, 0.5).expand([P]))
+        # plan 26 Nov R15: optional bound on the dispersion slope (environment variable MPA_PHI_SLOPE_BOUND). The R14
+        # station-year fits stalled one chain at a KFM slope near 3, where the exp(+-8) guard below goes flat. With the
+        # bound b the prior is Normal(0, 0.5) truncated to [-b, b]; unset, the model is unchanged.
+        _b = os.environ.get("MPA_PHI_SLOPE_BOUND")
+        if _b:
+            slope = numpyro.sample("count_phi_slope", dist.TruncatedNormal(0.0, 0.5, low=-float(_b), high=float(_b)).expand([P]))
+        else:
+            slope = numpyro.sample("count_phi_slope", dist.Normal(0, 0.5).expand([P]))
         centred = jnp.log1p(mean) - D["logcount_center"][D["obs_prog"]]
         ph = phi[D["obs_prog"]] * jnp.exp(jnp.clip(slope[D["obs_prog"]] * centred, -8, 8))
     else:

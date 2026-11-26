@@ -878,3 +878,34 @@ Proposed steps, each to be declared before fitting if approved:
   - D9 bounded summaries: document.
 - **P7. Stop attempt-3 simulations (sk-sim).** They are superseded by F5.
 - **Pending F5 results** (sheephead/red M7, kelp M6, canopy C4) are read before anything further is proposed for them.
+
+### 26 Nov 08:55 PST — R14b result; R15–R20 declared before any fit (Adrian, 08:48: "Fix all possible things that can be")
+
+**R14b result (plain hurdle, station-year totals).**
+- Red urchin: numerics PASS (R-hat 1.042 rw, 1.050 pw; ESS 117 and 80, low but inside the rule). D1 PASS under both curves (1 of 9 outside: KFM positive median). D9 BOUNDED (KFM positive median, PISCO singleton share).
+  - Red's held fb gates were released (permute, placebo, known-zero sources; refits follow the sources).
+- Purple urchin: numerics PASS. D1 FAIL under both curves (3 of 9: KFM and PISCO q99, KFM positive median).
+  - Purple's fb gate tasks were cancelled.
+
+Adrian approved the 06:45 proposal. Each item is declared here before fitting. Snapshot `mpa-fix11-20261126` (fix10 code plus the R15 change).
+
+- **R15. Purple urchin counts: numerical repair of R14.**
+  - Same `hurdle_varyphi` station-year model. The dispersion-slope prior Normal(0, 0.5) is truncated to [−2, 2] (4 prior SDs; excluded prior mass 6e-5). This keeps a chain out of the flat region of the exp(±8) guard.
+  - Set with MPA_PHI_SLOPE_BOUND=2. Prefix fv.
+  - Predictive checks first. The other D gates are held and released only if numerics and D1 pass under both curves.
+  - If it fails, purple D1 is recorded as failed. No further count family.
+- **R16. Kelp plants piecewise numerics (F5).** Same fit at tree depth 13 (was 12). Prefix fg.
+- **R17. Lobster size/biomass label permutation.**
+  - The F5 lobster mass model with protected labels shuffled within each MPA and its references: 20 seeds, both curves. Prefix fp.
+  - Rule, as D7a applied to E10_mass and E10_biomass: at most 1 of 20 shuffles at least as large as observed.
+  - Reported beside M6. M6 as written stays failed.
+- **R18. Lobster mass-curve prior sensitivity.**
+  - F5 lobster mass fits and predictive check with `--mass-scale 2` (the mass increment prior equal to the density prior). Prefix fs.
+  - M7 is read for both priors and both are reported. The scale-1 fit stays the primary unless Adrian decides otherwise.
+- **R19. Purple M5 leave-one-MPA-out (reported only).** The F5 purple time placebo with each of the three placebo MPAs omitted, both curves. Prefix fl.
+- **R20. Kelp simulation arm diagnostic.**
+  - The F5 kelp M3/M4 simulations rerun on the plants-only roster (six LTER stations omitted), with 4 chains x 3000 warmup, 3000 draws. Prefix fz.
+  - Simulating from `hurdle_occ` is not coded, so counts stay negative binomial in both the simulation and the refit. This is therefore a diagnostic of roster and chain length.
+  - M3/M4 are reported by taxon beside the pooled rule. The pooled rule and its F5 result are unchanged.
+- **Stopped:** sk-sim 1323289 (attempt-3 simulations), superseded by F5.
+- **Not changed:** purple random-walk M5 (reported as failed), sheephead (weak effect is the result), D9 bounded summaries.
