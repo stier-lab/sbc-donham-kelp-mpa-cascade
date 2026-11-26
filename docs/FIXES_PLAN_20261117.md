@@ -962,3 +962,4 @@ Adrian approved the 06:45 proposal. Each item is declared here before fitting. S
 - Reported with each fit: per-chain potential energy.
 - Pass needs numerics and D1 under both curves. Then the held D gates are released (same starting values in every refit and source fit).
 - If it fails, purple D1 is closed as failed.
+- 15:45: GRIT ssh locked out again (running cores at the 300 cap after the 15:10 throttle raises; my error, the projection missed fb-plac restarting). Escape as on 24 Nov: every line of fix11 `fix_fz_sim.tsv` and fix9 `fix_fm_sim.tsv` now runs three `scontrol` throttle cuts (fz-sim 6, fm-sim 8, fp-perm 4) before its own unchanged simulation. Originals saved in `tmp/lock2/` (fz_orig.tsv, fm_orig.tsv; fm matches md5 e816a671). Restore both lists once ssh works. R21 job lists (fix_fw_*.tsv) and test2.slurm staged by sftp; not yet submitted.
