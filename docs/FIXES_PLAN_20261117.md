@@ -930,3 +930,18 @@ Adrian approved the 06:45 proposal. Each item is declared here before fitting. S
 - R15: purple full-roster fits still running (KFM+LTER-only variants returned); fv gates stay held.
 - R19 (reported): purple M5 placebo with one MPA left out, random walk: biomass −1.38 [−3.11, +0.42] without Harris Point; −1.47 [−3.52, +0.53] without Santa Barbara Island; −2.16 [−4.16, −0.23] without Scorpion. All three fits numerically NOT ok (two placebo MPAs are too few to fit well), so read as indicative only: no single MPA removes the negative fake-date estimate.
 - F5: sheephead D7a label permutation PASS both curves (1 of 20 and 0 of 20). Purple F5 mass M6 space placebo PASS (biomass placebo mean +0.14, 0 of 10 exclude zero); R8: purple biomass −0.84 against placebos +0.14, 0 of 10 as large.
+
+### 26 Nov 15:15 PST — R15 result: purple urchin counts recorded as failed
+- Cores 261; no failed tasks. Raised fz-sim to 12.
+- **R15 (bounded dispersion slope), purple full roster.** D1 PASS under both curves (1 of 9: PISCO q99). Numerics FAIL under both (R-hat 7.7 and 4.0, ESS 2).
+  - The KFM dispersion slope sits near 0.8 in some chains and at the bound of 2 in others, and now drags inv_sqrt_phi and the process scales with it.
+  - This is two posterior modes for how KFM purple counts spread with abundance, not a numerical stall. My 05:55 guess was wrong.
+- By the declared rule, purple urchin D1 is recorded as failed. No further count family.
+  - Held fv arrays 1330865–1330868 and the stale fix10 holds 1329574–1329577 were cancelled.
+- Purple summary across families:
+  - Station-year NB: D1 fails.
+  - Plain hurdle (R14b): converges, D1 fails (3 of 9).
+  - Hurdle with varying dispersion (R14, R15): D1 passes but does not converge.
+- **Red (R14b):** D7b reference-only placebo PASS under the random walk (placebo mean −0.01 against observed −0.59). Other red gates are running.
+- **R19 (piecewise, reported):** purple fake-date estimate −0.67 without Santa Barbara Island and −0.84 without Scorpion. Both intervals include zero; both fits numerically NOT ok.
+- **R20:** first 2 kelp simulation refits returned, and neither meets R-hat 1.05 even at 4 chains x 3000. Too few to read.
