@@ -174,6 +174,10 @@ density("R14 (25 Nov): urchin station-year totals, hurdle_varyphi, cluster trend
         dict(ppc="fix_fh_ppc", hold="fix_fh_holdout", perm="fix_fh_permute", plac="fix_fh_placebo", nref="fix_fh_null_refit"))
 density("R14b (26 Nov): urchin station-year totals, plain hurdle, cluster trend", "fb", ("pur", "red"),
         dict(ppc="fix_fb_ppc", hold="fix_fb_holdout", perm="fix_fb_permute", plac="fix_fb_placebo", nref="fix_fb_null_refit"))
+density("R15 (26 Nov): purple urchin, R14 with bounded dispersion slope", "fv", ("pur",),
+        dict(ppc="fix_fv_ppc", hold="fix_fv_holdout", perm="fix_fv_permute", plac="fix_fv_placebo", nref="fix_fv_null_refit"))
+density("R16 (26 Nov): kelp plants, F5 piecewise fit at tree depth 13", "fg", ("kelp",),
+        dict(ppc="fix_fg_ppc", hold="none", perm="none", plac="none", nref="none"))
 oh_ppc = load("fix_oh_ppc")
 density("F2 attempt 2: hurdle_occ_heap", "oh", ("pur", "red"),
         dict(ppc="fix_oh_ppc", hold="none", perm="fix_oh_permute", plac="fix_oh_placebo",
@@ -365,6 +369,51 @@ for FAMC, PX, br, bs in (("F4 two-part canopy", "tp", "fix_tp_real", "fix_tp_sim
         if r and "canopy_ppc" in r and g == "can":
             st = r["canopy_ppc"]["can"]; outs = [k for k, v in st.items() if outside(v)]
             add(FAMC, "can", "rw", "C9 predictive (absence and positive)", "REPORTED", f"{len(outs)} of {len(st)} outside: {', '.join(outs[:12]) or 'none'}")
+
+
+# Plan 26 Nov R17-R20 (reported beside the gates they bear on; no gate is replaced)
+FAMX = "R17-R20 (26 Nov): lobster shuffles and prior sensitivity, purple placebo leave-one-out, kelp simulation arm"
+_FM = load("fix_fm_real"); _fmt = lambda x, g, q: f"{x[f'{g}:{q}']['mean']:+.2f} [{x[f'{g}:{q}']['5.0%']:+.2f}, {x[f'{g}:{q}']['95.0%']:+.2f}]"
+_PP = load("fix_fp_perm")
+for c in ("rw", "pw"):
+    obs = _FM.get(f"fm_mm_lob_{c}_s1")
+    sh = [x for k, x in _PP.items() if k.startswith(f"fp_perm_lob_{c}_p") and numerical(x)]
+    for q in ("E10_mass", "E10_biomass"):
+        if obs is None or len(sh) < 16:
+            add(FAMX, "lob", c, f"R17 label permutation, {q.split('_')[1]}", "INCOMPLETE", f"{len(sh)} usable shuffles"); continue
+        v = np.array([x[f"lob:{q}"]["mean"] for x in sh]); o = obs[f"lob:{q}"]["mean"]
+        at = int((v >= o).sum()) if o > 0 else int((v <= o).sum())
+        add(FAMX, "lob", c, f"R17 label permutation, {q.split('_')[1]}", "PASS" if at <= 1 else "FAIL",
+            f"{len(sh)} usable, mean {v.mean():+.3f} (SD {v.std(ddof=1):.3f}), {at} at least as large as {o:+.3f}")
+_FS = load("fix_fs_real")
+for c in ("rw", "pw"):
+    r = _FS.get(f"fs_mm_lob_{c}_s1"); b0 = _FM.get(f"fm_mm_lob_{c}_s1")
+    if r:
+        add(FAMX, "lob", c, "R18 effects, mass prior scale 2", "REPORTED",
+            "; ".join(f"{q.split('_')[1]} {_fmt(r, 'lob', q)}" + (f" (scale 1: {_fmt(b0, 'lob', q)})" if b0 else "") for q in ("E10_total", "E10_mass", "E10_biomass"))
+            + f"; R-hat {r['worst_rhat']:.3f}, ESS {r['min_neff']:.0f}")
+pp = _FS.get("fs_v_ppc_lob")
+if pp and "mass_ppc" in pp:
+    st = {k: v for k, v in pp["mass_ppc"]["lob"].items() if not any(x in k for x in ("_n1|", "_n2to9|", "_n10plus|"))}
+    outs = [k for k, v in st.items() if outside(v)]
+    add(FAMX, "lob", "rw", "R18 M7 mass predictive check, mass prior scale 2", "FAIL" if any(k.startswith("contrast") for k in outs) else "PASS",
+        f"{len(outs)} of {len(st)} outside: {', '.join(outs) or 'none'}")
+else:
+    add(FAMX, "lob", "rw", "R18 M7 mass predictive check, mass prior scale 2", "INCOMPLETE", "fit not returned")
+_FL = load("fix_fl_real")
+for c in ("rw", "pw"):
+    for i, m_ in enumerate(("Harris Point", "Santa Barbara Island", "Scorpion")):
+        r = _FL.get(f"fl_time_pur_{c}_omit{i}")
+        if r:
+            add(FAMX, "pur", c, f"R19 M5 time placebo without {m_}", "REPORTED",
+                "; ".join(f"{q.split('_')[1]} {_fmt(r, 'pur', q)}" for q in ("E10_total", "E10_mass", "E10_biomass")) + f"; numerical {'ok' if numerical(r) else 'NOT ok'}")
+_FZ = load("fix_fz_sim")
+for sc in ("std", "null", "trend", "bimodal", "visitnoise", "coupled"):
+    rs_ = [r for k, r in _FZ.items() if k.startswith(f"fz_v_sim_{sc}_kelp_") and "truth" in r]
+    if rs_:
+        cv = {q: np.mean([r[f"kelp:{q}"]["5.0%"] <= r["truth"]["kelp"][q] <= r[f"kelp:{q}"]["95.0%"] for r in rs_]) for q in ("E10_total", "E10_mass", "E10_biomass")}
+        add(FAMX, "kelp", "rw", f"R20 kelp simulation coverage, {sc}", "REPORTED",
+            "; ".join(f"{q.split('_')[1]} {v:.2f}" for q, v in cv.items()) + f"; {len(rs_)} runs, {sum(r['worst_rhat'] <= 1.05 for r in rs_)} with R-hat <= 1.05")
 
 df = pd.DataFrame(rows)
 V.mkdir(parents=True, exist_ok=True)
