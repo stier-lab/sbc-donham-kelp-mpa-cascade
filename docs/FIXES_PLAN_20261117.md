@@ -909,3 +909,17 @@ Adrian approved the 06:45 proposal. Each item is declared here before fitting. S
   - M3/M4 are reported by taxon beside the pooled rule. The pooled rule and its F5 result are unchanged.
 - **Stopped:** sk-sim 1323289 (attempt-3 simulations), superseded by F5.
 - **Not changed:** purple random-walk M5 (reported as failed), sheephead (weak effect is the result), D9 bounded summaries.
+
+### 26 Nov 09:20 PST — R15–R20 submitted (snapshot mpa-fix11-20261126)
+- Smoke test 1330862: unchanged `test_hurdle.py` passes. Short fits ran for the bounded-slope purple model, a lobster mass fit with shuffled labels and mass scale 2 (21 stations relabelled, so the size layer follows the shuffle), a kelp simulation on the plants-only roster (101 stations) and the purple placebo with an MPA left out.
+- Arrays released:
+  - fv-ppc 1330864 (R15)
+  - fg-ppc 1330869 (R16)
+  - fp-perm 1330870 (R17, 40 fits)
+  - fs-real 1330871 (R18)
+  - fl-real 1330872 (R19)
+  - fz-sim 1330873 (R20, 120 fits, %2)
+- Held until purple D1 is read: fv-perm 1330865, fv-plac 1330866, fv-nsrc 1330867, fv-nref 1330868.
+- Red R14b gates are running: fb-perm 1330719, fb-plac 1330720, fb-nsrc 1330721, then fb-nref 1330722.
+- sk-sim 1323289 cancelled.
+- Throttles lowered to stay under the cap: fd-perm 5, fm-sim 16, fb-perm 2, fb-plac 2.
