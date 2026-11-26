@@ -846,3 +846,35 @@ The negative binomial uses one dispersion to produce both the zeros and the uppe
   - The other D gates are held and released only if R14b passes numerics and D1 under both curves.
 - If R14b passes numerics but fails D1, urchin D1 is recorded as failed. The R14 D1 pass stays on record as numerically invalid.
 - Submitted 05:58: fb-ppc 1330718 (%8). Held: fb-perm 1330719, fb-plac 1330720, fb-nsrc 1330721, fb-nref 1330722 (runs after nsrc). Cores before submission: 217, no failed tasks. The fix10 hurdle_varyphi follow-on arrays 1329574–1329577 remain held, not released.
+
+### 26 Nov 06:45 PST — PROPOSED resolution plan (not declared; nothing submitted; waits for Adrian)
+
+Adrian asked (06:19) for a plan to resolve every open issue. Three diagnoses from results already on disk (no new fits):
+
+1. **Simulation calibration (M3/M4) fails because of kelp only.** Coverage of the density effect by taxon (lognormal_ind sims, n = 120 each): lobster 0.89, sheephead 0.90, red 0.90, purple 0.86, kelp 0.67. The size effect covers at 0.88–0.98 for every taxon. The kelp arm simulates and fits plain negative binomial counts on all 107 stations (LTER stipes included). The kelp model in use is `hurdle_occ` on the plants-only roster, which passes its own known-zero check (D2: 19 of 19, 20 of 20). Also, simulation refits use 2 chains x 1500 draws, and most urchin and kelp refits miss R-hat 1.05 (kelp 65 of 120, red 75, purple 84).
+2. **M6 space placebo (lobster).** Each run relabels 9 reference stations. Two stations are in all ten runs (34 distinct stations in total). No interval excludes zero. The gate trips on "same sign in all ten, mean beyond 0.22" (F5: +0.24). The ten runs are not independent draws.
+3. **M5 time placebo (purple, random walk).** The design is 7 KFM stations in 3 MPAs (Harris Point, Santa Barbara Island, Scorpion), with pre-2003 years and a fake 1992 date. It failed under three size likelihoods and passes under piecewise each time.
+
+Proposed steps, each to be declared before fitting if approved:
+- **P1. Urchin counts.**
+  - R14b is running.
+  - If it converges and passes D1, release its held gates.
+  - If it converges and fails D1, make one numerical repair of R14 (same model, bounded KFM dispersion slope).
+  - If that fails, record urchin D1 as failed.
+- **P2. Kelp simulation arm.**
+  - Rerun kelp M3/M4 with the kelp model actually used (`hurdle_occ`, plants-only roster), 4 chains and longer runs.
+  - Report M3/M4 by taxon beside the pooled rule (pooled rule unchanged).
+  - Give the urchin simulation refits adequate chains once the urchin count family is settled.
+- **P3. Lobster size/biomass placebo.**
+  - Add a label-permutation check for size and biomass (20 near-independent shuffles, the D7a rule).
+  - M6 as written stays recorded as failed, with its design limits stated beside it.
+- **P4. Lobster M7.**
+  - The model under-predicts the protected after-minus-before size shift (conservative).
+  - Run one declared prior sensitivity: mass curve scale equal to the density scale (`mass_scale` 2). Report both.
+- **P5. Kelp plants piecewise numerics (F5).** Rerun at tree depth 13 (sampler setting only).
+- **P6. No modelling:**
+  - Purple random-walk M5: report with the placebo's size stated, plus leave-one-MPA-out of the placebo as a reported diagnostic.
+  - Sheephead: the effect is weak and no larger than the placebos. This is a result, not a model failure.
+  - D9 bounded summaries: document.
+- **P7. Stop attempt-3 simulations (sk-sim).** They are superseded by F5.
+- **Pending F5 results** (sheephead/red M7, kelp M6, canopy C4) are read before anything further is proposed for them.
