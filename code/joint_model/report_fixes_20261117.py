@@ -172,6 +172,8 @@ density("F5 FINAL ROUND (24 Nov R10-R13): density, cluster trend; urchins as sta
         dict(ppc="fix_fd_ppc", hold="fix_fd_holdout", perm="fix_fd_permute", plac="fix_fd_placebo", nref="fix_fd_null_refit"))
 density("R14 (25 Nov): urchin station-year totals, hurdle_varyphi, cluster trend", "fh", ("pur", "red"),
         dict(ppc="fix_fh_ppc", hold="fix_fh_holdout", perm="fix_fh_permute", plac="fix_fh_placebo", nref="fix_fh_null_refit"))
+density("R14b (26 Nov): urchin station-year totals, plain hurdle, cluster trend", "fb", ("pur", "red"),
+        dict(ppc="fix_fb_ppc", hold="fix_fb_holdout", perm="fix_fb_permute", plac="fix_fb_placebo", nref="fix_fb_null_refit"))
 oh_ppc = load("fix_oh_ppc")
 density("F2 attempt 2: hurdle_occ_heap", "oh", ("pur", "red"),
         dict(ppc="fix_oh_ppc", hold="none", perm="fix_oh_permute", plac="fix_oh_placebo",

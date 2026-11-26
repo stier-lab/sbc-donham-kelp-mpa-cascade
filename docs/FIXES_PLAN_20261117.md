@@ -825,3 +825,24 @@ The negative binomial uses one dispersion to produce both the zeros and the uppe
 - Cores 255; no failed tasks (fix7/8/9/10). fd-plac finished. Raised fd-perm 8, fd-nref 6 (projected ~271).
 - R14 predictive checks running (4 of 8); none returned yet, so the held fix10 arrays stay held.
 - New since 12:55: F5 lobster D7a label permutation PASS both curves (0 of 20 and 0 of 19 shuffles as large as observed). Attempt 3 red rw M8 held-out PASS (0.89, 0.88). Nothing adopted.
+
+### 26 Nov 05:55 PST — R14 result; R14b declared before any fit
+
+**R14 (`hurdle_varyphi`, station-year), full roster.**
+- D1: PASS under both curves for both urchins.
+  - Purple: 1 of 9 outside (PISCO q99).
+  - Red: 0 of 9 outside, D9 clear.
+- Numerical: FAIL for all four fits (R-hat 4.2–5.2, ESS 2). The failure is in one parameter: the KFM slope of the positive-count dispersion (`count_phi_slope[KFM]`). One chain sits far from the others (red: posterior 95% upper 3.1, other programs ≈ 0.4–0.8). Every other parameter has R-hat ≤ 1.22.
+- The KFM+LTER-only fits (no PISCO) converge (R-hat ≤ 1.008), with KFM slope 0.92 (purple) and 1.21 (red).
+- Likely cause (not verified): the dispersion multiplier is clipped at exp(±8). A large slope times the centred log mean reaches that bound, which gives a flat region where the chain can stall.
+- Because the numerics fail, R14's D1 pass cannot clear the gate. The held fix10 arrays (1329574–1329577) stay held.
+
+**R14b. Urchin station-year totals with the plain `hurdle` (no varying dispersion).**
+- Same as R14 except the dispersion slope is removed. That is the one parameter that did not converge; the choice is made on convergence, not on any effect or D1 result.
+- No new code (the `hurdle` family is already tested).
+- Job lists: `make_fix10b_jobs_20261126.py`, prefix fb.
+- Same order as R14:
+  - Predictive checks first.
+  - The other D gates are held and released only if R14b passes numerics and D1 under both curves.
+- If R14b passes numerics but fails D1, urchin D1 is recorded as failed. The R14 D1 pass stays on record as numerically invalid.
+- Submitted 05:58: fb-ppc 1330718 (%8). Held: fb-perm 1330719, fb-plac 1330720, fb-nsrc 1330721, fb-nref 1330722 (runs after nsrc). Cores before submission: 217, no failed tasks. The fix10 hurdle_varyphi follow-on arrays 1329574–1329577 remain held, not released.
