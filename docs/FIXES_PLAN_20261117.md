@@ -990,3 +990,14 @@ Adrian approved the 06:45 proposal. Each item is declared here before fitting. S
   - M6 space placebo PASS for kelp (biomass placebo mean −0.17, 0 of 10 exclude zero) and red.
 - **F5 density:** sheephead D2 known-zero PASS under both curves (18 of 20 and 20 of 20).
 - **Attempt 2 as run (now complete for M1/M2):** M2 seeds agree PASS for all five taxa. M1 strict convergence FAIL (purple, sheephead seed 2 and red seed 1 are above R-hat 1.01 or below ESS 400).
+
+### 27 Nov 07:30 PST — R22 declared before any fit: purple counts with partially pooled dispersion slopes (Adrian, 07:20: "Ok resolve it")
+
+Adrian reopened purple once more.
+- **Diagnosis from R15/R21.** The model with varying dispersion reproduces the counts (D1 passes under both curves every time). The only thing that fails is convergence of one nuisance parameter, the KFM dispersion slope. The data do not pin it down by itself: under piecewise, chains at equal density disagree on it. The PISCO and LTER slopes are well determined (about 0.39 and 0.50).
+- **R22.** Same `hurdle_varyphi` station-year model, with the three program slopes partially pooled: slope[p] = mu + tau·z[p], mu ~ Normal(0, 0.5) (the previous prior for each slope), tau ~ HalfNormal(0.25).
+  - No bound.
+  - Starting values as in R21 (mu 0.5, tau 0.1, z 0, inv_sqrt_phi 0.4).
+  - Environment: MPA_PHI_SLOPE_POOL=1, MPA_INIT_PHI=0.5,0.4. Prefix fy.
+- **Why this and not another family.** It changes only the prior structure on the parameter that is not identified. It is chosen on identifiability, with E10 already stable across every chain and variant (about −1.1 rw, −0.85 pw).
+- **Rule.** Numerics and D1 must pass under both curves; then the other D gates run (held until then). If it fails, purple D1 stays failed. Purple is then reported with the predictive check passed and convergence failed on one nuisance parameter; nothing is loosened.

@@ -215,7 +215,15 @@ def observe(D, state, count_obs="nb", expose=False):
         # station-year fits stalled one chain at a KFM slope near 3, where the exp(+-8) guard below goes flat. With the
         # bound b the prior is Normal(0, 0.5) truncated to [-b, b]; unset, the model is unchanged.
         _b = os.environ.get("MPA_PHI_SLOPE_BOUND")
-        if _b:
+        if os.environ.get("MPA_PHI_SLOPE_POOL"):
+            # plan 27 Nov R22: program slopes partially pooled. R15 and R21 showed the KFM slope is weakly identified
+            # on its own (chains at equal density disagree on it) while the PISCO and LTER slopes are well determined.
+            # slope[p] = mu + tau * z[p], mu ~ Normal(0, 0.5) (the old prior for each slope), tau ~ HalfNormal(0.25).
+            _mu = numpyro.sample("count_phi_slope_mu", dist.Normal(0, 0.5))
+            _tau = numpyro.sample("count_phi_slope_tau", HN(0.25))
+            _z = numpyro.sample("count_phi_slope_z", dist.Normal(0, 1).expand([P]))
+            slope = numpyro.deterministic("count_phi_slope", _mu + _tau * _z)
+        elif _b:
             slope = numpyro.sample("count_phi_slope", dist.TruncatedNormal(0.0, 0.5, low=-float(_b), high=float(_b)).expand([P]))
         else:
             slope = numpyro.sample("count_phi_slope", dist.Normal(0, 0.5).expand([P]))

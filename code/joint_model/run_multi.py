@@ -738,6 +738,8 @@ def _init_phi(site=None, sl=0.5, iv=0.4):
         nm = site["name"].split(":")[-1]
         if nm in ("count_phi_slope", "inv_sqrt_phi"):
             return jnp.full(site["fn"].shape(), sl if nm == "count_phi_slope" else iv)
+        if nm in ("count_phi_slope_mu", "count_phi_slope_tau", "count_phi_slope_z"):     # plan 27 Nov R22
+            return jnp.full(site["fn"].shape(), {"count_phi_slope_mu": sl, "count_phi_slope_tau": 0.1, "count_phi_slope_z": 0.0}[nm])
     return init_to_uniform(site, radius=0.5)
 
 def fit(data, edges, ys, config, curve="rw", lag=1, beta_scale=0.5, paths=True, split=False, mass=None, warmup=600, samples=600, chains=4, seed=0,
