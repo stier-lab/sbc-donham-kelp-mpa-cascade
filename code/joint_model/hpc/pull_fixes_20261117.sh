@@ -29,4 +29,5 @@ for b in fix_fh_ppc fix_fh_permute fix_fh_placebo fix_fh_null_source fix_fh_null
 for b in fix_fb_ppc fix_fb_permute fix_fb_placebo fix_fb_null_source fix_fb_null_refit; do pull mpa-fix10-20261125 $b; done   # R14b 26 Nov
 for b in fix_fv_ppc fix_fv_permute fix_fv_placebo fix_fv_null_source fix_fv_null_refit fix_fg_ppc fix_fp_perm fix_fs_real fix_fl_real fix_fz_sim; do pull mpa-fix11-20261126 $b; done   # R15-R20 26 Nov
 for b in fix_fw_ppc fix_fw_permute fix_fw_placebo fix_fw_null_source fix_fw_null_refit; do pull mpa-fix11-20261126 $b; done   # R21 26 Nov
+for b in fix_fy_ppc fix_fy_permute fix_fy_placebo fix_fy_null_source fix_fy_null_refit; do pull mpa-fix11-20261126 $b; done   # R22 27 Nov
 python3 code/joint_model/report_fixes_20261117.py

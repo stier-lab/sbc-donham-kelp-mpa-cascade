@@ -1001,3 +1001,8 @@ Adrian reopened purple once more.
   - Environment: MPA_PHI_SLOPE_POOL=1, MPA_INIT_PHI=0.5,0.4. Prefix fy.
 - **Why this and not another family.** It changes only the prior structure on the parameter that is not identified. It is chosen on identifiability, with E10 already stable across every chain and variant (about −1.1 rw, −0.85 pw).
 - **Rule.** Numerics and D1 must pass under both curves; then the other D gates run (held until then). If it fails, purple D1 stays failed. Purple is then reported with the predictive check passed and convergence failed on one nuisance parameter; nothing is loosened.
+- 07:45: R22 submitted from mpa-fix11-20261126.
+  - The smoke test passes (T8). `count_phi_slope_mu` and `count_phi_slope_tau` were added to the monitored sites so their R-hat counts toward the numerical check.
+  - fy-ppc 1332532 is running.
+  - Held: fy-perm 1332533, fy-plac 1332534, fy-nsrc 1332535, fy-nref 1332536. fy-nref has no dependency (avoiding the admin-hold trap), so release it only after fy-nsrc completes.
+  - Cores 245.

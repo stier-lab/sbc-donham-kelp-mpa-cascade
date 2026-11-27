@@ -178,6 +178,8 @@ density("R15 (26 Nov): purple urchin, R14 with bounded dispersion slope", "fv", 
         dict(ppc="fix_fv_ppc", hold="fix_fv_holdout", perm="fix_fv_permute", plac="fix_fv_placebo", nref="fix_fv_null_refit"))
 density("R21 (26 Nov): purple urchin, R15 with fixed starting values", "fw", ("pur",),
         dict(ppc="fix_fw_ppc", hold="fix_fw_holdout", perm="fix_fw_permute", plac="fix_fw_placebo", nref="fix_fw_null_refit"))
+density("R22 (27 Nov): purple urchin, partially pooled dispersion slopes", "fy", ("pur",),
+        dict(ppc="fix_fy_ppc", hold="fix_fy_holdout", perm="fix_fy_permute", plac="fix_fy_placebo", nref="fix_fy_null_refit"))
 density("R16 (26 Nov): kelp plants, F5 piecewise fit at tree depth 13", "fg", ("kelp",),
         dict(ppc="fix_fg_ppc", hold="none", perm="none", plac="none", nref="none"))
 oh_ppc = load("fix_oh_ppc")

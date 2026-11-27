@@ -25,7 +25,7 @@ import jax.numpy as jnp
 from scipy import stats
 from count_holdout import partition as partition_count_holdout, draws as count_holdout_draws, summarize as summarize_count_holdout
 
-SITES = ["count_empty_intercept", "count_empty_slope", "c_det_pix", "c_quarter_p", "c_quarter", "c_det0", "c_det_slope", "c_sd", "c_sigma_det_poly", "c_z_det_poly", "count_zero_intercept", "count_zero_slope", "count_phi_slope", "sigma_cluster", "sigma_trend", "mu_pretrend", "sigma_pretrend", "pretrend", "E10_mass", "E10_biomass", "m_g_knots", "m_rho", "m_sigma_process", "m_sigma_region_year", "m_sigma_drift", "m_sigma_drift_region",
+SITES = ["count_phi_slope_mu", "count_phi_slope_tau", "count_empty_intercept", "count_empty_slope", "c_det_pix", "c_quarter_p", "c_quarter", "c_det0", "c_det_slope", "c_sd", "c_sigma_det_poly", "c_z_det_poly", "count_zero_intercept", "count_zero_slope", "count_phi_slope", "sigma_cluster", "sigma_trend", "mu_pretrend", "sigma_pretrend", "pretrend", "E10_mass", "E10_biomass", "m_g_knots", "m_rho", "m_sigma_process", "m_sigma_region_year", "m_sigma_drift", "m_sigma_drift_region",
          "m_sigma_station", "m_shape", "m_sd_log", "m_skew", "m_sigma_cluster", "m_sigma_group", "m_eps_contrast", "m_tau_D", "m_mu_lambda", "m_sigma_lambda", "m_sigma_curve", "m_zone", "m_theta",
          "E10_direct", "E10_total", "g_knots", "rho", "sigma_process", "sigma_region_year", "sigma_drift", "sigma_drift_region",
          "sigma_visit", "sigma_visit_zero", "sigma_cell", "sigma_cell_zero", "sigma_b", "inv_sqrt_phi", "tau_D", "tau_L", "sigma_shock", "mu_lambda", "sigma_lambda", "sigma_curve"]
