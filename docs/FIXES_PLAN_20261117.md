@@ -972,3 +972,22 @@ Adrian approved the 06:45 proposal. Each item is declared here before fitting. S
   - fw-ppc 1331763 is running (4 tasks).
   - Held: fw-perm 1331764, fw-plac 1331765, fw-nsrc 1331766, fw-nref 1331767.
 - Report gains the R21 block; the pull script gains the fw batches.
+
+### 27 Nov 07:30 PST — check (GRIT unreachable 18:15–19:50 on 26 Nov: Mac off VPN)
+- Cores 165 at check; no failed tasks. Raised fz-sim 14, fp-perm 8, fm-sim 12; with the red refits the total is 221 (cap rule: at most ~275).
+- **R21 result: purple urchin counts closed as failed.**
+  - D1 PASS under both curves (1 of 9). Numerics FAIL (R-hat 2.3 rw, 4.2 pw; ESS 2), again only through the KFM dispersion slope.
+  - Random walk: one chain is still in the inferior region (potential energy −13,832,557 against −13,832,673 to −13,832,681).
+  - Piecewise: all four chains reach the same energy (−13,832,662 to −13,832,681) and the same inv_sqrt_phi, but still disagree on the KFM slope. Under piecewise the slope is therefore weakly identified and multimodal at equal density.
+  - E10 is stable across chains (−0.99 to −1.14 rw; −0.79 to −0.88 pw).
+  - Held fw arrays 1331764–1331767 were cancelled. No further count family for purple.
+- **Red urchin (R14b):** D7a label permutation PASS under both curves (0 of 20 and 1 of 20). D7b PASS under the random walk.
+  - The known-zero refits had been stuck: fb-nref 1330722 was admin-held because its afterok dependency included the cancelled purple source tasks. It was cancelled and resubmitted for the red lines only (1332520, tasks 40–79, sources complete).
+- **R18:** lobster with mass prior scale 2. Effects unchanged (biomass +1.44 [+0.95, +1.95] rw; +1.38 [+0.87, +1.90] pw). M7 still FAILS on the same two statistics (LTER q95, after-minus-before contrast). The prior scale is not the cause.
+- **R20:** kelp simulations on the plants-only roster with 4 long chains. Coverage of the density effect is 0.90 (std, 20 runs) and 0.88 (null, 16 runs), against 0.67 in the original arm; biomass 0.85 and 0.88. Only 4 refits per scenario meet R-hat 1.05.
+- **R17:** the report filter was corrected before any result was read (it used the density-gate tree-depth rule, which no mass fit meets). 10 random-walk shuffles are in.
+- **F5 mass:**
+  - M6 space placebo PASS for kelp (biomass placebo mean −0.17, 0 of 10 exclude zero) and red.
+  - M2 seeds agree PASS for all five taxa.
+  - M1 strict convergence FAIL: several fits are above R-hat 1.01 or below ESS 400.
+- **F5 density:** sheephead D2 known-zero PASS under both curves (18 of 20 and 20 of 20).

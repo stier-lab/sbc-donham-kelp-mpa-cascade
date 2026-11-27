@@ -379,7 +379,11 @@ _FM = load("fix_fm_real"); _fmt = lambda x, g, q: f"{x[f'{g}:{q}']['mean']:+.2f}
 _PP = load("fix_fp_perm")
 for c in ("rw", "pw"):
     obs = _FM.get(f"fm_mm_lob_{c}_s1")
-    sh = [x for k, x in _PP.items() if k.startswith(f"fp_perm_lob_{c}_p") and numerical(x)]
+    # usable = R-hat <= 1.05 and divergences <= 1%, as array.slurm's own validity test. numerical() also asks for
+    # < 1% of transitions at the tree-depth ceiling, a density-gate rule the mass fits (default depth 10) never met
+    # and M1/M6 do not apply; using it here returned 0 usable shuffles (corrected 27 Nov, before reading any result).
+    sh = [x for k, x in _PP.items() if k.startswith(f"fp_perm_lob_{c}_p")
+          and x["worst_rhat"] <= 1.05 and x["divergences"] <= .01 * x["chains"] * x["samples"] / x.get("thin", 1)]
     for q in ("E10_mass", "E10_biomass"):
         if obs is None or len(sh) < 16:
             add(FAMX, "lob", c, f"R17 label permutation, {q.split('_')[1]}", "INCOMPLETE", f"{len(sh)} usable shuffles"); continue
