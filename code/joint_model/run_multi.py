@@ -731,6 +731,15 @@ def merge_checks(parts, programs):
     return ppc, hold
 
 
+
+def _init_phi(site=None, sl=0.5, iv=0.4):
+    """plan 26 Nov R21: fixed starting values for the count dispersion parameters; every other site as before."""
+    if site["type"] == "sample" and not site["is_observed"]:
+        nm = site["name"].split(":")[-1]
+        if nm in ("count_phi_slope", "inv_sqrt_phi"):
+            return jnp.full(site["fn"].shape(), sl if nm == "count_phi_slope" else iv)
+    return init_to_uniform(site, radius=0.5)
+
 def fit(data, edges, ys, config, curve="rw", lag=1, beta_scale=0.5, paths=True, split=False, mass=None, warmup=600, samples=600, chains=4, seed=0,
         depth=10, accept=0.99, step0=0.01, thin=1, **common):
     data = {g: (attach_canopy if D.get("canopy") else attach_counts)(dict(D), ys[g]) for g, D in data.items()}
@@ -739,17 +748,9 @@ def fit(data, edges, ys, config, curve="rw", lag=1, beta_scale=0.5, paths=True, 
     # MPA_INIT_PHI="slope,inv_sqrt_phi"); every other site starts as before. Unset, nothing changes.
     _ip = os.environ.get("MPA_INIT_PHI")
     if _ip:
+        from functools import partial
         _sl, _iv = (float(x) for x in _ip.split(","))
-
-        def _init(site=None):
-            if site is None:
-                return _init
-            if site["type"] == "sample" and not site["is_observed"]:
-                nm = site["name"].split(":")[-1]
-                if nm in ("count_phi_slope", "inv_sqrt_phi"):
-                    return jnp.full(site["fn"].shape(), _sl if nm == "count_phi_slope" else _iv)
-            return init_to_uniform(site, radius=0.5)
-        init = _init
+        init = partial(_init_phi, sl=_sl, iv=_iv)     # NumPyro expects a functools.partial, like its own strategies
     else:
         init = init_to_uniform(radius=0.5)
     kern = NUTS(model, init_strategy=init, target_accept_prob=accept, max_tree_depth=depth, step_size=step0)
