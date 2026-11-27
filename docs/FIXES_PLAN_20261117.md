@@ -988,6 +988,5 @@ Adrian approved the 06:45 proposal. Each item is declared here before fitting. S
 - **R17:** the report filter was corrected before any result was read (it used the density-gate tree-depth rule, which no mass fit meets). 10 random-walk shuffles are in.
 - **F5 mass:**
   - M6 space placebo PASS for kelp (biomass placebo mean −0.17, 0 of 10 exclude zero) and red.
-  - M2 seeds agree PASS for all five taxa.
-  - M1 strict convergence FAIL: several fits are above R-hat 1.01 or below ESS 400.
 - **F5 density:** sheephead D2 known-zero PASS under both curves (18 of 20 and 20 of 20).
+- **Attempt 2 as run (now complete for M1/M2):** M2 seeds agree PASS for all five taxa. M1 strict convergence FAIL (purple, sheephead seed 2 and red seed 1 are above R-hat 1.01 or below ESS 400).
