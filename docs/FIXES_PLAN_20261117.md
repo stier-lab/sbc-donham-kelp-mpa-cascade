@@ -1059,3 +1059,12 @@ Adrian reopened purple once more.
 - **R17 lobster label permutation, complete:** PASS under both curves for size and biomass (0 of 20 each).
 - **M9 leave-one-MPA-out:** PASS for sheephead (17 of 17) and red (13 of 13).
 - **R22 purple:** the depth-13 random-walk fit is still running; its shuffles and placebos are running.
+
+### 28 Nov 14:25 PST — R24 declared before any fit: sampler-only reruns of unusable auxiliary fits (Adrian, 14:10: "keep working on resolving all issues")
+
+Three gates are INCOMPLETE only because some of their shuffle or placebo fits fail the numerical rule, not because results are missing. As R16 did for one fit, the unusable fits are rerun with a sampler setting changed and nothing else. The rerun replaces the unusable fit (same name; the report reads the rerun over the original). Fits that were already usable are not rerun. A gate is read on usable fits only, as before.
+
+- **Kelp plants (F5) label permutation, D7a.** 9 of 40 fits hit the depth-12 ceiling (7 rw, 2 pw), leaving 13 usable under the random walk (rule needs 16). Rerun at depth 13.
+- **Canopy (F5) shuffles, C4.** 45 of 80 unusable (40 hit the default depth-10 ceiling; 5 miss R-hat 1.05). Rerun at depth 12.
+- **Red urchin (R14b) reference-only placebo, D7b.** 7 of 20 unusable (R-hat or divergences; 5 pw, 2 rw). Rerun with doubled warmup and draws (6000/12000) at depth 13.
+- Which fits are rerun was fixed from the numerical rule alone, before any rerun result exists. The list is in `tmp/r24/bad.json`.
