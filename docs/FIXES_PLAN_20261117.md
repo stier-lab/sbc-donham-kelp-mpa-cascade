@@ -1048,3 +1048,14 @@ Adrian reopened purple once more.
 - Simulations (M3/M4) for the urchins are not rerun in this batch.
 
 **Sheephead.** No action. The count effect passes its gates except D7b (flagged) and D3 (not robust). Biomass is no larger than the placebos (R8). That is the result.
+
+### 28 Nov 13:20 PST — regular check
+- Smoke test 1334646 passed; fq-real and fr-real are running (8 each). Cores 221; no failed tasks. fy-nsrc is complete, so fy-nref 1332536 was released at %8 (projected ~253).
+- **R23 M5 time placebo, first results:**
+  - Purple random walk: PASS as written. Mass −0.66 [−1.36, +0.01]; biomass −1.66 [−3.58, +0.39]; both intervals include zero. R-hat 1.011, ESS 368, 3 divergences.
+  - Purple piecewise: PASS (biomass −0.61 [−2.13, +0.68]).
+  - Red: PASS under both curves.
+  - Reading the purple random-walk pass honestly: the point estimate is still large and negative (F5 without the pre-trend: −1.95 [−3.52, −0.37]). It passes because the pre-trend term widens the interval, not because the estimate moves to zero. The placebo pre-trend itself is not distinguishable from zero (−0.10 [−1.12, +0.89]). The placebo has 7 stations.
+- **R17 lobster label permutation, complete:** PASS under both curves for size and biomass (0 of 20 each).
+- **M9 leave-one-MPA-out:** PASS for sheephead (17 of 17) and red (13 of 13).
+- **R22 purple:** the depth-13 random-walk fit is still running; its shuffles and placebos are running.
