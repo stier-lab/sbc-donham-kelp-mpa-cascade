@@ -1006,3 +1006,21 @@ Adrian reopened purple once more.
   - fy-ppc 1332532 is running.
   - Held: fy-perm 1332533, fy-plac 1332534, fy-nsrc 1332535, fy-nref 1332536. fy-nref has no dependency (avoiding the admin-hold trap), so release it only after fy-nsrc completes.
   - Cores 245.
+
+### 28 Nov 10:20 PST — check (the 27 Nov 10:15 check fired a day late; Mac offline in between)
+- Cores 109 at check; no failed tasks. fz-sim, the red refits, fd and kd arrays have finished.
+- **R22 (purple, partially pooled dispersion slopes): converged under both curves.**
+  - Random walk: R-hat 1.003, ESS 728. Piecewise: R-hat 1.004, ESS 637. No divergences.
+  - All chains are at the same potential energy (−13,832,653 to −13,832,668).
+  - Slopes: KFM 0.82, LTER 0.72, PISCO 0.43, each with R-hat ≤ 1.003.
+  - D1 PASS under both curves (1 of 9: PISCO q99; D9 bounded on that summary).
+  - E10: −1.09 [−1.65, −0.52] rw; −0.86 [−1.47, −0.25] pw.
+- **Remaining miss.** The random-walk fit fails the numerical rule only on tree depth: one chain had 2.1% of transitions at the depth-12 ceiling (rule < 1%). Piecewise passes the full rule.
+  - As for kelp (R16), the same random-walk fit is rerun at depth 13 (fy-d13 1334625). This is a sampler setting, not a model change.
+- **Purple follow-on gates released now, to save a day** (as on 19 Nov): fy-perm 1332533, fy-plac 1332534, fy-nsrc 1332535, with their refit lines also at depth 13. fy-nref 1332536 stays held until the sources finish.
+  - They count only if the depth-13 random-walk fit passes numerics and D1. Purple is not cleared until then.
+- **R17 lobster label permutation:** PASS for size and biomass under both curves. 0 of 20 (rw) and 0 of 17 (pw) shuffles are as large as observed. Shuffle means are near zero (biomass +0.03 and −0.00).
+- **Red urchin (R14b):** D2 known-zero PASS under both curves (19 of 19 each).
+  - With D1, D7a and D7b (rw), red's count gates now pass. D7b piecewise and D3 are still to read.
+- **R20 kelp simulations (complete, 120 runs).** Coverage of the density effect is 0.85–0.90 in every scenario (original arm 0.67); biomass 0.85–0.90. In four scenarios most refits still miss R-hat 1.05, so coverage is read with that caveat.
+- **F5 mass:** M9 leave-one-MPA-out PASS for lobster and purple (13 of 13 each).
