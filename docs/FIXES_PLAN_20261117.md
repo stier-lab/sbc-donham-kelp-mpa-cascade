@@ -1024,3 +1024,27 @@ Adrian reopened purple once more.
   - With D1, D7a and D7b (rw), red's count gates now pass. D7b piecewise and D3 are still to read.
 - **R20 kelp simulations (complete, 120 runs).** Coverage of the density effect is 0.85–0.90 in every scenario (original arm 0.67); biomass 0.85–0.90. In four scenarios most refits still miss R-hat 1.05, so coverage is read with that caveat.
 - **F5 mass:** M9 leave-one-MPA-out PASS for lobster and purple (13 of 13 each).
+
+### 28 Nov 10:35 PST — open items (Adrian, 10:10: "get after the open ones"); R23 declared before any fit
+
+**Lobster M7, diagnosis (no fit).**
+- The failing statistic is the protected-versus-reference after-minus-before contrast in mean log size: observed +0.76, replicate 90% interval −0.01 to +0.60.
+- Its "before" side is 51 animals in 13 groups at 6 protected stations and 61 animals in 14 groups at 6 reference stations, all PISCO. The after side has 12,083 animals. Before-period sizes are 0.9% of the lobster size data.
+- The other contrast statistic (age 10+ minus age 0–5 after protection) fits: observed +0.34, replicate median +0.33.
+- A looser curve prior does not change it (R18).
+- No further model change is proposed. M7 stays failed for lobster, reported with this support. The miss is in the conservative direction (the model's size effect, +0.31, is smaller than the raw contrast).
+
+**Purple M5 (random walk), new diagnosis.**
+- The density-gate fits for lobster and both urchins include the protected-specific linear pre-trend (`--pretrend`). The mass-family fits, including the M5 time placebos, were run without it.
+- M5 for purple therefore tests a model that lacks a term the cleared count model has. The term exists to absorb a divergence between protected and reference sites that predates protection.
+
+**R23. Urchin size/biomass gates rerun with each urchin's count model as cleared, including the pre-trend.**
+- Purple: `hurdle_varyphi`, station-year totals, pooled dispersion slopes (R22, provisional until its depth-13 fit is read), `--pretrend`.
+- Red: plain `hurdle`, station-year totals (R14b), `--pretrend`.
+- Mass layer as F5 (skewnorm_ind, cluster trends). Tree depth 12.
+- The full M set is rerun for each: main fits (rw seeds 1 and 2, pw), M5 time placebos (both curves), M6 space placebos, M7 predictive check, M8 holdouts, M9 leave-one-MPA-out. Prefixes fq (purple) and fr (red).
+- This is the "rerun urchin biomass as one batch" promised on 25 Nov. The pre-trend is added because the count model has it, not because of the M5 result.
+- Both the F5 results (no pre-trend) and these are reported. M5 is read as written on the R23 fits. If purple random-walk M5 still fails, it stays failed.
+- Simulations (M3/M4) for the urchins are not rerun in this batch.
+
+**Sheephead.** No action. The count effect passes its gates except D7b (flagged) and D3 (not robust). Biomass is no larger than the placebos (R8). That is the result.
