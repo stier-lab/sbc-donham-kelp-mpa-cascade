@@ -169,11 +169,11 @@ density("F2 hurdle_cell_heap", "hh", ("pur", "red"),
 density("F1 hurdle_cell, sheephead without Webster's Arch (21 Nov, researcher advice)", "hw", ("shp",),
         dict(ppc="fix_hw_ppc", hold="fix_hw_holdout", perm="fix_hw_permute", plac="fix_hw_placebo", nref="fix_hw_null_refit"))
 density("F5 FINAL ROUND (24 Nov R10-R13): density, cluster trend; urchins as station-year totals", "fd", ("lob", "shp", "kelp", "pur", "red"),
-        dict(ppc="fix_fd_ppc", hold="fix_fd_holdout", perm="fix_fd_permute", plac="fix_fd_placebo", nref="fix_fd_null_refit"))
+        dict(ppc="fix_fd_ppc", hold="fix_fd_holdout", perm="fix_fd_permute+fix_r24_kelp", plac="fix_fd_placebo", nref="fix_fd_null_refit"))   # R24: reruns override
 density("R14 (25 Nov): urchin station-year totals, hurdle_varyphi, cluster trend", "fh", ("pur", "red"),
         dict(ppc="fix_fh_ppc", hold="fix_fh_holdout", perm="fix_fh_permute", plac="fix_fh_placebo", nref="fix_fh_null_refit"))
 density("R14b (26 Nov): urchin station-year totals, plain hurdle, cluster trend", "fb", ("pur", "red"),
-        dict(ppc="fix_fb_ppc", hold="fix_fb_holdout", perm="fix_fb_permute", plac="fix_fb_placebo", nref="fix_fb_null_refit"))
+        dict(ppc="fix_fb_ppc", hold="fix_fb_holdout", perm="fix_fb_permute", plac="fix_fb_placebo+fix_r24_red", nref="fix_fb_null_refit"))   # R24
 density("R15 (26 Nov): purple urchin, R14 with bounded dispersion slope", "fv", ("pur",),
         dict(ppc="fix_fv_ppc", hold="fix_fv_holdout", perm="fix_fv_permute", plac="fix_fv_placebo", nref="fix_fv_null_refit"))
 density("R21 (26 Nov): purple urchin, R15 with fixed starting values", "fw", ("pur",),
@@ -333,7 +333,7 @@ for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim
 for FAMC, PX, br, bs in (("F4 two-part canopy", "tp", "fix_tp_real", "fix_tp_sim"),
                          ("F4 attempt 2: identified two-part canopy", "tp2", "fix_tp2_real", "fix_tp2_sim"),
                          ("F4 attempt 2, longer chains (C2 and C6 only; other checks are in the block above)", "tp2long", "fix_tp2_long", "none"),
-                         ("F5 FINAL ROUND: canopy with cluster trend", "fc", "fix_fc_real", "fix_fc_sim"),
+                         ("F5 FINAL ROUND: canopy with cluster trend", "fc", "fix_fc_real+fix_r24_can", "fix_fc_sim"),
                          ("F5 FINAL ROUND: canopy, longer chains (C2 and C6 only)", "fclong", "fix_fc_long", "none")):
     T = load(br); TS = load(bs)
     for g in ("can", "canp"):

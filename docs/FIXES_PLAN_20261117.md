@@ -1068,3 +1068,4 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - **Canopy (F5) shuffles, C4.** 45 of 80 unusable (40 hit the default depth-10 ceiling; 5 miss R-hat 1.05). Rerun at depth 12.
 - **Red urchin (R14b) reference-only placebo, D7b.** 7 of 20 unusable (R-hat or divergences; 5 pw, 2 rw). Rerun with doubled warmup and draws (6000/12000) at depth 13.
 - Which fits are rerun was fixed from the numerical rule alone, before any rerun result exists. The list is in `tmp/r24/bad.json`.
+- 14:30: R24 submitted: r24-kelp 1334791 (9 fits, %2), r24-can 1334792 (45, %2), r24-red 1334793 (7, %1). Cores 237 before (projected ~257). The report reads the reruns over the originals for kelp D7a, canopy C4 and red D7b.
