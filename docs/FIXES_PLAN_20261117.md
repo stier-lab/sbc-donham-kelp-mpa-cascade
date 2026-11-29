@@ -1115,3 +1115,4 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - Cores 209; no failed tasks; no throttle changes.
 - R23 purple: random-walk main fit total −1.07 [−1.63, −0.50]; mass +0.27 [+0.07, +0.50]; biomass −0.80 [−1.42, −0.21]. M8 held-out PASS (0.92, 0.94).
 - Still running: fq/fr (placebos, leave-one-out), fy-nref (2 left), fm-real and fm-sim tails.
+- 14:50 (Adrian: "use the available cores"): raised fm-real to 18, fm-sim to 20, fq-real and fr-real to 16. Running cores 273 (ceiling kept at ~275). Pending: fm-sim 234, fm-real 21, fq-real 9, fr-real 2, sk-real 101 (attempt 3, superseded, still at 4).
