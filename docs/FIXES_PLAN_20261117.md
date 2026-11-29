@@ -1069,3 +1069,12 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - **Red urchin (R14b) reference-only placebo, D7b.** 7 of 20 unusable (R-hat or divergences; 5 pw, 2 rw). Rerun with doubled warmup and draws (6000/12000) at depth 13.
 - Which fits are rerun was fixed from the numerical rule alone, before any rerun result exists. The list is in `tmp/r24/bad.json`.
 - 14:30: R24 submitted: r24-kelp 1334791 (9 fits, %2), r24-can 1334792 (45, %2), r24-red 1334793 (7, %1). Cores 237 before (projected ~257). The report reads the reruns over the originals for kelp D7a, canopy C4 and red D7b.
+
+### 28 Nov 16:20 PST — regular check: purple urchin counts pass numerics and D1 under both curves
+- Cores 245; no failed tasks. Raised r24-can to 6 and r24-kelp to 3 (projected ~265).
+- **R22 purple, random walk at depth 13:** numerics PASS (R-hat 1.003, ESS 732, 0 divergences, depth rule met). D1 PASS (1 of 9: PISCO q99). E10 −1.09 [−1.66, −0.53].
+  - With the piecewise fit (already passing), the R22 count model passes numerics and D1 under both curves. D9 is bounded on the PISCO 99th-percentile total.
+  - The condition for counting purple's follow-on gates is met.
+- **Purple D7b reference-only placebo:** PASS under the random walk (9 usable, placebo mean +0.05 against observed −1.09).
+- **Purple D7a and D2:** still filling (7 shuffles; 3 of 20 refits).
+- **F5 mass:** kelp M9 leave-one-MPA-out PASS (13 of 13).
