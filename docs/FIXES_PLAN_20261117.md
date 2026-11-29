@@ -1078,3 +1078,23 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - **Purple D7b reference-only placebo:** PASS under the random walk (9 usable, placebo mean +0.05 against observed −1.09).
 - **Purple D7a and D2:** still filling (7 shuffles; 3 of 20 refits).
 - **F5 mass:** kelp M9 leave-one-MPA-out PASS (13 of 13).
+
+### 29 Nov 07:45 PST — check (GRIT unreachable at 19:20 on 28 Nov: Mac off VPN)
+- Cores 189; no failed tasks. The R24 arrays, fy-plac and most of fy-perm have finished. Raised fq-real 14, fr-real 14, fy-nref 12 (projected ~253).
+- **R24 results** (reruns override the unusable originals):
+  - Kelp plants (F5) D7a label permutation, random walk: PASS (18 usable, 0 as large as +0.55; shuffle mean −0.07).
+  - Red urchin (R14b) D7b reference-only placebo: PASS under both curves (placebo means −0.05 and −0.03 against observed −0.59 and −0.35).
+  - Canopy (F5) C4 shuffles, amount when present:
+    - R1a bias PASS under both curves (shuffle means −0.01 and +0.01).
+    - R1b calibration PASS under the random walk (82% of intervals cover zero). FAIL under piecewise: 100% cover zero, above the 97% ceiling, so the piecewise intervals are too wide (conservative).
+    - Randomization p 0.025 and 0.026.
+  - Canopy (F5) C4 shuffles, presence:
+    - R1a bias FAIL under both curves: shuffled labels give a positive presence effect on average (+0.19 rw, +0.16 pw).
+    - R1b PASS under the random walk, FAIL under piecewise (100% cover zero).
+    - Randomization p 0.10 and 0.16. The presence effect is not distinguishable from shuffled labels.
+- **Purple (R22) D7a label permutation, random walk:** PASS (16 usable, 0 as large as −1.09; shuffle mean −0.03).
+- **R23 purple** (R22 counts + pre-trend):
+  - M6 space placebo PASS (biomass placebo mean +0.06, 0 of 10 exclude zero).
+  - M7 size predictive check PASS (1 of 11 outside; no contrast statistic outside).
+  - R8: biomass observed −0.63 against placebos +0.06; 0 of 10 as large.
+- **R23 red:** M8 held-out PASS (0.90, 0.89). Piecewise biomass −0.01 [−0.52, +0.52] (total −0.34, mass +0.33).
