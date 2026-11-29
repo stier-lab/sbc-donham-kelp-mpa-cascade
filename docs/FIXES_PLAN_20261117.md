@@ -1102,3 +1102,11 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 ### 29 Nov 08:00 PST — correction to the 07:45 entry, and canopy presence diagnostic
 - **Correction.** The purple "M6 space placebo PASS (biomass placebo mean +0.06)" and "R8: biomass −0.63 against +0.06" lines in the 07:45 entry belong to attempt 3 (skewnorm_ind, sk), not to R23. R23 purple M6 has 2 of 10 placebos returned and is INCOMPLETE. R23 purple M7 PASS and R23 red M8 PASS are correct as logged.
 - **Canopy presence shuffles, diagnostic (no fit).** Across usable shuffles the mean presence effect is +0.19 (rw) and +0.16 (pw), but the medians are +0.06 and +0.11, with 62% and 73% of shuffles positive. Part of the R1a failure is the right skew of the presence posterior (wide intervals, mean width 1.9 and 1.6). Under piecewise a positive lean remains. Either way the randomization p (0.10, 0.16) does not separate the observed presence effect from shuffles. Presence is recorded as not supported; the amount-when-present shuffles are centred on zero (means −0.01, +0.01; 49% and 51% positive).
+
+### 29 Nov 10:45 PST — regular check
+- Cores 225; no failed tasks. No throttle changes (fq/fr at 14 each).
+- R23 new rows:
+  - Purple piecewise main fit: total −0.85 [−1.46, −0.26]; mass +0.15 [−0.04, +0.37]; biomass −0.70 [−1.32, −0.06].
+  - Red random-walk main fit: total −0.59 [−1.02, −0.16]; mass +0.45 [+0.22, +0.69]; biomass −0.14 [−0.65, +0.34].
+  - Red M7: the contrast rule PASSES (no contrast statistic outside), but 7 of 11 statistics are outside (shape of the KFM, LTER and PISCO size distributions). This counts against the pooled "at most 10%" rule.
+- Still running: fq/fr (placebos, leave-one-out), fy-nref, fm-real and fm-sim tails.
