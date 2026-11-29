@@ -1110,3 +1110,8 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
   - Red random-walk main fit: total −0.59 [−1.02, −0.16]; mass +0.45 [+0.22, +0.69]; biomass −0.14 [−0.65, +0.34].
   - Red M7: the contrast rule PASSES (no contrast statistic outside), but 7 of 11 statistics are outside (shape of the KFM, LTER and PISCO size distributions). This counts against the pooled "at most 10%" rule.
 - Still running: fq/fr (placebos, leave-one-out), fy-nref, fm-real and fm-sim tails.
+
+### 29 Nov 14:45 PST — regular check
+- Cores 209; no failed tasks; no throttle changes.
+- R23 purple: random-walk main fit total −1.07 [−1.63, −0.50]; mass +0.27 [+0.07, +0.50]; biomass −0.80 [−1.42, −0.21]. M8 held-out PASS (0.92, 0.94).
+- Still running: fq/fr (placebos, leave-one-out), fy-nref (2 left), fm-real and fm-sim tails.
