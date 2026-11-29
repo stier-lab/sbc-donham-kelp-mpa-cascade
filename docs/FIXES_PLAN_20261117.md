@@ -1098,3 +1098,7 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
   - M7 size predictive check PASS (1 of 11 outside; no contrast statistic outside).
   - R8: biomass observed −0.63 against placebos +0.06; 0 of 10 as large.
 - **R23 red:** M8 held-out PASS (0.90, 0.89). Piecewise biomass −0.01 [−0.52, +0.52] (total −0.34, mass +0.33).
+
+### 29 Nov 08:00 PST — correction to the 07:45 entry, and canopy presence diagnostic
+- **Correction.** The purple "M6 space placebo PASS (biomass placebo mean +0.06)" and "R8: biomass −0.63 against +0.06" lines in the 07:45 entry belong to attempt 3 (skewnorm_ind, sk), not to R23. R23 purple M6 has 2 of 10 placebos returned and is INCOMPLETE. R23 purple M7 PASS and R23 red M8 PASS are correct as logged.
+- **Canopy presence shuffles, diagnostic (no fit).** Across usable shuffles the mean presence effect is +0.19 (rw) and +0.16 (pw), but the medians are +0.06 and +0.11, with 62% and 73% of shuffles positive. Part of the R1a failure is the right skew of the presence posterior (wide intervals, mean width 1.9 and 1.6). Under piecewise a positive lean remains. Either way the randomization p (0.10, 0.16) does not separate the observed presence effect from shuffles. Presence is recorded as not supported; the amount-when-present shuffles are centred on zero (means −0.01, +0.01; 49% and 51% positive).
