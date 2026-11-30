@@ -1153,6 +1153,6 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 
 ### 30 Nov 10:58 PST — regular check
 - Cores 245 at check; no failed tasks. r25-pur (5 retries) running. fq-real 11 running; fr-real nearly done (1). fm-sim raised to 58 (projected ~273).
+- Attempt 3 (superseded) red M6 PASS (biomass placebo mean −0.12); for record only.
 - F5 mass, M6 space placebo:
-  - Red: PASS (biomass placebo mean −0.12, 0 of 10 exclude zero).
   - Sheephead: PASS (biomass placebo mean +0.34, 1 of 10 exclude zero). R8: biomass observed +0.24 against placebo mean +0.34; 7 of 10 placebos are at least as large. This confirms the sheephead biomass effect is no larger than at reference-only placebo sites.
