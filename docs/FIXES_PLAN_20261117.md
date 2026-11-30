@@ -1150,3 +1150,9 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - A 1-core test job submitted there was assigned QOS grit_normal by default and started on apple. It was cancelled after the check.
 - Default jobs in this partition therefore count against the same 300-core per-user cap. The partition adds reach (idle lab nodes) but not capacity beyond 300.
 - Adrian's association also allows QOS `normal`, which has no per-user limit. Using it would bypass the 300-core cap. That is a GRIT policy question, not taken without GRIT's say-so.
+
+### 30 Nov 10:58 PST — regular check
+- Cores 245 at check; no failed tasks. r25-pur (5 retries) running. fq-real 11 running; fr-real nearly done (1). fm-sim raised to 58 (projected ~273).
+- F5 mass, M6 space placebo:
+  - Red: PASS (biomass placebo mean −0.12, 0 of 10 exclude zero).
+  - Sheephead: PASS (biomass placebo mean +0.34, 1 of 10 exclude zero). R8: biomass observed +0.24 against placebo mean +0.34; 7 of 10 placebos are at least as large. This confirms the sheephead biomass effect is no larger than at reference-only placebo sites.
