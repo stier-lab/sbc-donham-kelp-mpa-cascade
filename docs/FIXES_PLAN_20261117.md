@@ -1144,3 +1144,9 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - Adrian (09:32): the restricted KFM data file may go to CSC Pod scratch as well as GRIT scratch. This replaces the GRIT-only rule. The other rules are unchanged: no CDFW data, no commits or printing of raw records.
 - Pod scoping is in `docs/POD_SCOPING_20261130.md`. Untested Pod job scripts are in `code/joint_model/hpc/pod/`.
 - The Mac's keys are refused at pod-login1 and braid2, so an account is needed. A draft request is in the scoping doc, for Adrian to submit. No data moved.
+
+### 30 Nov 09:50 PST — GRIT preemptable_nodes checked (no work moved)
+- `preemptable_nodes` (21 nodes, 1,436 cores; PreemptMode REQUEUE; 30-day limit) covers the 17 general hpc-* nodes plus four lab-owned nodes. Those four are sequoia (emlab_nodes, 175 cores), striker (vdl_nodes, 95), and apple and pumpkin (pielab_nodes, 14 each). All four were idle at the check.
+- A 1-core test job submitted there was assigned QOS grit_normal by default and started on apple. It was cancelled after the check.
+- Default jobs in this partition therefore count against the same 300-core per-user cap. The partition adds reach (idle lab nodes) but not capacity beyond 300.
+- Adrian's association also allows QOS `normal`, which has no per-user limit. Using it would bypass the 300-core cap. That is a GRIT policy question, not taken without GRIT's say-so.
