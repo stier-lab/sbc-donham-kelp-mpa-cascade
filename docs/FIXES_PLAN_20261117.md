@@ -1156,3 +1156,13 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - Attempt 3 (superseded) red M6 PASS (biomass placebo mean −0.12); for record only.
 - F5 mass, M6 space placebo:
   - Sheephead: PASS (biomass placebo mean +0.34, 1 of 10 exclude zero). R8: biomass observed +0.24 against placebo mean +0.34; 7 of 10 placebos are at least as large. This confirms the sheephead biomass effect is no larger than at reference-only placebo sites.
+
+### 30 Nov 15:05 — scheduled check
+
+- GRIT 222 cores running, no FAILED/TIMEOUT/OOM since 10:50. fm-sim has no pending tasks left (50 running, the tail), so throttle unchanged at 58. Other projects' jobs (cafi-auth, urchin-supply, ln-real) untouched. Pull log has the usual 18 rsync broken-pipe pairs (same 36 lines as at 10:55).
+- **R22 purple rw D2 known-zero coverage: PASS as written** (R22 block and R22 depth-13 block): 17 usable refits (rule 16), zero inside all 17, with the R25 retries overriding. Two R25 retries (tasks 0, 4) still running. D3 lean −0.073 (chain SE 0.015), still ROBUST; adjusted interval [−1.58, −0.45]. Piecewise D2 was already PASS.
+- **F5 final round (fm-sim):** M3 std mass 0.91 and biomass 0.85 of 100 → PASS (rule ≥ 0.84). Other M3/M4 rows still INCOMPLETE at 80–99 of 100; M4 coupled biomass is 0.82 of 80, below its 0.83 rule — at risk.
+- **R23 purple (fq):** M9 9 of 13 runs (largest total shift +0.23), 4 fits still running. M1 per taxon: rw s1 1.007/508/0, pw s1 1.006/499/0, **rw s2 R-hat 3.73, min n_eff 2 → fails M1** (chains in different regions; 0 divergences). M2 pur 0.036. Block-level M1/M2 read INCOMPLETE only because the block lists lobster/sheephead seeds it does not fit (report artifact, not a missing run).
+- **R23 red (fr):** finished. M9 PASS (13 of 13; largest total shift +0.16). M1 per taxon all ≤ 1.05 (1.011, 1.014, 1.032; 0 divergences) → passes. M2 red 0.007. Pooled M7 unchanged (7 of 11 outside).
+- F3 attempt 3 (superseded) kelp M6: FAIL, 2/10 exclude zero — recorded only.
+- Not done yet: fq-real (4), r25-pur (2), fm-real (18), fm-sim (50). No new fits submitted. Purple rw s2 M1 miss is a candidate for the longer-chain option (option 1); not run without Adrian's go-ahead.
