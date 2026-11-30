@@ -1116,3 +1116,25 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - R23 purple: random-walk main fit total −1.07 [−1.63, −0.50]; mass +0.27 [+0.07, +0.50]; biomass −0.80 [−1.42, −0.21]. M8 held-out PASS (0.92, 0.94).
 - Still running: fq/fr (placebos, leave-one-out), fy-nref (2 left), fm-real and fm-sim tails.
 - 14:50 (Adrian: "use the available cores"): raised fm-real to 18, fm-sim to 20, fq-real and fr-real to 16. Running cores 273 (ceiling kept at ~275). Pending: fm-sim 234, fm-real 21, fq-real 9, fr-real 2, sk-real 101 (attempt 3, superseded, still at 4).
+
+### 30 Nov 07:00 PST — check (GRIT unreachable at 18:45 on 29 Nov: Mac off VPN)
+- Cores 205; no failed tasks. fy-nref is complete; fr-real has 5 running and fq-real 14. fm-sim raised to 52 tasks (2 cores each; projected ~269).
+- **Purple (R22) D2 known-zero coverage:**
+  - Piecewise: PASS (17 usable, zero inside 17).
+  - Random walk: FAIL as written. 20 refits returned and 15 are usable, each with zero inside; the rule needs 16 usable.
+  - The 5 unusable refits: four have the dispersion slope unconverged (R-hat 4.9–11.4) and one hit the depth-13 ceiling on 2.5% of transitions.
+  - So the pooled-slope model can still stall on simulated data in about one refit in five. That is a sampler fragility of this count family, even though the main fits converge.
+- **R23 M6 space placebo:** PASS for purple (biomass placebo mean +0.16, 0 of 10 exclude zero) and red (−0.01, 0 of 10).
+- **F5 mass, sheephead fits returned:**
+  - Effects: total +0.14 [−0.07, +0.38], mass +0.10 [−0.08, +0.28], biomass +0.24 [−0.05, +0.54] rw; biomass +0.15 [−0.08, +0.39] pw.
+  - M8 PASS. The M7 contrast rule PASSES, but 9 of 11 shape statistics are outside.
+- **F5 mass, pooled gates:**
+  - M2 seeds agree: PASS for all five taxa.
+  - M1 strict convergence: FAIL (sheephead and purple fits are above R-hat 1.01 or below ESS 400).
+  - M7 pooled: FAIL (21 of 49 statistics outside; rule 10%; one contrast outside, lobster's).
+
+**R25 declared before any fit: one sampler-only retry of the 5 unusable purple known-zero refits.**
+- Same simulated data sets (same source and index) and same model and environment. Changes: sampler seed 2, warmup 6000, 6000 draws, depth 13.
+- One retry only. The reruns override the unusable originals.
+- D2 is then read as written. If fewer than 16 are usable, purple random-walk D2 stays failed.
+- The refits to rerun were fixed by the numerical rule alone.
