@@ -1139,3 +1139,8 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - D2 is then read as written. If fewer than 16 are usable, purple random-walk D2 stays failed.
 - The refits to rerun were fixed by the numerical rule alone.
 - 07:05: R25 submitted (r25-pur 1336256, 5 fits); fm-sim throttle set to 44 to keep the total near 273.
+
+### 30 Nov 09:40 PST — data rule changed; Pod scoped
+- Adrian (09:32): the restricted KFM data file may go to CSC Pod scratch as well as GRIT scratch. This replaces the GRIT-only rule. The other rules are unchanged: no CDFW data, no commits or printing of raw records.
+- Pod scoping is in `docs/POD_SCOPING_20261130.md`. Untested Pod job scripts are in `code/joint_model/hpc/pod/`.
+- The Mac's keys are refused at pod-login1 and braid2, so an account is needed. A draft request is in the scoping doc, for Adrian to submit. No data moved.
