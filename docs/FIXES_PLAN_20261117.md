@@ -1138,3 +1138,4 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - One retry only. The reruns override the unusable originals.
 - D2 is then read as written. If fewer than 16 are usable, purple random-walk D2 stays failed.
 - The refits to rerun were fixed by the numerical rule alone.
+- 07:05: R25 submitted (r25-pur 1336256, 5 fits); fm-sim throttle set to 44 to keep the total near 273.
