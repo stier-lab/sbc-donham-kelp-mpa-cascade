@@ -1176,3 +1176,15 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - **R23 purple (fq):** M9 PASS (13 of 13; largest total shift +0.23). M1 per taxon unchanged: rw s2 R-hat 3.73 fails; rw s1, pw s1 converge.
 - F3 attempt 3 (superseded): lobster M9 PASS, purple M9 1 of 13 — recorded only.
 - No new fits submitted. Candidate single retries, not run: purple R23 rw seed 2 with longer chains; purple piecewise D7a/D7b at tree depth 13 (as R16/R25).
+
+### 2 Dec 10:20 — R26 and R27 declared before any fit (Adrian: "yes do all")
+
+Diagnosis from the returned files only (numerical fields, not effects):
+- R23 purple rw seed 2 (fq_mm_pur_rw_s2): R-hat 3.73, min n_eff 2, 0 divergences; chains in different regions.
+- R22 purple piecewise shuffles/placebos (already at depth 13): unusable ones are s5, s7, s8, s11, s12, s13, s17 (permute) and s7, s8, s9 (placebo). Causes: one chain at the tree-depth ceiling (s8, s17: 100%, R-hat ≈ 10 on count_phi_slope), partial ceiling fractions (s5 3%, s7 17%, s11 41%, s12 2%, s13 23%), and placebos s7–s9 with R-hat ≈ 3.65 on count_phi_slope (chains in different regions). Same failure type R25 fixed for the known-zero refits.
+
+**R26:** one sampler-only retry of fq_mm_pur_rw_s2. Same data, model, environment (MPA_PHI_SLOPE_POOL=1, MPA_INIT_PHI=0.5,0.4) and arguments; changes: sampler seed 3, warmup 6000, 6000 draws, depth 13. Output keeps the name fq_mm_pur_rw_s2 (it is the second-seed slot for M1/M2) and overrides the original in the R23 purple block. One retry only; M1/M2 then read as written.
+
+**R27:** one sampler-only retry of the 10 unusable piecewise runs listed above. Same shuffle/placebo seeds, data, model and environment; changes: sampler seed 2, warmup 6000, 6000 draws, depth 13 (unchanged). Reruns override the originals in both R22 blocks. One retry only; D7a needs 16 usable, D7b 8, read as written.
+
+The runs to retry were chosen by the numerical rule alone. Also: cancel the superseded F3 attempt-3 real fits (sk-real 1323288), per Adrian.
