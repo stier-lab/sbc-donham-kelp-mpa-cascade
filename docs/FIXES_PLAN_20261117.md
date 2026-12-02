@@ -1188,3 +1188,4 @@ Diagnosis from the returned files only (numerical fields, not effects):
 **R27:** one sampler-only retry of the 10 unusable piecewise runs listed above. Same shuffle/placebo seeds, data, model and environment; changes: sampler seed 2, warmup 6000, 6000 draws, depth 13 (unchanged). Reruns override the originals in both R22 blocks. One retry only; D7a needs 16 usable, D7b 8, read as written.
 
 The runs to retry were chosen by the numerical rule alone. Also: cancel the superseded F3 attempt-3 real fits (sk-real 1323288), per Adrian.
+- 10:35: R26 submitted (r26-pur 1338766, 1 fit), R27 submitted (r27-pur 1338767, 10 fits); sk-real 1323288 cancelled. Report and pull script point the R22 blocks' D7a/D7b at fix_r27_pur and the R23 purple block at fix_r26_pur (later overrides earlier).

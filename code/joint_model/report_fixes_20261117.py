@@ -179,9 +179,9 @@ density("R15 (26 Nov): purple urchin, R14 with bounded dispersion slope", "fv", 
 density("R21 (26 Nov): purple urchin, R15 with fixed starting values", "fw", ("pur",),
         dict(ppc="fix_fw_ppc", hold="fix_fw_holdout", perm="fix_fw_permute", plac="fix_fw_placebo", nref="fix_fw_null_refit"))
 density("R22 (27 Nov): purple urchin, partially pooled dispersion slopes", "fy", ("pur",),
-        dict(ppc="fix_fy_ppc", hold="fix_fy_holdout", perm="fix_fy_permute", plac="fix_fy_placebo", nref="fix_fy_null_refit+fix_r25_pur"))
+        dict(ppc="fix_fy_ppc", hold="fix_fy_holdout", perm="fix_fy_permute+fix_r27_pur", plac="fix_fy_placebo+fix_r27_pur", nref="fix_fy_null_refit+fix_r25_pur"))
 density("R22 random walk at tree depth 13 (28 Nov; sampler setting only, as R16)", "fy", ("pur",),
-        dict(ppc="fix_fy_ppc_d13", hold="none", perm="fix_fy_permute", plac="fix_fy_placebo", nref="fix_fy_null_refit+fix_r25_pur"))
+        dict(ppc="fix_fy_ppc_d13", hold="none", perm="fix_fy_permute+fix_r27_pur", plac="fix_fy_placebo+fix_r27_pur", nref="fix_fy_null_refit+fix_r25_pur"))
 density("R16 (26 Nov): kelp plants, F5 piecewise fit at tree depth 13", "fg", ("kelp",),
         dict(ppc="fix_fg_ppc", hold="none", perm="none", plac="none", nref="none"))
 oh_ppc = load("fix_oh_ppc")
@@ -219,7 +219,7 @@ for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim
                            ("F3 attempt 2 as run (lobster, urchins, kelp + sheephead without Webster's Arch)", "tr", ("fix_tr_real", "fix_sw_real"), ("fix_tr_sim", "fix_sw_sim")),
                            ("F3 attempt 3: skewnorm_ind (23 Nov R6, approved exception)", "sk", "fix_sk_real", "fix_sk_sim"),
                            ("F5 FINAL ROUND: mass, skewnorm_ind + cluster trends (24 Nov R10-R13)", "fm", "fix_fm_real", "fix_fm_sim"),
-                           ("R23 (28 Nov): purple urchin mass gates on the R22 count model with pre-trend", "fq", "fix_fq_real", "none"),
+                           ("R23 (28 Nov): purple urchin mass gates on the R22 count model with pre-trend", "fq", "fix_fq_real+fix_r26_pur", "none"),
                            ("R23 (28 Nov): red urchin mass gates on the R14b count model with pre-trend", "fr", "fix_fr_real", "none")):
     F = merged(*B3R) if isinstance(B3R, tuple) else load(B3R); S = merged(*B3S) if isinstance(B3S, tuple) else load(B3S)
     if P3 in ("sk", "fm") or isinstance(B3R, tuple):

@@ -34,4 +34,5 @@ pull mpa-fix11-20261126 fix_fy_ppc_d13   # R22 rw at depth 13
 for b in fix_fq_real fix_fr_real; do pull mpa-fix11-20261126 $b; done   # R23 28 Nov
 pull mpa-fix9-20261124 fix_r24_kelp; pull mpa-fix9-20261124 fix_r24_can; pull mpa-fix10-20261125 fix_r24_red   # R24 28 Nov
 pull mpa-fix11-20261126 fix_r25_pur   # R25 30 Nov
+pull mpa-fix11-20261126 fix_r26_pur; pull mpa-fix11-20261126 fix_r27_pur   # R26/R27 2 Dec
 python3 code/joint_model/report_fixes_20261117.py
