@@ -1166,3 +1166,13 @@ Three gates are INCOMPLETE only because some of their shuffle or placebo fits fa
 - **R23 red (fr):** finished. M9 PASS (13 of 13; largest total shift +0.16). M1 per taxon all ≤ 1.05 (1.011, 1.014, 1.032; 0 divergences) → passes. M2 red 0.007. Pooled M7 unchanged (7 of 11 outside).
 - F3 attempt 3 (superseded) kelp M6: FAIL, 2/10 exclude zero — recorded only.
 - Not done yet: fq-real (4), r25-pur (2), fm-real (18), fm-sim (50). No new fits submitted. Purple rw s2 M1 miss is a candidate for the longer-chain option (option 1); not run without Adrian's go-ahead.
+
+### 2 Dec 09:15 — check (session was paused 30 Nov 15:05 → 2 Dec 09:00)
+
+- GRIT: all fix7–11 jobs finished (fm-real, fm-sim, fq-real, fr-real, r25-pur). No FAILED/TIMEOUT/OOM since 30 Nov 15:00. Only the superseded sk-real (attempt 3) is still running (4, 1 array pending). Pull log: the usual 36 rsync broken-pipe lines.
+- **R25 final (R22 and R22 depth-13 blocks):** purple rw D2 19 usable, zero inside 18 → PASS as written. D3 lean −0.008 (chain SE 0.033), ROBUST; adjusted interval about [−1.65, −0.51].
+- **R22 purple piecewise D7a/D7b: short as written.** All 20 shuffles and 10 placebos completed; 13 usable shuffles (rule 16) and 7 usable placebos (rule 8). Recorded as not met (INCOMPLETE with no runs left). Random-walk D7a/D7b pass.
+- **F5 final round (mass), simulations complete (100 each):** M3 std, null, trend: all PASS. M4 bimodal and coupled: PASS. **M4 visit-noise biomass coverage 0.83 of 100 → FAIL (rule ≥ 0.84)**; visit-noise mass PASS. Sheephead M9 PASS (17 of 17). Standing F5 FAILs unchanged: M1 (red pw R-hat 1.092), lobster M6 and M7, purple M5 (attempt-3 pairing as before), pooled M7.
+- **R23 purple (fq):** M9 PASS (13 of 13; largest total shift +0.23). M1 per taxon unchanged: rw s2 R-hat 3.73 fails; rw s1, pw s1 converge.
+- F3 attempt 3 (superseded): lobster M9 PASS, purple M9 1 of 13 — recorded only.
+- No new fits submitted. Candidate single retries, not run: purple R23 rw seed 2 with longer chains; purple piecewise D7a/D7b at tree depth 13 (as R16/R25).
