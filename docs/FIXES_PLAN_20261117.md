@@ -1197,3 +1197,12 @@ The runs to retry were chosen by the numerical rule alone. Also: cancel the supe
 - **R22 purple piecewise D7b: PASS as written** — 10 usable placebos (rule 8), mean +0.037 against observed −0.855.
 - Only the R22 block's rows changed (diff attributed by line). Pull log: the usual 36 rsync broken-pipe lines.
 - R26 (r26-pur 1338766) still running at 19 h; R23 purple M1/M2 unchanged until it returns.
+
+### 3 Dec 06:10 — correction, and R28 declared before any fit (Adrian: "Run what's next")
+
+**Correction to the 30 Nov 15:05 entry.** I wrote that the R23 red fits "pass M1". M1 uses the strict rule (R-hat < 1.01, n_eff > 400, 0 divergences), not the 1.05 numerical rule. Under the strict rule all three R23 red fits fail M1 (1.011/166, 1.014/292, 1.032/134; worst parameter inv_sqrt_phi). Per-fit strict M1, read from the returned files: lobster 3/3 and kelp 3/3 pass (kelp pw 1.0098); sheephead 0/3 (1.017/317, 1.011/410, 1.010/457); R23 purple 2/3 (seed 2 is R26); R23 red 0/3.
+
+**R28: one sampler-only retry of the strict-M1 misses for sheephead (F5) and red urchin (R23).** Same data, model, arguments and seeds; only longer chains:
+- sheephead fm_mx_shp_{rw_s1, rw_s2, pw_s1}: warmup 6000→12000, samples 12000→24000, thin 4→8 (same kept draws per chain, twice the run).
+- red fr_mm_red_{rw_s1, rw_s2, pw_s1}: warmup 3000→6000, samples 6000→12000, thin 2→4, depth 12→13.
+- Outputs keep their names and override the originals (F5 block: fix_fm_real+fix_r28_shp; R23 red block: fix_fr_real+fix_r28_red). One retry only; M1/M2 then read as written. Chosen by the convergence numbers alone.
