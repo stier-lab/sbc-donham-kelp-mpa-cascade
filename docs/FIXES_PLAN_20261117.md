@@ -1206,3 +1206,4 @@ The runs to retry were chosen by the numerical rule alone. Also: cancel the supe
 - sheephead fm_mx_shp_{rw_s1, rw_s2, pw_s1}: warmup 6000→12000, samples 12000→24000, thin 4→8 (same kept draws per chain, twice the run).
 - red fr_mm_red_{rw_s1, rw_s2, pw_s1}: warmup 3000→6000, samples 6000→12000, thin 2→4, depth 12→13.
 - Outputs keep their names and override the originals (F5 block: fix_fm_real+fix_r28_shp; R23 red block: fix_fr_real+fix_r28_red). One retry only; M1/M2 then read as written. Chosen by the convergence numbers alone.
+- 06:15: R28 submitted (r28-shp 1339563, r28-red 1339564; 3 fits each, 8-day limit). Report reads fix_fm_real+fix_r28_shp and fix_fr_real+fix_r28_red. Draft scorecard and claims map written to docs/JOINT_MODEL_SCORECARD_20261203.md (R26/R28 rows marked pending); pointer added to the readiness doc.

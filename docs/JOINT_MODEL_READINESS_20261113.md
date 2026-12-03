@@ -1,5 +1,7 @@
 # Joint-model readiness workplan
 
+> **3 Dec 2026:** current gate scorecard and claims map: `docs/JOINT_MODEL_SCORECARD_20261203.md` (draft; R26/R28 pending).
+
 Status: 15 November 2026, after retrieval of the known-zero siting batches. Review branch only. The manuscript still uses the frozen R pipeline. Keep all researcher and ecological exclusions, the current survey rules, and both recovery-curve priors. Do not choose a cohort, likelihood, or model from the direction or precision of its effect.
 
 Adrian's 15 November priority is to clear the [single-species response models](SINGLE_SPECIES_READINESS_20261115.md) before returning to the five-taxon links. The isolated lobster, sheephead and diver-kelp density-only count-prediction batch is GRIT job `1243140` (six four-chain fits, both curve priors); three short software smokes, job `1243130`, completed and matched all 27 source count summaries after the PISCO sheephead zone aliases were normalized in the source audit. Smoke chains are not inferential. The new batch does not change the paper or close the causal and biomass gates.
