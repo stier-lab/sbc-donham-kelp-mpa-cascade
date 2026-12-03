@@ -1189,3 +1189,11 @@ Diagnosis from the returned files only (numerical fields, not effects):
 
 The runs to retry were chosen by the numerical rule alone. Also: cancel the superseded F3 attempt-3 real fits (sk-real 1323288), per Adrian.
 - 10:35: R26 submitted (r26-pur 1338766, 1 fit), R27 submitted (r27-pur 1338767, 10 fits); sk-real 1323288 cancelled. Report and pull script point the R22 blocks' D7a/D7b at fix_r27_pur and the R23 purple block at fix_r26_pur (later overrides earlier).
+
+### 3 Dec 05:25 — R27 result; R26 still running
+
+- R27 (r27-pur 1338767): all 10 retries COMPLETED; pooled dispersion slopes confirmed in every output (count_phi_slope_mu present). 8 of 10 usable; permute s11 and s17 again have one chain at the tree-depth ceiling (R-hat ≈ 10 on count_phi_slope).
+- **R22 purple piecewise D7a: PASS as written** — 18 usable shuffles (rule 16), mean +0.028 (SD 0.225), 0 at least as large as the observed −0.855.
+- **R22 purple piecewise D7b: PASS as written** — 10 usable placebos (rule 8), mean +0.037 against observed −0.855.
+- Only the R22 block's rows changed (diff attributed by line). Pull log: the usual 36 rsync broken-pipe lines.
+- R26 (r26-pur 1338766) still running at 19 h; R23 purple M1/M2 unchanged until it returns.
