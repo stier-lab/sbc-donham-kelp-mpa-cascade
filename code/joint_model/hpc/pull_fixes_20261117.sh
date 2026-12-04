@@ -36,4 +36,5 @@ pull mpa-fix9-20261124 fix_r24_kelp; pull mpa-fix9-20261124 fix_r24_can; pull mp
 pull mpa-fix11-20261126 fix_r25_pur   # R25 30 Nov
 pull mpa-fix11-20261126 fix_r26_pur; pull mpa-fix11-20261126 fix_r27_pur   # R26/R27 2 Dec
 pull mpa-fix9-20261124 fix_r28_shp; pull mpa-fix11-20261126 fix_r28_red   # R28 3 Dec
+pull mpa-fix11-20261126 fix_fx_real; pull mpa-fix11-20261126 fix_fxp_perm   # R29 4 Dec
 python3 code/joint_model/report_fixes_20261117.py

@@ -220,7 +220,8 @@ for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim
                            ("F3 attempt 3: skewnorm_ind (23 Nov R6, approved exception)", "sk", "fix_sk_real", "fix_sk_sim"),
                            ("F5 FINAL ROUND: mass, skewnorm_ind + cluster trends (24 Nov R10-R13)", "fm", "fix_fm_real+fix_r28_shp", "fix_fm_sim"),
                            ("R23 (28 Nov): purple urchin mass gates on the R22 count model with pre-trend", "fq", "fix_fq_real+fix_r26_pur", "none"),
-                           ("R23 (28 Nov): red urchin mass gates on the R14b count model with pre-trend", "fr", "fix_fr_real+fix_r28_red", "none")):
+                           ("R23 (28 Nov): red urchin mass gates on the R14b count model with pre-trend", "fr", "fix_fr_real+fix_r28_red", "none"),
+                           ("R29 (4 Dec): lobster mass gates with pre-trend, matching the cleared count model", "fx", "fix_fx_real", "none")):
     F = merged(*B3R) if isinstance(B3R, tuple) else load(B3R); S = merged(*B3S) if isinstance(B3S, tuple) else load(B3S)
     if P3 in ("sk", "fm") or isinstance(B3R, tuple):
         add(FAM3, "all", "", "R9 sizes used", "REPORTED", "only animals measured at the station itself; no borrowed or calibrated sizes (data_mass.py)")
@@ -396,6 +397,19 @@ for c in ("rw", "pw"):
         v = np.array([x[f"lob:{q}"]["mean"] for x in sh]); o = obs[f"lob:{q}"]["mean"]
         at = int((v >= o).sum()) if o > 0 else int((v <= o).sum())
         add(FAMX, "lob", c, f"R17 label permutation, {q.split('_')[1]}", "PASS" if at <= 1 else "FAIL",
+            f"{len(sh)} usable, mean {v.mean():+.3f} (SD {v.std(ddof=1):.3f}), {at} at least as large as {o:+.3f}")
+# R29 (4 Dec): the same shuffles with the pre-trend term, against the R29 main fits
+_FX = load("fix_fx_real"); _PX = load("fix_fxp_perm")
+for c in ("rw", "pw"):
+    obs = _FX.get(f"fx_mm_lob_{c}_s1")
+    sh = [x for k, x in _PX.items() if k.startswith(f"fxp_perm_lob_{c}_p")
+          and x["worst_rhat"] <= 1.05 and x["divergences"] <= .01 * x["chains"] * x["samples"] / x.get("thin", 1)]
+    for q in ("E10_mass", "E10_biomass"):
+        if obs is None or len(sh) < 16:
+            add(FAMX, "lob", c, f"R29 label permutation with pre-trend, {q.split('_')[1]}", "INCOMPLETE", f"{len(sh)} usable shuffles"); continue
+        v = np.array([x[f"lob:{q}"]["mean"] for x in sh]); o = obs[f"lob:{q}"]["mean"]
+        at = int((v >= o).sum()) if o > 0 else int((v <= o).sum())
+        add(FAMX, "lob", c, f"R29 label permutation with pre-trend, {q.split('_')[1]}", "PASS" if at <= 1 else "FAIL",
             f"{len(sh)} usable, mean {v.mean():+.3f} (SD {v.std(ddof=1):.3f}), {at} at least as large as {o:+.3f}")
 _FS = load("fix_fs_real")
 for c in ("rw", "pw"):
