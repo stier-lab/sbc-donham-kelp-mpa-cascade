@@ -1220,3 +1220,17 @@ The runs to retry were chosen by the numerical rule alone. Also: cancel the supe
 - **Urchin M3/M4 on the cleared count models cannot be run as a straight resubmission.** The simulator only generates urchin counts as negative binomial (`simulate --sim-count-obs hurdle` is restricted to kelp, and its kelp generator is documented as failing the program-level source check). Running M3/M4 under the R22/R14b hurdle families needs a new urchin hurdle generator, validated against the program-level summaries before use. That is new code plus about 240 fits. Not started; needs Adrian's go-ahead. Fitting the hurdle models to NB-simulated counts would test a misspecified count layer and is not proposed.
 - Standing gate failures (M4 visit-noise biomass, pooled M7, lobster M6/M7, sheephead D7b/D3, canopy presence C4) are past their declared last retry. Further changes would loosen gates or change the model after seeing results, so they stay as failures that narrow the claims.
 - Remaining open items are decisions (joint model's role in the paper, 90% vs 95% reporting, reference sites, the Webster's Arch integrated rebuild), permissions (NPS/KFM) and R28 (running).
+
+### 4 Dec 09:10 — lobster biomass: diagnosis from files on disk (no new fits; nothing declared)
+
+Adrian (08:52) asked what is going on with lobster biomass and how to address it. Read from returned files only.
+
+1. **The lobster mass/biomass fits lack the pre-trend term that the cleared lobster count model has.** fd (count gates) run with `--pretrend`; fm (mass gates: main fits, M6 placebos, M7, M8, M9, R17) run without it. R23 fixed exactly this for the urchins; lobster was not included.
+   - Main fit total (density) effect: +1.11 [+0.64, +1.55] without pre-trend (fm) vs +0.88 [+0.36, +1.43] with it (fd). Biomass +1.42 is total + mass (+0.31) from the no-pre-trend model. With the pre-trend, biomass would be near +1.2 (expectation, not a result).
+   - Fitted pre-trend in fd: mean +0.34 per decade, 90% interval [−0.16, +0.83]; uncertain.
+2. **M6 space placebo, same ten relabellings in both families (identical stations per seed):** mean placebo total +0.28 without pre-trend (10 of 10 positive) vs +0.16 with it (9 of 10 positive). Placebo mass effect is −0.05 (mixed signs). So the M6 biomass lean (+0.24) is a density lean, not a size lean, and about 40% of it is the missing pre-trend.
+   - Design limits unchanged: 34 distinct stations; Escondido W and Nicholas Canyon W are in all ten relabellings; no single interval excludes zero.
+3. **M7 after-minus-before size contrast:** unchanged diagnosis (28 Nov): the before side is 112 animals, all PISCO, 0.9% of sizes. No more before-period lobster sizes exist in the permitted sources (KFM has none). Miss is conservative.
+4. LTER q95 miss: the fitted skew for LTER and PISCO is negative (−1.3, −1.6), so the upper tail of sizes is under-predicted. Minor.
+
+Options put to Adrian (none run): (A) rerun the lobster mass family with `--pretrend`, as R23 did for urchins (about 70 fits); (B) report the placebo-adjusted biomass beside the raw one; (C) state lobster size as a post-protection difference, not a before–after change; (D) add a legal-size-share response.
