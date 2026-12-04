@@ -110,6 +110,6 @@ Each line gives what the gates allow us to say, under both curve priors. "Both" 
 
 ## Open items
 1. **R26 returned 4 Dec: PASS** (purple R23 M1 now 3/3; M2 0.002). **R28** (sheephead and red mass, longer chains; submitted 3 Dec 05:45). Each is the last retry for its gate. If a gate still fails, it stays failed.
-2. **Not run:** urchin M3/M4 simulations on the cleared count models (about 240 fits). The current M3/M4 passes rest on F5's urchin count models.
+2. **Not run:** urchin M3/M4 simulations on the cleared count models. This needs a new, validated urchin hurdle count simulator (the existing hurdle simulator is kelp-only) plus about 240 fits. The current M3/M4 passes rest on F5's negative-binomial urchin count models.
 3. **Standing failures that narrow the claims:** M4 visit-noise biomass (one simulation short of the rule); M7 pooled; lobster M6/M7; sheephead D7b/D3; canopy presence C4.
 4. **Before any paper use:** Adrian reviews this map. Then rerun the pathway and resilience modules, regenerate the paper figures and tables, and run the concordance gate (module 24). This follows the CLAUDE.md holds.
