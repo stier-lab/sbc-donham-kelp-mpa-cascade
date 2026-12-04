@@ -1207,3 +1207,9 @@ The runs to retry were chosen by the numerical rule alone. Also: cancel the supe
 - red fr_mm_red_{rw_s1, rw_s2, pw_s1}: warmup 3000→6000, samples 6000→12000, thin 2→4, depth 12→13.
 - Outputs keep their names and override the originals (F5 block: fix_fm_real+fix_r28_shp; R23 red block: fix_fr_real+fix_r28_red). One retry only; M1/M2 then read as written. Chosen by the convergence numbers alone.
 - 06:15: R28 submitted (r28-shp 1339563, r28-red 1339564; 3 fits each, 8-day limit). Report reads fix_fm_real+fix_r28_shp and fix_fr_real+fix_r28_red. Draft scorecard and claims map written to docs/JOINT_MODEL_SCORECARD_20261203.md (R26/R28 rows marked pending); pointer added to the readiness doc.
+
+### 4 Dec 06:45 — R26 result; interval-level correction
+
+- R26 (r26-pur 1338766) COMPLETED (28.6 h). fq_mm_pur_rw_s2: R-hat 1.009, n_eff 663, 0 divergences, no tree-depth ceiling; pooled dispersion slopes in effect. **R23 purple M1 strict: 3 of 3 pass; M2 0.002.** Effects agree with seed 1 (biomass −0.80). Only the R23 purple block's M1/M2 rows changed. Pull log: the usual 36 rsync lines.
+- R28 (sheephead, red) still running (about 24 h), no failures.
+- **Correction:** the effect intervals in the report and in the 3 Dec scorecard are 90% (5th–95th percentiles), as the plans declare. My chat summaries and the 3 Dec figure called them 95%. The scorecard now labels them 90% and adds 95% intervals from each fit's intervals95. At 95%: kelp plant density crosses zero under both priors; purple biomass pw crosses (+0.08). Gate verdicts are unchanged (they use 90% by declaration).

@@ -1,17 +1,45 @@
 # Joint model: gate scorecard and claims map (draft, 3 Dec 2026)
 
-Status: **draft**. Three retries are still running: R26 (purple urchin mass, seed 2) and R28 (strict convergence for sheephead and red urchin mass). The rows they affect are marked *pending*. This is a review only; nothing is adopted into the paper. The frozen pipeline (`code/R/`), the paper and its figures are unchanged.
+Status: **draft**. R26 (purple urchin mass, seed 2) has returned and converges (4 Dec). R28 (strict convergence for sheephead and red urchin mass) is still running; the rows it affects are marked *pending*. This is a review only; nothing is adopted into the paper. The frozen pipeline (`code/R/`), the paper and its figures are unchanged.
 
 Sources: `outputs/joint_model_20261109/REPORT_fixes_20261117.md` (pulled 3 Dec 05:20 PST) and `docs/FIXES_PLAN_20261117.md` (rules, every retry, all corrections). The rules are as declared before each fit. A gate that failed stays failed and narrows the claim. Results are reported for both curve priors: random walk (rw) and piecewise (pw).
 
-Effects are log ratios, protected relative to reference, about 10 years after protection (E10), with 95% intervals. "Total" is density × mass; for kelp it is plants.
+Effects are log ratios, protected relative to reference, about 10 years after protection (E10). **Intervals in the tables below are 90% intervals (5th–95th percentiles), the level declared in the validation plans and used by every gate.** An earlier version of this draft and my chat summaries called them 95% intervals; that was wrong (corrected 4 Dec). 95% intervals are given in the next section. "Total" is density × mass; for kelp it is plants.
+
+## 90% versus 95% intervals (added 4 Dec)
+
+The gates use 90% intervals, as declared. The paper will likely report 95% intervals. Which level to report is your call. It should be made on convention, not on these results. At 95%, the effects split as below ("Pdir" is the posterior probability that the effect has the sign of its mean).
+
+| Effect | rw: mean, 90%, 95% (Pdir) | pw: mean, 90%, 95% (Pdir) |
+|---|---|---|
+| Lobster density | +0.88 [+0.36, +1.43] [+0.25, +1.55] (0.997) | +0.82 [+0.25, +1.35] [+0.16, +1.50] (0.995) |
+| Sheephead density | +0.30 [+0.01, +0.58] [−0.03, +0.67] (0.964) | +0.21 [−0.05, +0.47] [−0.06, +0.56] (0.913) |
+| Kelp plant density | +0.55 [+0.09, +1.01] [−0.01, +1.10] (0.974) | +0.39 [−0.06, +0.85] [−0.13, +0.95] (0.925) |
+| Purple urchin density | −1.09 [−1.65, −0.52] [−1.76, −0.39] (0.998) | −0.86 [−1.47, −0.25] [−1.57, −0.11] (0.987) |
+| Red urchin density | −0.59 [−1.04, −0.17] [−1.10, −0.05] (0.985) | −0.34 [−0.75, +0.09] [−0.86, +0.15] (0.906) |
+| Canopy amount when present | +0.69 [+0.36, +1.05] [+0.28, +1.11] | +0.59 [+0.21, +0.98] [+0.11, +1.04] |
+| Canopy presence | +1.05 [+0.02, +2.10] [−0.16, +2.39] | +0.55 [−0.25, +1.57] [−0.33, +1.93] |
+| Lobster mass | +0.31 [+0.12, +0.50] [+0.08, +0.55] (0.995) | +0.26 [−0.00, +0.46] [−0.01, +0.53] (0.969) |
+| Lobster biomass | +1.42 [+0.93, +1.93] [+0.84, +2.03] (1.000) | +1.35 [+0.83, +1.85] [+0.73, +1.96] (1.000) |
+| Sheephead mass | +0.10 [−0.08, +0.28] [−0.12, +0.33] (0.812) | +0.05 [−0.07, +0.20] [−0.09, +0.26] (0.721) |
+| Sheephead biomass | +0.24 [−0.05, +0.54] [−0.11, +0.60] (0.915) | +0.15 [−0.08, +0.39] [−0.11, +0.47] (0.856) |
+| Kelp plant mass | +0.09 [−0.13, +0.29] [−0.16, +0.34] (0.758) | +0.03 [−0.17, +0.21] [−0.20, +0.26] (0.608) |
+| Kelp plant biomass | +0.64 [+0.14, +1.14] [+0.03, +1.23] (0.979) | +0.42 [−0.09, +0.91] [−0.16, +1.03] (0.922) |
+| Purple urchin mass | +0.27 [+0.07, +0.50] [+0.01, +0.53] (0.978) | +0.15 [−0.04, +0.37] [−0.05, +0.45] (0.881) |
+| Purple urchin biomass | −0.80 [−1.42, −0.21] [−1.51, −0.06] (0.984) | −0.70 [−1.32, −0.06] [−1.44, +0.08] (0.963) |
+| Red urchin mass | +0.45 [+0.22, +0.69] [+0.17, +0.74] (0.999) | +0.33 [−0.00, +0.59] [−0.01, +0.68] (0.966) |
+| Red urchin biomass | −0.14 [−0.65, +0.34] [−0.72, +0.47] (0.679) | −0.01 [−0.52, +0.52] [−0.63, +0.61] (0.510) |
+
+Sources: density from the main ppc fits (fd_ppc lobster/sheephead/kelp rw; fg_ppc kelp pw; fy_ppc purple; fb_ppc red), mass/biomass from seed-1 main fits (fm, fq, fr), canopy from fclong. The purple rw depth-13 and R26 seed-2 fits agree to within 0.01.
+
+**What changes at 95%:** kelp plant density no longer excludes zero under either prior. Purple urchin biomass, red urchin density and kelp plant biomass exclude zero under the random walk only. Purple urchin mass is borderline (+0.01). Sheephead density and canopy presence cross zero under both priors. These two already failed their checks. Unchanged at 95% under both priors: lobster density and biomass, purple urchin density, canopy amount.
 
 ## Which model each line uses
 
 | Layer | Lobster | Sheephead | Kelp plants | Purple urchin | Red urchin | Canopy |
 |---|---|---|---|---|---|---|
 | Counts | F5 hurdle_cell | F5 hurdle_cell, no Webster's Arch | F5 hurdle_occ; pw numerics from R16 (depth 13) | R22 pooled dispersion slopes, station-year totals; rw at depth 13; D2 with R25, pw D7 with R27 | R14b plain hurdle, station-year totals | F5 two-part canopy, long chains for C2/C6 |
-| Mass | F5 skewnorm_ind + cluster trend | F5 (R28 pending for M1) | F5 | R23 (R22 counts + pre-trend; R26 pending) | R23 (R14b counts + pre-trend; R28 pending for M1) | — |
+| Mass | F5 skewnorm_ind + cluster trend | F5 (R28 pending for M1) | F5 | R23 (R22 counts + pre-trend; seed 2 from R26) | R23 (R14b counts + pre-trend; R28 pending for M1) | — |
 
 ## Counts (D gates)
 
@@ -45,7 +73,7 @@ Pooled gates, shared by all taxa:
 | Lobster | PASS 3/3 | not applicable (no KFM sizes before 2003) | **FAIL**; R17 shuffles PASS | **FAIL** (2 of 8; pre-protection sizes come from 112 animals) | PASS | PASS | biomass +1.42 vs placebo mean +0.24, 0/10 as large | +0.31 [+0.12, +0.50]; +0.26 [−0.00, +0.46] | +1.42 [+0.93, +1.93]; +1.35 [+0.83, +1.85] |
 | Sheephead | **FAIL 0/3** → *R28 pending* | not applicable (no KFM sizes before 2003) | PASS | PASS (9 of 11 shape statistics outside) | PASS | PASS | biomass +0.24 vs placebos +0.34; 7/10 as large | +0.10 [−0.08, +0.28]; +0.05 [−0.07, +0.20] | +0.24 [−0.05, +0.54]; +0.15 [−0.08, +0.39] |
 | Kelp plants | PASS 3/3 | PASS | PASS | PASS | PASS | PASS | biomass +0.64 vs −0.17, 0/10 as large | +0.09 [−0.13, +0.29]; +0.03 [−0.17, +0.21] | +0.64 [+0.14, +1.14]; +0.42 [−0.09, +0.91] |
-| Purple urchin (R23) | 2/3; seed 2 **FAIL** → *R26 pending* | PASS both curves | PASS | PASS (1 of 11) | PASS | PASS | — | +0.27 [+0.07, +0.50]; +0.15 [−0.04, +0.37] | −0.80 [−1.42, −0.21]; −0.70 [−1.32, −0.06] |
+| Purple urchin (R23) | PASS 3/3 (seed 2 via R26: 1.009/663/0) | PASS both curves | PASS | PASS (1 of 11) | PASS | PASS | — | +0.27 [+0.07, +0.50]; +0.15 [−0.04, +0.37] | −0.80 [−1.42, −0.21]; −0.70 [−1.32, −0.06] |
 | Red urchin (R23) | **FAIL 0/3** → *R28 pending* | PASS both curves | PASS | PASS (7 of 11 shape statistics outside) | PASS | PASS | — | +0.45 [+0.22, +0.69]; +0.33 [−0.00, +0.59] | −0.14 [−0.65, +0.34]; −0.01 [−0.52, +0.52] |
 
 ## Canopy (C gates; F5, C2/C6 from the long chains)
@@ -67,13 +95,13 @@ Each line gives what the gates allow us to say, under both curve priors. "Both" 
 | 2 | Lobster biomass is higher | **Supported, both, with caveat** | Intervals well above zero; no placebo comes close (R8, R17). M6 fails because placebo biomass leans positive (+0.24); M7 contrast fails on thin pre-protection size data |
 | 3 | Lobsters are larger (mass per animal) | **rw only; weak** | rw +0.31 excludes zero; pw lower bound is −0.00. Shuffles pass; M7 contrast fails |
 | 4 | Purple urchin density is lower | **Supported, both** | All D gates pass after R22/R25/R27; D3 robust |
-| 5 | Purple urchin biomass is lower | **Supported, both** (*pending R26 for M1*) | Intervals exclude zero under both priors; M5–M9 pass |
+| 5 | Purple urchin biomass is lower | **Supported, both at 90%; rw only at 95%** | M1 passes after R26; M5–M9 pass; pw 95% interval reaches +0.08 |
 | 6 | Purple urchins are larger | **rw only** | pw interval crosses zero |
-| 7 | Red urchin density is lower | **rw only** | pw interval crosses zero and pw D3 is not robust |
+| 7 | Red urchin density is lower | **rw only (90% and 95%)** | pw interval crosses zero and pw D3 is not robust |
 | 8 | Red urchin biomass changes | **Not supported** | Intervals straddle zero under both priors |
 | 9 | Red urchins are larger | **rw only** (*pending R28 for M1*) | pw lower bound −0.00 |
-| 10 | Kelp plant density is higher | **rw only** | pw interval crosses zero; pw D3 not robust |
-| 11 | Kelp plant biomass is higher | **rw only** | pw interval crosses zero; R8 strongly favours a real effect under rw |
+| 10 | Kelp plant density is higher | **rw only at 90%; neither prior at 95%** | pw interval crosses zero; pw D3 not robust |
+| 11 | Kelp plant biomass is higher | **rw only (90% and 95%)** | pw interval crosses zero; R8 strongly favours a real effect under rw |
 | 12 | Kelp plant size changes | **Not supported** | Intervals straddle zero |
 | 13 | Canopy amount when present is higher | **Supported, both** | All gates pass except pw shuffle calibration (intervals too wide, the conservative direction) |
 | 14 | Canopy presence is higher | **Not supported** | Shuffle bias fails under both priors |
@@ -81,7 +109,7 @@ Each line gives what the gates allow us to say, under both curve priors. "Both" 
 | 16 | Trophic cascade (lobster up → urchins down → kelp up) | **Consistent under rw; partial under pw** | Under pw only lobster up, purple down and canopy amount up hold. Red urchin and kelp plants drop out. No sheephead contribution. These are separate per-taxon effects; the model does not estimate the causal pathway |
 
 ## Open items
-1. **R26** (purple mass seed 2; running since 2 Dec 10:35) and **R28** (sheephead and red mass, longer chains; submitted 3 Dec 05:45). Each is the last retry for its gate. If a gate still fails, it stays failed.
+1. **R26 returned 4 Dec: PASS** (purple R23 M1 now 3/3; M2 0.002). **R28** (sheephead and red mass, longer chains; submitted 3 Dec 05:45). Each is the last retry for its gate. If a gate still fails, it stays failed.
 2. **Not run:** urchin M3/M4 simulations on the cleared count models (about 240 fits). The current M3/M4 passes rest on F5's urchin count models.
 3. **Standing failures that narrow the claims:** M4 visit-noise biomass (one simulation short of the rule); M7 pooled; lobster M6/M7; sheephead D7b/D3; canopy presence C4.
 4. **Before any paper use:** Adrian reviews this map. Then rerun the pathway and resilience modules, regenerate the paper figures and tables, and run the concordance gate (module 24). This follows the CLAUDE.md holds.
