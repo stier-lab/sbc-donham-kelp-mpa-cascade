@@ -1234,3 +1234,11 @@ Adrian (08:52) asked what is going on with lobster biomass and how to address it
 4. LTER q95 miss: the fitted skew for LTER and PISCO is negative (−1.3, −1.6), so the upper tail of sizes is under-predicted. Minor.
 
 Options put to Adrian (none run): (A) rerun the lobster mass family with `--pretrend`, as R23 did for urchins (about 70 fits); (B) report the placebo-adjusted biomass beside the raw one; (C) state lobster size as a post-protection difference, not a before–after change; (D) add a legal-size-share response.
+
+### 4 Dec 10:05 — R29 declared before any fit (Adrian, 09:59: "Do it")
+
+**R29: lobster mass family refitted with the pre-trend term (`--pretrend`), so the mass/biomass model matches the cleared lobster count model.** Same reason as R23 for the urchins (28 Nov). This corrects an inconsistency in what was fitted; it is not a retry of a failed gate with a looser rule.
+- Runs: every lobster line of the F5 mass list (3 main fits, M7 ppc, 2 M8 hold-outs, 13 M9 leave-one-out, 10 M6 space placebos; 29 fits) and the 40 R17 label shuffles. Arguments, seeds, relabellings and data unchanged; only `--pretrend` added. Snapshot mpa-fix11 (data md5-identical to fix9). Output prefix `fx` (shuffles `fxp`).
+- Reported as a new block, "R29: lobster mass gates with pre-trend", beside F5. Gates M1, M2, M6, M7, M8, M9 and R8/R17 read as written. M3/M4 are not rerun (simulation truths have no pre-trend; the fitted model nests them, as R13).
+- R29 becomes the lobster mass/biomass result whatever it shows, including if the effect shrinks or M6/M7 still fail. Both curve priors reported. One round; no further lobster mass changes.
+- Expectation written before fitting: density effect near +0.88, biomass near +1.2; M6 lean smaller (count-only placebos average +0.16); M7 contrast likely still fails (before-period sizes are 112 animals).
