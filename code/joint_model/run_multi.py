@@ -43,7 +43,7 @@ SIM_DRIFT = dict(sigma_drift=0.10, sigma_drift_region=0.10)
 FLUCT = {}      # simulated station-level density fluctuation per taxon (for the coupled mass scenario)
 
 
-def simulate(data, edges, scenario, seed, lag=1, direct=True, common_sd=0.0, station_trend_sd=0.0, cluster_trend_sd=0.0, pretrend=(0.0, 0.0), strict_null=False, sim_count_obs="nb"):
+def simulate(data, edges, scenario, seed, lag=1, direct=True, common_sd=0.0, station_trend_sd=0.0, cluster_trend_sd=0.0, pretrend=(0.0, 0.0), strict_null=False, sim_count_obs="nb", hurdle_nuis=None):
     """Independent NumPy simulator of the linked model on the real survey designs.
     common_sd > 0 adds a station-level AR(1) driver shared by every taxon (enters each taxon's log density with a
     loading 1); the fitted model has no such term. strict_null removes all protection response terms, including
@@ -100,13 +100,31 @@ def simulate(data, edges, scenario, seed, lag=1, direct=True, common_sd=0.0, sta
         nu = (0.0 if D.get("station_year") else tr["sigma_visit"]) * rng.normal(size=len(D["visit_prog"]))   # R10: no visit term for station-year totals
         eta = d[D["t"], D["s"]] + gam[D["st_region"][D["s"]], D["t"]] + nu[D["v"]] + np.array(tr["zeta"])[D["zone"]]
         mu = np.exp(eta + D["log_area"])[D["unit_cell"]]; phi = 1.0 / tr["inv_sqrt_phi"] ** 2
-        if sim_count_obs == "hurdle":
+        if hurdle_nuis is not None:
+            # R31 (5 Dec): station-year urchin totals from the fitted hurdle family; nuisance from a cleared fit
+            from hurdle_simulation import sample_general, level_shift
+            assert D.get("station_year") and len(data) == 1
+            _y = np.asarray(D["y"])    # centring constant as attach_counts computes it, from the real totals the source fit saw
+            nz = dict(hurdle_nuis, center=np.array([np.log1p(np.median(_y[D["unit_prog"] == pi])) if (D["unit_prog"] == pi).any() else 0.0 for pi in range(len(D["programs"]))]))
+            lmu = (eta + D["log_area"])[D["unit_cell"]]
+            shift = level_shift(lmu, D["unit_prog"], nz, float((np.asarray(D["y"]) == 0).mean()))
+            ys[g] = sample_general(np.exp(lmu + shift), D["unit_prog"], rng, nz)
+        elif sim_count_obs == "hurdle":
             from hurdle_simulation import KELP, sample_count
             assert g == "kelp" and list(D["programs"]) == ["KFM", "LTER", "PISCO"]
             ys[g] = sample_count(mu, D["unit_prog"], rng, KELP)
         else:
             ys[g] = rng.negative_binomial(phi, phi / (phi + mu))
-        truth[g] = dict(inc=inc.tolist(), zero_fraction=float((ys[g] == 0).mean()), sim_count_obs=sim_count_obs)
+        truth[g] = dict(inc=inc.tolist(), zero_fraction=float((ys[g] == 0).mean()), sim_count_obs="hurdle_fit" if hurdle_nuis is not None else sim_count_obs)
+        if hurdle_nuis is not None:
+            by = {}
+            for pi, pn in enumerate(D["programs"]):
+                k = D["unit_prog"] == pi
+                if k.any():
+                    zs, zo = ys[g][k], np.asarray(D["y"])[k]
+                    st = lambda z: dict(zero_share=float((z == 0).mean()), positive_median=float(np.median(z[z > 0])) if (z > 0).any() else None, q99=float(np.quantile(z, .99)))
+                    by[pn] = dict(simulated=st(zs), observed=st(zo))
+            truth[g].update(level_shift=float(shift), hurdle_nuisance={k: (np.asarray(v).tolist() if v is not None else None) for k, v in hurdle_nuis.items()}, source_check=by)
         if sim_count_obs == "hurdle":
             by_program = {}
             for pi, name in enumerate(D["programs"]):
@@ -891,6 +909,7 @@ def main():
     ap.add_argument("--sim-strict-null", action="store_true", help="simulate: no protection curve, MPA deviations or after-year shock; keep siting and site histories")
     ap.add_argument("--sim-count-obs", default="nb", choices=["nb", "hurdle"],
                     help="simulate: exploratory hurdle generator; its current kelp program-level source realism fails (see REPORT_hurdle_null_source.md)")
+    ap.add_argument("--sim-hurdle-from", default=None, help="simulate (R31): fitted hurdle or hurdle_varyphi result whose posterior-mean count nuisance generates station-year urchin totals")
     ap.add_argument("--null-source", default=None, help="simulate: file of posterior-conditioned known-zero counts on the retained physical-unit order")
     ap.add_argument("--null-index", type=int, default=None, help="zero-based replicate in --null-source")
     ap.add_argument("--common-sd", type=float, default=0.0, help="simulate: SD of a local driver shared by all taxa")
@@ -916,6 +935,8 @@ def main():
         ap.error("--sim-count-obs hurdle requires simulate --taxa kelp --count-obs hurdle")
     if a.sim_count_obs == "hurdle" and a.chains > 1:
         ap.error("hurdle null generator fails the program-level source check; full calibration is disabled")
+    if a.sim_hurdle_from and (a.mode != "simulate" or a.taxa not in ("pur", "red") or not a.station_year or a.count_obs not in ("hurdle", "hurdle_varyphi") or a.null_source):
+        ap.error("--sim-hurdle-from requires simulate --taxa pur|red --station-year --count-obs hurdle|hurdle_varyphi")
     if (a.null_source is None) != (a.null_index is None):
         ap.error("--null-source and --null-index must be supplied together")
     if a.null_source and (a.mode != "simulate" or len(a.taxa.split(",")) != 1 or a.mass or
@@ -988,10 +1009,17 @@ def main():
             if a.canopy_two_part:
                 truth["canp"] = tc.pop("presence")
         else:
+            _hn = None
+            if a.sim_hurdle_from:
+                _src = json.loads(Path(a.sim_hurdle_from).read_text()); _g = tags[0]
+                assert (f"{_g}:count_phi_slope" in _src) == (a.count_obs == "hurdle_varyphi"), "source fit and --count-obs disagree"
+                _hn = dict(intercept=_src[f"{_g}:count_zero_intercept"]["mean"], slope=float(_src[f"{_g}:count_zero_slope"]["mean"]),
+                           inv_sqrt_phi=_src[f"{_g}:inv_sqrt_phi"]["mean"],
+                           phi_slope=_src[f"{_g}:count_phi_slope"]["mean"] if a.count_obs == "hurdle_varyphi" else None)
             ys, truth = simulate(data, edges, a.scenario, a.seed, lag=a.lag, direct=not a.no_direct, common_sd=a.common_sd,
                                  station_trend_sd=a.sim_station_trend, cluster_trend_sd=a.sim_cluster_trend,
                                  pretrend=tuple(a.sim_pretrend), strict_null=a.sim_strict_null,
-                                 sim_count_obs=a.sim_count_obs)
+                                 sim_count_obs=a.sim_count_obs, hurdle_nuis=_hn)
         if mass is not None:
             mass = simulate_mass(mass, truth, a.seed, a.mass_scenario, obs=a.mass_obs)
     else:
