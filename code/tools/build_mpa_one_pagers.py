@@ -35,6 +35,7 @@ OUT = ROOT / "outputs/mpa_one_pagers_20261205"; OUT.mkdir(exist_ok=True)
 NAME = {"P. interruptus": "Lobster", "S. pulcher": "Sheephead", "M. franciscanus": "Red urchin", "S. purpuratus": "Purple urchin", "M. pyrifera": "Kelp"}
 EXPECT = {"Lobster": 1, "Sheephead": 1, "Kelp": 1, "Red urchin": -1, "Purple urchin": -1}
 ORDER = ["Lobster", "Sheephead", "Red urchin", "Purple urchin", "Kelp"]
+ICONS = Path(__import__("os").environ.get("MPA_ICON_DIR", ROOT / "tmp/icons"))   # EEMB 106 pencil illustrations (3 Dec 2026); pages build without them
 COL = {"PISCO": "#1b6ca8", "KFM": "#c8553d", "LTER": "#3a7d44", "Landsat": "#7b6d8d"}
 
 
@@ -120,6 +121,15 @@ def sentence(r):
     return s
 
 
+def icon(fig, taxon, x, y, h, right=False):
+    f = ICONS / f"{taxon.lower().replace(' ', '_')}.png"
+    if not f.exists():
+        return 0.0
+    im = plt.imread(f); w = h * im.shape[1] / im.shape[0] * 11 / 8.5
+    ax = fig.add_axes([x - w if right else x, y, w, h]); ax.imshow(im); ax.axis("off")
+    return w
+
+
 def page(pdf, mpa, e, an, env, meta):
     g = e[e.MPA == mpa]; a = an[(an.MPA == mpa) & an.response_supported & an.series_id.isin(g.series_id)]
     fig = plt.figure(figsize=(8.5, 11)); fig.subplots_adjust(left=0.07, right=0.95)
@@ -155,12 +165,13 @@ def page(pdf, mpa, e, an, env, meta):
     n = len(keys); ncol = 3; nrow = int(np.ceil(n / ncol))
     top, h = 0.815, 0.36
     for i, (tx, rs) in enumerate(keys):
-        ax = fig.add_axes([0.08 + (i % ncol) * 0.30, top - (i // ncol + 1) * (h / max(nrow, 2)) + 0.035, 0.25, h / max(nrow, 2) - 0.055])
+        ax = fig.add_axes([0.08 + (i % ncol) * 0.30, top - (i // ncol + 1) * (h / max(nrow, 2)) + 0.035, 0.25, h / max(nrow, 2) - 0.065])
         for _, r in g[(g.taxon == tx) & (g.response == rs)].iterrows():
             d = a[a.series_id == r.series_id].sort_values("year")
             ax.plot(d.year, d.ln_ratio, "o-", ms=2.5, lw=0.9, color=COL.get(r.program, "k"), label=r.program)
         ax.axhline(0, color="#999", lw=0.6); ax.axvline(T - 0.5, color="k", lw=0.8, ls="--")
-        ax.set_title(f"{tx} {rs}", fontsize=8, loc="left", pad=2); ax.tick_params(labelsize=6.5)
+        bb = ax.get_position(); w_ = icon(fig, tx, bb.x0, bb.y1 + 0.004, 0.026)
+        fig.text(bb.x0 + w_ + 0.006, bb.y1 + 0.010, f"{tx} {rs}", fontsize=8); ax.tick_params(labelsize=6.5)
         for sp in ("top", "right"): ax.spines[sp].set_visible(False)
         if i == 0: ax.set_ylabel("log(protected / reference)", fontsize=6.5)
         ax.legend(fontsize=5.5, frameon=False, loc="best")
@@ -171,12 +182,15 @@ def page(pdf, mpa, e, an, env, meta):
     y = y0 - 0.022
     for x, t in cols: fig.text(x, y, t, fontsize=7.5, weight="bold")
     step = min(0.0165, (y - 0.13) / max(len(g), 1))
+    last = None
     for _, r in g.iterrows():
         y -= step
         c = {"clear": "#111", "suggestive": "#555", "no clear change": "#999"}[r.grade]
         ev = r.grade + ("" if r.grade == "no clear change" else f", {r.direction}" + ("" if r.expected_direction else " (unexpected)"))
         if r.pretrend_flag: ev += " †"
         if r.model_variance_at_zero: ev += " ‡"
+        if r.taxon != last:
+            icon(fig, r.taxon, 0.064, y - 0.003, 0.013, right=True); last = r.taxon
         for x, t in zip([c_[0] for c_ in cols], [f"{r.taxon} {r.response}", r.program, r.design, f"{r.before_years}/{r.after_years}", sentence(r), ev]):
             fig.text(x, y, t, fontsize=7.2, color=c, weight="bold" if r.grade == "clear" else "normal")
     notes = ["Before-after: average change in the protected/reference ratio over the observed post years, against a flat baseline. Post-only: trend per year after protection; "
