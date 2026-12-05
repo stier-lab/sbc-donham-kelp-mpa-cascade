@@ -23,7 +23,8 @@ per-history joint-model terms. No new model is fitted. Wording follows one rule,
   A before-after history is flagged when the pre-protection slope's 95% interval excludes zero.
 """
 from pathlib import Path
-import numpy as np, pandas as pd
+import textwrap
+import numpy as np, pandas as pd, geopandas as gpd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -130,6 +131,45 @@ def icon(fig, taxon, x, y, h, right=False):
     return w
 
 
+_MAP = {}
+
+
+def locator(fig, mpa, lat0, lon0):
+    """Regional locator and a close-up with the MPA boundary and the diver stations."""
+    if not _MAP:
+        _MAP["land"] = gpd.read_file(ROOT / "data/external/map_context/ne_10m_land_socal.geojson")   # Natural Earth 10 m land, clipped
+        m = gpd.read_file(ROOT / "data/external/tom_bell_2026-10-20/02_MPA_CA.shp"); _MAP["mpa"] = m[m.Study_Regi.isin(["SCSR", "CCSR"])]
+        _MAP["st"] = pd.read_csv(ROOT / "outputs/env_moderators_20261205/station_env_all.csv")
+    land, mp, st = _MAP["land"], _MAP["mpa"], _MAP["st"]
+    norm = lambda t: str(t).lower().replace(" 2003", "").replace(" 1978", "").replace(" pt ", " point ").replace(" rk ", " rock ").replace(" (no-take)", "").replace("'", "")
+    poly = mp[mp.NAME.map(norm) == norm(mpa)]
+    s = st[st.MPA == mpa]
+    if len(poly):
+        c = poly.geometry.union_all().centroid; lon0, lat0 = c.x, c.y
+    a1 = fig.add_axes([0.615, 0.868, 0.185, 0.105]); land.plot(ax=a1, color="#d9d4c7", edgecolor="#8a8474", lw=0.3)
+    a1.plot(lon0, lat0, marker="*", ms=11, color="#c8553d", mec="k", mew=0.4, zorder=5)
+    a1.set_xlim(-120.75, -116.95); a1.set_ylim(32.4, 34.75); a1.set_aspect(1.2)
+    a2 = fig.add_axes([0.805, 0.868, 0.15, 0.105])
+    xs = list(s.lon) + ([poly.total_bounds[0], poly.total_bounds[2]] if len(poly) else [lon0 - 0.03, lon0 + 0.03])
+    ys = list(s.lat) + ([poly.total_bounds[1], poly.total_bounds[3]] if len(poly) else [lat0 - 0.03, lat0 + 0.03])
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    half = max((max(xs) - min(xs)) / 2 * 1.2, (max(ys) - min(ys)) / 2 * 1.2 * 1.2 * 0.15 / 0.105 * 8.5 / 11, 0.02)
+    hy = half / 1.2 * 0.105 / 0.15 * 11 / 8.5
+    land.plot(ax=a2, color="#d9d4c7", edgecolor="#8a8474", lw=0.3)
+    if len(poly): poly.plot(ax=a2, facecolor="#c8553d22", edgecolor="#c8553d", lw=0.9)
+    for role, col, lab in (("reference", "white", "reference"), ("mpa", "#c8553d", "protected")):
+        d = s[s.role == role]
+        if len(d): a2.scatter(d.lon, d.lat, s=9, c=col, edgecolors="k", linewidths=0.4, zorder=5, label=lab)
+    a2.set_xlim(cx - half, cx + half); a2.set_ylim(cy - hy, cy + hy); a2.set_aspect(1.2)
+    km = 5 if half * 2 * 92 > 15 else 2 if half * 2 * 92 > 6 else 1
+    x0 = cx - half * 0.9; y0 = cy - hy * 0.88; a2.plot([x0, x0 + km / 92.0], [y0, y0], color="k", lw=1.2); a2.text(x0, y0 + hy * 0.06, f"{km} km", fontsize=5)
+    if len(s): a2.legend(fontsize=4.8, frameon=False, loc="upper right", handletextpad=0.1, borderpad=0.1)
+    a1.add_patch(plt.Rectangle((cx - half, cy - hy), 2 * half, 2 * hy, fill=False, ec="k", lw=0.5))
+    for a in (a1, a2):
+        a.set_xticks([]); a.set_yticks([]); a.set_facecolor("#eef3f6")
+        for sp in a.spines.values(): sp.set_linewidth(0.5)
+
+
 def page(pdf, mpa, e, an, env, meta):
     g = e[e.MPA == mpa]; a = an[(an.MPA == mpa) & an.response_supported & an.series_id.isin(g.series_id)]
     fig = plt.figure(figsize=(8.5, 11)); fig.subplots_adjust(left=0.07, right=0.95)
@@ -142,13 +182,15 @@ def page(pdf, mpa, e, an, env, meta):
     if v is not None and np.isfinite(v.Hectares):
         bits.append(f"{v.Hectares:,.0f} ha")
     progs = ", ".join(sorted(g.program.unique()))
-    fig.text(0.07, 0.935, " · ".join([b for b in bits if b]) + f" · Data: {progs}", fontsize=9.5, color="#333")
+    fig.text(0.07, 0.938, " · ".join([b for b in bits if b]), fontsize=9, color="#333")
+    fig.text(0.07, 0.924, f"Data: {progs}", fontsize=8.5, color="#333")
     # headline counts
     cl = g[g.grade == "clear"]; ba = g[g.design == "before-after"]
     head = (f"{len(g)} response histories: {len(ba)} with before-and-after data, {len(g) - len(ba)} post-protection only. "
             f"Clear change in {len(cl)} ({int(cl.expected_direction.sum())} in the expected direction); "
             f"suggestive in {int((g.grade == 'suggestive').sum())}; no clear change in {int((g.grade == 'no clear change').sum())}.")
-    fig.text(0.07, 0.905, head, fontsize=9.5, wrap=True, va="top")
+    fig.text(0.07, 0.908, textwrap.fill(head, 68), fontsize=8.8, va="top")
+    if mpa in meta.index: locator(fig, mpa, meta.loc[mpa].Lat, meta.loc[mpa].Lon)
     # setting
     if v is not None:
         def rk(c):
@@ -157,9 +199,9 @@ def page(pdf, mpa, e, an, env, meta):
              f"stations {int(v.n_stations_mpa)} protected, {int(v.n_stations_reference)} reference")
         if np.isfinite(v.relief_index_all):
             s += f"; diver relief {v.relief_index_all:.2f} of 3 ({rk('relief_index_all')}), protected minus reference {v.relief_index_diff:+.2f}"
-        fig.text(0.07, 0.868, s + ".", fontsize=8.5, color="#333", wrap=True, va="top")
+        fig.text(0.07, 0.858, textwrap.fill(s + ".", 128), fontsize=7.6, color="#333", va="top")
     else:
-        fig.text(0.07, 0.868, "Setting: satellite canopy only; no diver stations in the joint model, so no station layers.", fontsize=8.5, color="#333")
+        fig.text(0.07, 0.862, "Setting: satellite canopy only; no diver stations in the joint model, so no station layers.", fontsize=8.5, color="#333")
     # time series
     keys = g[["taxon", "response"]].drop_duplicates().values.tolist()
     n = len(keys); ncol = 3; nrow = int(np.ceil(n / ncol))
