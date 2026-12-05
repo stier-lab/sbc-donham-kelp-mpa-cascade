@@ -1264,3 +1264,10 @@ Options put to Adrian (none run): (A) rerun the lobster mass family with `--pret
 - **R30 legal-size share:** E10 rw +1.19 [+0.69, +1.73] (95% [+0.59, +1.85]); pw +1.02 [+0.42, +1.61] (95% [+0.29, +1.73]). L2, L3 (18/20, 19/20; 1/20), L5 (both priors), L6 (placebo mean −0.42), L7 (both priors) PASS; L9 range +1.09 to +1.24. **L1 strict FAIL on divergences only** (1 of 8,000 in each rw fit). The L6 placebo mean is negative and sizeable (−0.42, SD 0.40); it does not trip the rule (opposite sign) and no interval excludes zero.
 - **R28 red rw s2:** R-hat 1.006, n_eff 384, 0 divergences: misses the strict n_eff rule (400) narrowly. Other five still running.
 - Scorecard updated: lobster section, claims 2 and 3.
+
+### 5 Dec 06:45 — R28 red final; R29 shuffles complete
+
+- GRIT: r28-red 3/3 and fxp-perm 40/40 COMPLETED; r28-shp 3 still running (about 2 days in; 8-day limit). No failures. Pull log 38 lines (usual rsync).
+- **R28 red (R23 red block), final:** pw s1 1.005/480/0 passes strict; rw s1 1.013/304/0 and rw s2 1.006/384/0 miss it (R-hat 1.013 on inv_sqrt_phi; n_eff below 400). **R23 red M1 stays FAILED** (1 of 3). M2 0.001. Effects unchanged from the shorter chains (rw total −0.58, mass +0.45, biomass −0.13; pw −0.34, +0.34, −0.00). M9 PASS on the new main fit. No further retry (declared one only).
+- **R29 lobster shuffles, piecewise: PASS** (20 usable; 0 as large; mass and biomass). R29 is complete.
+- Scorecard updated; only the sheephead M1 row is pending.

@@ -1,6 +1,6 @@
 # Joint model: gate scorecard and claims map (draft, 3 Dec 2026)
 
-Status: **draft**. R26 (purple urchin mass, seed 2) has returned and converges (4 Dec). R28 (strict convergence for sheephead and red urchin mass) is still running (1 of 6 back); the rows it affects are marked *pending*. Lobster mass and biomass now come from R29; see the lobster update. This is a review only; nothing is adopted into the paper. The frozen pipeline (`code/R/`), the paper and its figures are unchanged.
+Status: **draft**. R26 (purple urchin mass, seed 2) has returned and converges (4 Dec). R28 red urchin is back (5 Dec; final); R28 sheephead (3 fits) is still running and its row is marked *pending*. Lobster mass and biomass now come from R29; see the lobster update. This is a review only; nothing is adopted into the paper. The frozen pipeline (`code/R/`), the paper and its figures are unchanged.
 
 Sources: `outputs/joint_model_20261109/REPORT_fixes_20261117.md` (pulled 3 Dec 05:20 PST) and `docs/FIXES_PLAN_20261117.md` (rules, every retry, all corrections). The rules are as declared before each fit. A gate that failed stays failed and narrows the claim. Results are reported for both curve priors: random walk (rw) and piecewise (pw).
 
@@ -45,7 +45,7 @@ Sources: density from the main ppc fits (fd_ppc lobster/sheephead/kelp rw; fg_pp
 | Biomass | **+1.19 [+0.63, +1.78] [+0.52, +1.89]** (3.3×) | **+1.08 [+0.48, +1.68] [+0.37, +1.81]** (2.9×) |
 | Biomass, placebo-adjusted (option B) | +1.07 (placebo mean +0.12, SD 0.24) | +0.96 (same rw placebos) |
 
-R29 gates: **M6 space placebo PASS** (biomass placebo mean +0.12, 5 of 10 positive, 0 of 10 exclude zero; mass −0.05). M8 PASS (0.92, 0.91). M9 PASS (largest biomass shift +0.20). M2 PASS (0.013). Label shuffles rw PASS (0 of 20 as large, mass and biomass); pw 9 of 20 back, 11 running. **M7 still FAILS** on the same two statistics (LTER upper tail; before–after size contrast, which rests on 112 animals). **M1 strict FAILS on the zero-divergence clause only**: rw seeds have 2 and 1 divergent transitions in 12,000 draws (R-hat 1.004–1.005, n_eff 800–934; pw has 0). The density effect now equals the count-gate estimate (+0.88), as expected. Biomass fell from +1.42 to +1.19, as written down before fitting.
+R29 gates: **M6 space placebo PASS** (biomass placebo mean +0.12, 5 of 10 positive, 0 of 10 exclude zero; mass −0.05). M8 PASS (0.92, 0.91). M9 PASS (largest biomass shift +0.20). M2 PASS (0.013). Label shuffles PASS under both priors (0 of 20 as large, mass and biomass). **M7 still FAILS** on the same two statistics (LTER upper tail; before–after size contrast, which rests on 112 animals). **M1 strict FAILS on the zero-divergence clause only**: rw seeds have 2 and 1 divergent transitions in 12,000 draws (R-hat 1.004–1.005, n_eff 800–934; pw has 0). The density effect now equals the count-gate estimate (+0.88), as expected. Biomass fell from +1.42 to +1.19, as written down before fitting.
 
 **Size wording (option C):** lobster size and biomass are post-protection differences between protected and reference sites. No MPA has enough before-period size data to qualify as a before–after comparison in the mass layer, so no before–after size change is claimed.
 
@@ -91,7 +91,7 @@ Pooled gates, shared by all taxa:
 | Sheephead | **FAIL 0/3** → *R28 pending* | not applicable (no KFM sizes before 2003) | PASS | PASS (9 of 11 shape statistics outside) | PASS | PASS | biomass +0.24 vs placebos +0.34; 7/10 as large | +0.10 [−0.08, +0.28]; +0.05 [−0.07, +0.20] | +0.24 [−0.05, +0.54]; +0.15 [−0.08, +0.39] |
 | Kelp plants | PASS 3/3 | PASS | PASS | PASS | PASS | PASS | biomass +0.64 vs −0.17, 0/10 as large | +0.09 [−0.13, +0.29]; +0.03 [−0.17, +0.21] | +0.64 [+0.14, +1.14]; +0.42 [−0.09, +0.91] |
 | Purple urchin (R23) | PASS 3/3 (seed 2 via R26: 1.009/663/0) | PASS both curves | PASS | PASS (1 of 11) | PASS | PASS | — | +0.27 [+0.07, +0.50]; +0.15 [−0.04, +0.37] | −0.80 [−1.42, −0.21]; −0.70 [−1.32, −0.06] |
-| Red urchin (R23) | **FAIL 0/3** → *R28 pending* | PASS both curves | PASS | PASS (7 of 11 shape statistics outside) | PASS | PASS | — | +0.45 [+0.22, +0.69]; +0.33 [−0.00, +0.59] | −0.14 [−0.65, +0.34]; −0.01 [−0.52, +0.52] |
+| Red urchin (R23) | **FAIL** after R28 (final): 1/3 strict (pw 1.005/480; rw 1.013/304 and 1.006/384); all R-hat ≤ 1.013, 0 divergences; seeds agree to 0.001 | PASS both curves | PASS | PASS (7 of 11 shape statistics outside) | PASS | PASS | — | +0.45 [+0.22, +0.69]; +0.33 [−0.00, +0.59] | −0.14 [−0.65, +0.34]; −0.01 [−0.52, +0.52] |
 
 ## Canopy (C gates; F5, C2/C6 from the long chains)
 
@@ -116,7 +116,7 @@ Each line gives what the gates allow us to say, under both curve priors. "Both" 
 | 6 | Purple urchins are larger | **rw only** | pw interval crosses zero |
 | 7 | Red urchin density is lower | **rw only (90% and 95%)** | pw interval crosses zero and pw D3 is not robust |
 | 8 | Red urchin biomass changes | **Not supported** | Intervals straddle zero under both priors |
-| 9 | Red urchins are larger | **rw only** (*pending R28 for M1*) | pw lower bound −0.00 |
+| 9 | Red urchins are larger | **rw only**; rw fits miss strict convergence on n_eff (304, 384 vs 400) | pw lower bound −0.00 |
 | 10 | Kelp plant density is higher | **rw only at 90%; neither prior at 95%** | pw interval crosses zero; pw D3 not robust |
 | 11 | Kelp plant biomass is higher | **rw only (90% and 95%)** | pw interval crosses zero; R8 strongly favours a real effect under rw |
 | 12 | Kelp plant size changes | **Not supported** | Intervals straddle zero |
