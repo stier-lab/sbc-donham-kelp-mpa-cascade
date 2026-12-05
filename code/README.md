@@ -440,6 +440,10 @@ Imported by other scripts or referenced only from code.
 - `code/tools/audit_source_metadata.py` — Recover original email workbooks and compare them with the delivered Landsat CSV. (documented in `data/external/source_metadata_2026-10-16/README.md`)
 - `code/tools/check_satellite_pixels.R` — Read-only check of the recovered 2022 pixel workbook and linked NetCDF. (documented in `data/external/source_metadata_2026-10-16/README.md`)
 - `code/tools/audit_pisco_baseline_policy.R` — Decision audit only: no primary input, classification or manuscript is rewritten.
+- `code/tools/build_station_env_covariates.py` — Station coordinates, diver relief/substrate (PISCO UPC), Bell SST/nitrate/NPP/waves and MPA-boundary distance for the joint model's stations (5 Dec 2026; review only, reads no response data).
+- `code/tools/extract_station_bathymetry.py` — Slope and rugosity within 200 m of each station from NOAA NCEI DEMs (windows cached in `tmp/`).
+- `code/tools/extract_station_substrate.py` — Hard-bottom share within 200 m and 500 m from CDFW ds3091 (10-m raster, downloaded to `tmp/`).
+- `code/tools/summarize_mpa_env.py` — Merge the station layers; per-MPA protected, reference and difference summaries; covariate correlations.
 - `code/tools/check_fish_lter_reconciliation.py` — Verify source hashes, unchanged primary outputs, and comparison invariants.
 - `code/tools/check_integrated_mass_functions.py` — Independent R/Python conversion agreement at representative sizes.
 - `code/tools/check_parallel_resolution.py` — Coordinator checks of load-bearing parallel-audit claims; no scientific writes.

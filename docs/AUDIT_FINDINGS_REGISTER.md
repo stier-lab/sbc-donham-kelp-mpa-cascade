@@ -596,3 +596,8 @@ Generated: `REPORT_single_species_decision.md`, `REPORT_single_species_robustnes
 ## Reference-site decision, 5 Dec 2026
 
 Adrian: follow Scott Gabara's 2 Nov advice. Webster's Arch and Rodes Reef are excluded as references for every response; the San Miguel comparison (Hare Rock vs Wyckoff Ledge / Miracle Mile) is kept as a stated limitation with the Harris Point omission as a sensitivity. The joint model already matches; the integrated review adopts its fitted Webster-only omission for Santa Barbara Island sheephead; the frozen pipeline and paper are unchanged until a coordinated rebuild. Detail: docs/FIXES_PLAN_20261117.md (5 Dec entry); outputs/kfm_reference_sensitivity_20261103/README.md.
+
+
+## Environmental layers for moderators, 5 Dec 2026
+
+Review only; no result was read. `outputs/env_moderators_20261205/README.md` holds station-level relief, reef extent, SST, nitrate, NPP, waves and boundary distance for the joint model's 142 diver stations, with a per-MPA summary. Verified: all 54 protected stations fall inside an MPA polygon and no reference station does; diver relief agrees with DEM slope (Spearman 0.65). Findings that bear on interpretation: protected stations have higher diver relief than their references in 13 of 17 MPAs; SST, nitrate and longitude are one axis; MPA age is confounded with SST and human gravity. The tracked `data/per_mpa_mhw_exposure.csv` is missing for both Point Dume MPAs in 2012-2018 (frozen input; not changed). Unresolved: no diver relief for KFM or LTER stations; 2-m bathymetry not held for the islands; no block-level urchin landings. Draft plan, not run and not adopted: `docs/MODERATOR_PLAN_DRAFT_20261205.md`.

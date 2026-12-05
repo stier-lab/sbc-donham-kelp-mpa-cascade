@@ -1,0 +1,38 @@
+{
+ "uses": {
+  "path": "~/sbc-donham-kelp-mpa-cascade/outputs/integrated_review_20261103/private/supported_measurement_uses.parquet",
+  "sha256": "cd092c20299487f8dd7cdc6afc0e545847cdd84387929fa1ae6db331752e63b2"
+ },
+ "site_decisions": {
+  "path": "~/sbc-donham-kelp-mpa-cascade/outputs/methods_results_reference_20261104/site_decisions.csv",
+  "sha256": "7f23b363119d62a376e55f12ea43f99a6fe788b308dfb0473ee9aed5299c3fd0"
+ },
+ "pisco_dir": {
+  "path": "~/Documents/ChatGPT/SBC-Data-Catalogue/pisco-data-catalogue/data/raw/PISCO_kelpforest.1.11",
+  "sha256": null
+ },
+ "upc": {
+  "path": "~/sbc-donham-kelp-mpa-cascade/tmp/moderators/pisco_mlpa/MLPA_kelpforest_upc.10.csv",
+  "sha256": "42a095a2a72982b3aea8366920b86cf147a89d38c90e3c5fb083dd7d5c250e75"
+ },
+ "pisco_master": {
+  "path": "~/sbc-donham-kelp-mpa-data/data/PISCO/master_site_table_Emilyedit.csv",
+  "sha256": "5da0205af3167306ba03a02f8dc837dd1f1ff67cd9a7df1237febdc7ef4c82a0"
+ },
+ "mbon_geo": {
+  "path": "~/sbc-donham-kelp-mpa-data/data/MBON/SBCMBON_kelp_forest_site_geolocation_20210120_KFM_LTER.csv",
+  "sha256": "c5a21d53b5f630348c5894f209627b25b3a190b0c28d3eef791bd2982dc1c059"
+ },
+ "lter_relief": {
+  "path": "~/sbc-kelp-fish/data/processed/transect_relief_index.csv",
+  "sha256": "91561c797b54648e73561d419768c758c4ea886b32137c3ff0f6ac4d7bb2a930"
+ },
+ "bell_nc": {
+  "path": "~/sbc-kelp-env/CAkelpCanopyEnv_sbc162.nc",
+  "sha256": "8aa64addd8733e4fcb5f4dbe7184efab4b7e3153f764a1aecbb80b730cfdd75b"
+ },
+ "mpa_shp": {
+  "path": "~/sbc-donham-kelp-mpa-cascade/data/external/tom_bell_2026-10-20/02_MPA_CA.shp",
+  "sha256": "468107c74372d500ecbe0e7ced55a484bb6caf64f0a7e09c6ef1131b2ba9db05"
+ }
+}
