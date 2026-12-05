@@ -167,14 +167,14 @@ def page(pdf, mpa, e, an, env, meta):
     # table
     y0 = top - h - 0.02
     fig.text(0.07, y0, "Evidence by response", fontsize=10.5, weight="bold")
-    cols = [(0.07, "Response"), (0.25, "Data"), (0.33, "Design"), (0.45, "Years b/a"), (0.54, "Estimate (95% interval)"), (0.80, "Evidence")]
+    cols = [(0.07, "Response"), (0.25, "Data"), (0.33, "Design"), (0.45, "Years b/a"), (0.54, "Estimate (95% interval)"), (0.76, "Evidence")]
     y = y0 - 0.022
     for x, t in cols: fig.text(x, y, t, fontsize=7.5, weight="bold")
-    step = min(0.0165, (y - 0.085) / max(len(g), 1))
+    step = min(0.0165, (y - 0.13) / max(len(g), 1))
     for _, r in g.iterrows():
         y -= step
         c = {"clear": "#111", "suggestive": "#555", "no clear change": "#999"}[r.grade]
-        ev = r.grade + ("" if r.grade == "no clear change" else f", {r.direction}" + ("" if r.expected_direction else " (opposite to expected)"))
+        ev = r.grade + ("" if r.grade == "no clear change" else f", {r.direction}" + ("" if r.expected_direction else " (unexpected)"))
         if r.pretrend_flag: ev += " †"
         if r.model_variance_at_zero: ev += " ‡"
         for x, t in zip([c_[0] for c_ in cols], [f"{r.taxon} {r.response}", r.program, r.design, f"{r.before_years}/{r.after_years}", sentence(r), ev]):
@@ -187,7 +187,7 @@ def page(pdf, mpa, e, an, env, meta):
         notes.append("Reference caution: the San Miguel reference stations (Wyckoff Ledge, Miracle Mile) were questioned by Scott Gabara; results here are a stated limitation.")
     if mpa == "Santa Barbara Island SMR":
         notes.append("Reference caution: Webster's Arch is excluded as a reference in the joint model; this integrated-review build still includes it for sheephead.")
-    fig.text(0.07, 0.07, "\n".join(notes), fontsize=6.6, color="#444", va="top", wrap=True)
+    fig.text(0.07, 0.115, "\n".join(notes), fontsize=6.6, color="#444", va="top", wrap=True)
     fig.text(0.07, 0.022, "Review only, 5 Dec 2026. Source: integrated review of 3 Nov 2026 (not the paper's frozen pipeline, not the joint model).", fontsize=6.3, color="#777")
     pdf.savefig(fig); plt.close(fig)
 
