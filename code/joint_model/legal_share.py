@@ -13,8 +13,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-LEGAL_MM = 82.55                      # 3.25 in carapace length
+LEGAL_MM = 82.55                      # lobster: 3.25 in carapace length
 A_LOB, B_LOB = .001352821, 2.913963113   # the mass layer's lobster coefficients (prep_mass.COEF), used only to recover length
+# R32 (5 Dec): sheephead, 12 in total length; W(g) = 0.0144 TL(cm)^3.04 (Hamilton & Caselle 2015, prep_mass.COEF)
+SPEC = {"lob": dict(a=A_LOB, b=B_LOB, legal=LEGAL_MM, unit="mm carapace length"),
+        "shp": dict(a=.0144, b=3.04, legal=30.48, unit="cm total length")}
 KNOTS = np.array([0, 4, 8, 12, 16, 20], dtype=float)
 
 
@@ -22,15 +25,16 @@ def basis_row(age):
     return np.clip((age - KNOTS[:-1]) / np.diff(KNOTS), 0.0, 1.0)
 
 
-def build(uses, omit_mpa=(), permute_seed=None, space_placebo_seed=None):
+def build(uses, omit_mpa=(), permute_seed=None, space_placebo_seed=None, taxon="lob"):
     from data_multi import build_multi, TAXA
     from data_mass import build_mass
-    data, _ = build_multi(uses, ["lob"], None, lag=1, regions="three", omit_mpas=list(omit_mpa), omit_stations=[], size25=None,
+    data, _ = build_multi(uses, [taxon], None, lag=1, regions="three", omit_mpas=list(omit_mpa), omit_stations=[], size25=None,
                           permute_seed=permute_seed, space_placebo_seed=space_placebo_seed)
-    D = data["lob"]; M = build_mass(uses, D, TAXA["lob"], individuals=True)
-    cl = (np.exp(M["i_lm"]) / A_LOB) ** (1.0 / B_LOB)
+    sp = SPEC[taxon]
+    D = data[taxon]; M = build_mass(uses, D, TAXA[taxon], individuals=True)
+    cl = (np.exp(M["i_lm"]) / sp["a"]) ** (1.0 / sp["b"])
     G = int(M["n_groups"])
-    n = np.bincount(M["i_g"], weights=M["i_w"], minlength=G); k = np.bincount(M["i_g"], weights=M["i_w"] * (cl >= LEGAL_MM), minlength=G)
+    n = np.bincount(M["i_g"], weights=M["i_w"], minlength=G); k = np.bincount(M["i_g"], weights=M["i_w"] * (cl >= sp["legal"] - 1e-6), minlength=G)
     assert np.allclose(n, np.round(n)) and np.allclose(k, np.round(k)) and (n > 0).all() and (k <= n).all()
     X = dict(n=np.round(n).astype(int), k=np.round(k).astype(int), g_s=np.asarray(M["g_s"]), g_t=np.asarray(M["g_t"]),
              g_prot=np.asarray(M["g_prot"]), g_post=np.asarray(M["g_post"]),
@@ -123,6 +127,7 @@ def main():
     ap.add_argument("--permute-seed", type=int, default=None); ap.add_argument("--space-placebo-seed", type=int, default=None)
     ap.add_argument("--ppc", type=int, default=0, help="posterior draws for the predictive check")
     ap.add_argument("--sim-from", default=None); ap.add_argument("--sim-effect", default="fitted", choices=["fitted", "null"])
+    ap.add_argument("--taxon", default="lob", choices=["lob", "shp"])
     ap.add_argument("--name", required=True); ap.add_argument("--uses", required=True); ap.add_argument("--out", required=True)
     a = ap.parse_args()
     import numpyro
@@ -131,7 +136,7 @@ def main():
     from numpyro.infer import MCMC, NUTS, Predictive, init_to_uniform
     from numpyro.diagnostics import summary
     t0 = time.time()
-    X = build(a.uses, omit_mpa=a.omit_mpa, permute_seed=a.permute_seed, space_placebo_seed=a.space_placebo_seed)
+    X = build(a.uses, omit_mpa=a.omit_mpa, permute_seed=a.permute_seed, space_placebo_seed=a.space_placebo_seed, taxon=a.taxon)
     truth = None
     if a.mode == "simulate":
         src = json.loads(Path(a.sim_from).read_text())
@@ -163,7 +168,7 @@ def main():
                             inc=np.asarray(flat["inc"]).mean(0).tolist(), lam=np.asarray(flat["lam"]).mean(0).tolist()),
              n_groups=int(len(X["n"])), n_animals=int(X["n"].sum()), n_legal=int(X["k"].sum()), stations=int(X["W"].shape[0]),
              mpas=X["mpas"], omit_mpa=a.omit_mpa, permute_seed=a.permute_seed, space_placebo_seed=a.space_placebo_seed,
-             relabelled=X.get("relabelled"), legal_mm=LEGAL_MM, seconds=round(time.time() - t0))
+             relabelled=X.get("relabelled"), taxon=a.taxon, legal_size=SPEC[a.taxon]["legal"], legal_unit=SPEC[a.taxon]["unit"], seconds=round(time.time() - t0))
     if truth is not None:
         r["truth"] = truth; r["covered90"] = bool(r["E10"]["5.0%"] <= truth["E10"] <= r["E10"]["95.0%"])
         r["excludes_zero90"] = bool(r["E10"]["5.0%"] > 0 or r["E10"]["95.0%"] < 0)
