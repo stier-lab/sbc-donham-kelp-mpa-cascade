@@ -125,6 +125,11 @@ Each line gives what the gates allow us to say, under both curve priors. "Both" 
 | 15 | Sheephead density, size or biomass differs | **Not supported** | D7b flagged and D3 not robust; biomass no larger than placebos |
 | 16 | Trophic cascade (lobster up → urchins down → kelp up) | **Consistent under rw; partial under pw** | Under pw only lobster up, purple down and canopy amount up hold. Red urchin and kelp plants drop out. No sheephead contribution. These are separate per-taxon effects; the model does not estimate the causal pathway |
 
+## Decisions, 5 Dec (Adrian)
+- **Report 95% intervals.** The claims map is read at 95%; gates keep their declared 90% rules.
+- **Reference sites: follow Scott Gabara's advice.** Webster's Arch and Rodes Reef are excluded as references for every response; the joint model already excludes them. The San Miguel comparison (Hare Rock against Wyckoff Ledge and Miracle Mile) stays in, as a stated limitation.
+- **Urchin M3/M4 on the cleared count models (R31)** is running.
+
 ## Open items
 1. **R26 returned 4 Dec: PASS** (purple R23 M1 now 3/3; M2 0.002). **R28** (sheephead and red mass, longer chains; submitted 3 Dec 05:45). Each is the last retry for its gate. If a gate still fails, it stays failed.
 2. **Not run:** urchin M3/M4 simulations on the cleared count models. This needs a new, validated urchin hurdle count simulator (the existing hurdle simulator is kelp-only) plus about 240 fits. The current M3/M4 passes rest on F5's negative-binomial urchin count models.

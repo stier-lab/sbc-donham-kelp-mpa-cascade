@@ -1284,3 +1284,17 @@ Options put to Adrian (none run): (A) rerun the lobster mass family with `--pret
   - One round. If the pooled rule fails with the R31 urchin arms, it stays failed.
 - 07:45: R31 built on snapshot mpa-fix12-20261205 (fix11 code and data plus the changed run_multi.py and hurdle_simulation.py; md5-checked; diff limited to the R31 lines). Smoke test7 1342273: test_hurdle.py passes; a short purple simulate-and-fit ran end to end. Lists fix_fu_sim_pur and fix_fu_sim_red (120 each); arrays fu-pur 1342282 and fu-red 1342280 (%30 each; about 252 cores with R28 sheephead), held on the smoke test. First fu-pur submission 1342279 was cancelled before it started: a comma inside --export would have truncated MPA_INIT_PHI; resubmitted with the variables exported in the shell, as R23.
 - Early warning from the smoke data set (one draw, not the declared check): purple simulated positive medians are below the observed ones (KFM 76 vs 397; LTER 24 vs 72; PISCO 579 vs 556); zero shares are within 0.03. The declared source check (factor 3 on the median over 20 sets) may fail for KFM. The rule stays as written.
+
+### 5 Dec 2026 — reference sites: follow Scott Gabara's advice (Adrian, 07:13)
+
+Scott's 2 Nov email (1a19e58eb1617e1c), read again from the archived text before recording this:
+- **Webster's Arch (a-k-35, Santa Barbara Island):** offshore pinnacle; "could be excluded from the unprotected sites". **Decision: excluded as a reference for every response, fish included.**
+- **Rodes Reef (a-k-05, Santa Rosa):** north side, no good protected comparison; "could be excluded". **Decision: excluded.** It contributes to no current fit.
+- **San Miguel (Hare Rock protected, north; Wyckoff Ledge and Miracle Mile unprotected, south):** "always been a concern". Scott did not advise excluding it. **Decision: kept, stated as a limitation, with the Harris Point omission reported as a sensitivity.** Not chosen from results.
+- Gull Island KFM stays excluded (earlier researcher-scope decision; Yellowbanks is the best but distant comparison).
+
+Where each analysis stands:
+- **Joint model:** already matches. Sheephead has excluded Webster's Arch since 21 Nov; the benthic taxa never used it; Rodes Reef is in no roster. Wyckoff Ledge and Hare Rock are in all five rosters and Miracle Mile in sheephead. No refit needed.
+- **Integrated review (outputs/integrated_review_20261103):** still includes Webster's Arch for Santa Barbara Island sheephead density. The fitted Webster-only omission (outputs/kfm_reference_sensitivity_20261103) is now the adopted reference definition for that history: local trend −0.4% per year (−7.9 to +7.6) instead of +3.4% (−3.8 to +11.2); no years lost. The dated folder is not rebuilt in place (other documents are hash-bound to it); a rebuild under a new date is needed only if the integrated review is taken forward for the paper.
+- **Frozen pipeline and paper:** unchanged (off limits; the paper's sheephead histories still include Webster's Arch). To be changed only in a coordinated rebuild.
+- The unsent draft to Scott (local_archive/email_drafts_2026-11-09/.../SCOTT_DRAFT.md) asked whether to exclude these sites; that question is now settled. Not sent.
