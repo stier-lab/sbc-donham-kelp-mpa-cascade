@@ -38,5 +38,7 @@ pull mpa-fix11-20261126 fix_r26_pur; pull mpa-fix11-20261126 fix_r27_pur   # R26
 pull mpa-fix9-20261124 fix_r28_shp; pull mpa-fix11-20261126 fix_r28_red   # R28 3 Dec
 pull mpa-fix11-20261126 fix_fx_real; pull mpa-fix11-20261126 fix_fxp_perm   # R29 4 Dec
 pull mpa-fix11-20261126 fix_ls_real; pull mpa-fix11-20261126 fix_ls_sim   # R30 4 Dec
+for b in fix_fu_sim fix_lsh_real fix_lsh_sim fix_fh_real; do pull mpa-fix12-20261205 $b; done   # R31-R33 5 Dec
 python3 code/joint_model/report_fixes_20261117.py
 python3 code/joint_model/report_legal_share.py
+python3 code/joint_model/report_legal_share.py shp
