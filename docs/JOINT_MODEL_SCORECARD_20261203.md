@@ -1,6 +1,6 @@
 # Joint model: gate scorecard and claims map (draft, 3 Dec 2026)
 
-Status: **draft**. R26 (purple urchin mass, seed 2) has returned and converges (4 Dec). R28 (strict convergence for sheephead and red urchin mass) is still running; the rows it affects are marked *pending*. This is a review only; nothing is adopted into the paper. The frozen pipeline (`code/R/`), the paper and its figures are unchanged.
+Status: **draft**. R26 (purple urchin mass, seed 2) has returned and converges (4 Dec). R28 (strict convergence for sheephead and red urchin mass) is still running (1 of 6 back); the rows it affects are marked *pending*. Lobster mass and biomass now come from R29; see the lobster update. This is a review only; nothing is adopted into the paper. The frozen pipeline (`code/R/`), the paper and its figures are unchanged.
 
 Sources: `outputs/joint_model_20261109/REPORT_fixes_20261117.md` (pulled 3 Dec 05:20 PST) and `docs/FIXES_PLAN_20261117.md` (rules, every retry, all corrections). The rules are as declared before each fit. A gate that failed stays failed and narrows the claim. Results are reported for both curve priors: random walk (rw) and piecewise (pw).
 
@@ -33,6 +33,23 @@ The gates use 90% intervals, as declared. The paper will likely report 95% inter
 Sources: density from the main ppc fits (fd_ppc lobster/sheephead/kelp rw; fg_ppc kelp pw; fy_ppc purple; fb_ppc red), mass/biomass from seed-1 main fits (fm, fq, fr), canopy from fclong. The purple rw depth-13 and R26 seed-2 fits agree to within 0.01.
 
 **What changes at 95%:** kelp plant density no longer excludes zero under either prior. Purple urchin biomass, red urchin density and kelp plant biomass exclude zero under the random walk only. Purple urchin mass is borderline (+0.01). Sheephead density and canopy presence cross zero under both priors. These two already failed their checks. Unchanged at 95% under both priors: lobster density and biomass, purple urchin density, canopy amount.
+
+## Lobster update, 4 Dec: R29 (mass with pre-trend) and R30 (legal-size share)
+
+**R29 replaces the F5 lobster mass and biomass rows below.** The F5 lobster mass fits lacked the pre-trend term that the cleared lobster count model has; R29 adds it and changes nothing else (declared 4 Dec 10:05, before fitting).
+
+| | rw: mean, 90%, 95% | pw: mean, 90%, 95% |
+|---|---|---|
+| Density (in the mass fit) | +0.88 [+0.34, +1.42] [+0.25, +1.54] | +0.82 [+0.24, +1.34] [+0.16, +1.49] |
+| Mass per animal | +0.31 [+0.10, +0.49] [+0.08, +0.55] | +0.26 [−0.00, +0.46] [−0.01, +0.53] |
+| Biomass | **+1.19 [+0.63, +1.78] [+0.52, +1.89]** (3.3×) | **+1.08 [+0.48, +1.68] [+0.37, +1.81]** (2.9×) |
+| Biomass, placebo-adjusted (option B) | +1.07 (placebo mean +0.12, SD 0.24) | +0.96 (same rw placebos) |
+
+R29 gates: **M6 space placebo PASS** (biomass placebo mean +0.12, 5 of 10 positive, 0 of 10 exclude zero; mass −0.05). M8 PASS (0.92, 0.91). M9 PASS (largest biomass shift +0.20). M2 PASS (0.013). Label shuffles rw PASS (0 of 20 as large, mass and biomass); pw 9 of 20 back, 11 running. **M7 still FAILS** on the same two statistics (LTER upper tail; before–after size contrast, which rests on 112 animals). **M1 strict FAILS on the zero-divergence clause only**: rw seeds have 2 and 1 divergent transitions in 12,000 draws (R-hat 1.004–1.005, n_eff 800–934; pw has 0). The density effect now equals the count-gate estimate (+0.88), as expected. Biomass fell from +1.42 to +1.19, as written down before fitting.
+
+**Size wording (option C):** lobster size and biomass are post-protection differences between protected and reference sites. No MPA has enough before-period size data to qualify as a before–after comparison in the mass layer, so no before–after size change is claimed.
+
+**R30, share of measured lobsters at or above legal size** (82.55 mm; supporting response; `REPORT_legal_share.md`). After protection the raw share is 37% protected vs 14% reference. Model E10 (log odds ratio): rw +1.19, 90% [+0.69, +1.73], 95% [+0.59, +1.85], odds ratio 3.3 (share 0.15 → 0.37); pw +1.02, 90% [+0.42, +1.61], 95% [+0.29, +1.73], odds ratio 2.8. Gates: L2 seeds PASS; L3 calibration PASS (18/20 and 19/20 cover; 1/20 false positives); L5 shuffles PASS both priors (0 of 20 as large); L6 placebo PASS (mean −0.42, none excludes zero); L7 predictive check PASS both priors; L9 leave-one-out range +1.09 to +1.24. **L1 strict FAILS on the zero-divergence clause** (1 divergent transition in 8,000 in each rw fit; R-hat ≤ 1.004, n_eff ≥ 1,226; pw 0).
 
 ## Which model each line uses
 
@@ -92,8 +109,8 @@ Each line gives what the gates allow us to say, under both curve priors. "Both" 
 | # | Claim | Status | Basis |
 |---|---|---|---|
 | 1 | Lobster density is higher inside MPAs | **Supported, both** | All D gates pass; D3 robust; intervals exclude zero under both priors |
-| 2 | Lobster biomass is higher | **Supported, both, with caveat** | Intervals well above zero; no placebo comes close (R8, R17). M6 fails because placebo biomass leans positive (+0.24); M7 contrast fails on thin pre-protection size data |
-| 3 | Lobsters are larger (mass per animal) | **rw only; weak** | rw +0.31 excludes zero; pw lower bound is −0.00. Shuffles pass; M7 contrast fails |
+| 2 | Lobster biomass is higher (post-protection difference) | **Supported, both (90% and 95%), with caveats** | R29: +1.19 rw, +1.08 pw; M6 now passes; shuffles pass. Caveats: M7 contrast fails on thin before-period sizes; rw fits have 1–2 divergent transitions. R30 legal-size share agrees (odds ratio about 3) |
+| 3 | Lobsters are larger (post-protection difference) | **Mass per animal: rw only. Legal-size share: both priors (R30)** | rw +0.31 excludes zero; pw lower bound is −0.00. Shuffles pass; M7 contrast fails |
 | 4 | Purple urchin density is lower | **Supported, both** | All D gates pass after R22/R25/R27; D3 robust |
 | 5 | Purple urchin biomass is lower | **Supported, both at 90%; rw only at 95%** | M1 passes after R26; M5–M9 pass; pw 95% interval reaches +0.08 |
 | 6 | Purple urchins are larger | **rw only** | pw interval crosses zero |
