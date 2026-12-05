@@ -36,3 +36,13 @@ Reported for the record, not as tests: MPA age (confounded with 1), human gravit
 - Variable selection or multi-moderator models beyond the cohort check.
 - Urchin-fishery pressure: no block-level landings are held, and CDFW block data would be restricted.
 - Station-scale moderators of SST, nitrate or waves: the source values barely differ between stations in one MPA.
+
+## First pass (exploratory), declared 5 Dec 2026 11:35 PST before running
+
+Adrian asked for a first look at what the layers help predict. Declared before any covariate is joined to a result:
+
+- **Outcomes.** Per-history effects already on disk from the integrated review (`outputs/integrated_review_20261103/model_results.csv`, rho = 0): the post-protection recovery slope (log ratio per year; 162 histories) and the before-after level change (62 histories). The joint model did not save per-MPA effects, so it is not used here.
+- **Responses.** All nine: density and biomass for red urchin, purple urchin, lobster, sheephead; kelp biomass.
+- **Moderators.** All ten, each alone, standardized across MPAs: SST, wave height, diver relief, DEM slope, hard-bottom share (200 m), log human gravity, log MPA area, cohort (2003 vs 2012), log distance of protected stations to the boundary, and protected-minus-reference relief.
+- **Model.** `metafor::rma.mv`, sampling variance = SE squared, random intercepts for MPA and history within MPA, t-tests. Spearman rank correlation of MPA-mean effects as a second column. Benjamini-Hochberg across the full grid.
+- **Reporting.** Every slope in one table and one heat map, k shown, nothing dropped. Nothing here selects a moderator, cohort or specification for the paper or the joint model. After this pass the three-moderator plan above is no longer blind to results; if it is run later, all three are reported regardless of what this pass shows.

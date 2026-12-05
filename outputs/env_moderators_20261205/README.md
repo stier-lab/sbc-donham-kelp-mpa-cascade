@@ -62,3 +62,13 @@ Rebuild: `python3 code/tools/build_station_env_covariates.py`, then `extract_sta
 - `sbc-kelp-metapopulation` logged today that Tom Bell's island wave-model package (367 points, daily Hs 2004–2023) exists on Drive but is not yet downloaded. It would give station-scale waves at the islands, where the Bell product is coarsest.
 - `docs/MALAKHOFF_2021_REPLICATION.md` in this repository is a partial reconstruction of Malakhoff and Miller, not cleared for the paper.
 - `code/R/16_environmental_moderators.R` (frozen pipeline) already tests per-MPA moderators on the paper's effect sizes; this folder adds station-level values, relief, reef extent and boundary distance.
+
+## First pass: what the layers help predict (exploratory, 5 Dec 2026)
+
+Declared in `docs/MODERATOR_PLAN_DRAFT_20261205.md` before running. `first_pass/moderator_grid.csv` and `.png` hold every slope; `code/tools/explore_env_moderators.R` rebuilds them. Outcomes are the integrated review's per-history recovery slopes (162 histories) and before-after level changes (62), not joint-model effects.
+
+- 139 slopes could be estimated. Four have p < 0.05; about seven are expected by chance. One has q < 0.10.
+- That one is lobster density level change against waves, from 6 MPAs; its rank correlation is -0.49 (p = 0.36). Not robust.
+- The only pattern with any coherence is waves: kelp biomass recovers more slowly at wavier MPAs (-0.11 log units per year per SD, 95% interval -0.22 to -0.001, 15 MPAs), and purple urchin trends are less negative there (t = 1.7 density, 2.0 biomass). Direction matches the published wave hypothesis; the evidence does not clear chance across the grid.
+- SST, diver relief, DEM slope, hard-bottom share, MPA area, gravity, cohort, boundary distance and the protected-minus-reference relief difference predict nothing consistent. Sheephead rows are flat for every moderator (all |t| <= 1.1 for recovery slope).
+- Reading: with 5 to 17 MPAs per response, this pass could only have detected large moderator effects. It does not show the layers are irrelevant; it shows they do not explain much of the between-MPA variation in these per-history estimates.
