@@ -1,6 +1,6 @@
 # Joint model: gate scorecard and claims map (draft, 3 Dec 2026)
 
-Status: **draft**. R26 (purple urchin mass, seed 2) has returned and converges (4 Dec). R28 red urchin is back (5 Dec; final); R28 sheephead is back (6 Dec; final): M1 now passes 3/3 and the effects did not move. Still out: R31 (urchin simulations, about five more days), R32b (three reruns for the sheephead legal-size share) and R33 (sheephead mass with the pre-trend term). Lobster mass and biomass now come from R29; see the lobster update. This is a review only; nothing is adopted into the paper. The frozen pipeline (`code/R/`), the paper and its figures are unchanged.
+Status: **draft**. R26 (purple urchin mass, seed 2) has returned and converges (4 Dec). R28 red urchin is back (5 Dec; final); R28 sheephead is back (6 Dec; final): M1 now passes 3/3 and the effects did not move. Still out: R31 (urchin simulations, about five more days), R33 (sheephead mass with the pre-trend term). Lobster mass and biomass now come from R29; see the lobster update. This is a review only; nothing is adopted into the paper. The frozen pipeline (`code/R/`), the paper and its figures are unchanged.
 
 Sources: `outputs/joint_model_20261109/REPORT_fixes_20261117.md` (pulled 3 Dec 05:20 PST) and `docs/FIXES_PLAN_20261117.md` (rules, every retry, all corrections). The rules are as declared before each fit. A gate that failed stays failed and narrows the claim. Results are reported for both curve priors: random walk (rw) and piecewise (pw).
 
@@ -55,7 +55,7 @@ R29 gates: **M6 space placebo PASS** (biomass placebo mean +0.12, 5 of 10 positi
 
 - **R28.** The sheephead mass fits now meet the strict numerical rule in all three runs. Mass +0.10, 95% about [-0.12, +0.33] (rw); biomass +0.25, 90% [-0.05, +0.54]. Nothing moved by more than 0.01. Sheephead size and biomass still do not differ clearly in this model, and it still lacks the pre-trend term that the count model has (R33, running).
 - **R32, share of measured sheephead at or above legal size (30.48 cm).** Protected reefs have a larger share of legal-size fish 10 years after protection: log odds ratio +0.63, 95% [+0.09, +1.16] under the random walk (share 0.29 at the reference baseline, 0.44 protected); +0.56, 95% [+0.01, +1.09] piecewise. It passes calibration (L3: covers truth 18/20; excludes zero in 2/20 null data sets), the label shuffle (L5: 0 of 19 and 0 of 20 as large), the reference-only placebo (L6: mean +0.10) and the predictive check (L7). Leave-one-MPA-out range +0.49 to +0.81.
-- **Not final.** L1 and L2 fail because one chain in the rw seed-2 fit ran away in the dispersion parameter (R-hat 3e5). Seed 1 and the piecewise fit are clean. R32b reruns seed 2 and adds seeds 3 and 4 (job 1344784); L1 passes only if all are clean. Under the piecewise prior the 95% interval only just excludes zero.
+- **L1 stays FAILED (R32b, 6 Dec; last attempt).** Seeds 1, 3 and 4 are strict-clean and agree within 0.01 (+0.63, +0.62, +0.62). Seed 2 has a chain that runs away in the dispersion parameter, and rerunning it reproduced the failure exactly. By the declared rule one bad run in four fails the gate. The effect is reported from seed 1 with that caveat. Under the piecewise prior the 95% interval only just excludes zero.
 - **Reading.** Sheephead numbers show no protection effect. The size signal is there in the legal-size share, where the mean-mass model saw none. This matches the raw data (41.9% vs 26.7% legal after protection) and the published emphasis on size.
 
 ## Which model each line uses
@@ -130,7 +130,7 @@ Each line gives what the gates allow us to say, under both curve priors. "Both" 
 | 13 | Canopy amount when present is higher | **Supported, both** | All gates pass except pw shuffle calibration (intervals too wide, the conservative direction) |
 | 14 | Canopy presence is higher | **Not supported** | Shuffle bias fails under both priors |
 | 15 | Sheephead density or biomass differs | **Not supported** | D7b flagged and D3 not robust; biomass no larger than placebos; M1 now passes (R28) |
-| 15b | A larger share of sheephead are legal size inside MPAs | **Supported under both priors, pending R32b** | R32: +0.63 [+0.09, +1.16] rw, +0.56 [+0.01, +1.09] pw (95%); L3, L5, L6, L7 pass; L1/L2 fail on one runaway chain in seed 2 |
+| 15b | A larger share of sheephead are legal size inside MPAs | **Supported under both priors, with a convergence caveat** (L1 failed: one seed in four) | R32: +0.63 [+0.09, +1.16] rw, +0.56 [+0.01, +1.09] pw (95%); L3, L5, L6, L7 pass; L1/L2 fail on one runaway chain in seed 2 |
 | 16 | Trophic cascade (lobster up → urchins down → kelp up) | **Consistent under rw; partial under pw** | Under pw only lobster up, purple down and canopy amount up hold. Red urchin and kelp plants drop out. No sheephead contribution. These are separate per-taxon effects; the model does not estimate the causal pathway |
 
 ## Decisions, 5 Dec (Adrian)
