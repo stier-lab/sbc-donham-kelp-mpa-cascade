@@ -132,42 +132,86 @@ def icon(fig, taxon, x, y, h, right=False):
 
 
 _MAP = {}
+DEM_SVC = "https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_all/ImageServer/exportImage"
+DEM_CACHE = ROOT / "tmp/moderators/map_dem"
+# Palette and symbols follow the paper's Figure 1 (code/R/11_figures.R), which is read here, not changed.
+OCEAN = ["#D6E8F0", "#8FBDD6", "#5A8DB8", "#1A4A7A"]; LAND = ["#C4B9A0", "#E8DCC8", "#F5F0E1", "#FEFCF7"]
+SHAPE = {"KFM": "s", "LTER": "o", "PISCO": "^"}; INSIDE, OUTSIDE = "#2A7B8E", "#8C7B6A"
+
+
+def dem(tag, x0, x1, y0, y1, nx):
+    """Elevation (m, negative below sea level) from NOAA NCEI's DEM mosaic for a lon/lat box; cached GeoTIFF."""
+    import rasterio, urllib.parse, urllib.request
+    DEM_CACHE.mkdir(parents=True, exist_ok=True)
+    f = DEM_CACHE / f"{tag}_{nx}.tif"
+    if not f.exists():
+        ny = int(round(nx * (y1 - y0) / (x1 - x0) * 1.2))
+        q = dict(bbox=f"{x0},{y0},{x1},{y1}", bboxSR=4326, imageSR=4326, size=f"{nx},{ny}", format="tiff", pixelType="F32",
+                 interpolation="RSP_BilinearInterpolation", f="image")
+        with urllib.request.urlopen(DEM_SVC + "?" + urllib.parse.urlencode(q), timeout=90) as r:
+            f.write_bytes(r.read())
+    with rasterio.open(f) as r:
+        z = r.read(1).astype(float)
+    z[np.abs(z) > 1e4] = np.nan
+    return z
+
+
+def basemap(ax, z, ext, zmax):
+    from matplotlib.colors import LinearSegmentedColormap, LightSource
+    sea = np.where(z < 0, -z, np.nan); land = np.where(z >= 0, z, np.nan)
+    ax.imshow(sea, extent=ext, cmap=LinearSegmentedColormap.from_list("o", OCEAN), vmin=0, vmax=zmax, interpolation="nearest", aspect="auto")
+    hs = LightSource(azdeg=315, altdeg=35).hillshade(np.nan_to_num(np.where(z >= 0, z, 0)), vert_exag=0.02 if zmax > 500 else 2)
+    ax.imshow(np.where(np.isfinite(land), hs, np.nan), extent=ext, cmap=LinearSegmentedColormap.from_list("l", LAND), vmin=0, vmax=1, interpolation="nearest", aspect="auto")
+    xs = np.linspace(ext[0], ext[1], z.shape[1]); ys = np.linspace(ext[3], ext[2], z.shape[0])
+    lev = [-1000, -200] if zmax > 500 else [-60, -30, -10]
+    ax.contour(xs, ys, np.nan_to_num(z, nan=0.0), levels=lev, colors="white", linewidths=0.25, alpha=0.45, linestyles="solid")
+    ax.contour(xs, ys, np.nan_to_num(z, nan=0.0), levels=[0], colors="#3D3D3D", linewidths=0.5)
 
 
 def locator(fig, mpa, lat0, lon0):
-    """Regional locator and a close-up with the MPA boundary and the diver stations."""
+    """Regional locator and a close-up with bathymetry, the MPA boundary and the diver stations."""
     if not _MAP:
-        _MAP["land"] = gpd.read_file(ROOT / "data/external/map_context/ne_10m_land_socal.geojson")   # Natural Earth 10 m land, clipped
         m = gpd.read_file(ROOT / "data/external/tom_bell_2026-10-20/02_MPA_CA.shp"); _MAP["mpa"] = m[m.Study_Regi.isin(["SCSR", "CCSR"])]
         _MAP["st"] = pd.read_csv(ROOT / "outputs/env_moderators_20261205/station_env_all.csv")
-    land, mp, st = _MAP["land"], _MAP["mpa"], _MAP["st"]
+        _MAP["reg"] = dem("region", -120.75, -116.95, 32.4, 34.75, 520)
+    mp, st = _MAP["mpa"], _MAP["st"]
     norm = lambda t: str(t).lower().replace(" 2003", "").replace(" 1978", "").replace(" pt ", " point ").replace(" rk ", " rock ").replace(" (no-take)", "").replace("'", "")
     poly = mp[mp.NAME.map(norm) == norm(mpa)]
     s = st[st.MPA == mpa]
     if len(poly):
         c = poly.geometry.union_all().centroid; lon0, lat0 = c.x, c.y
-    a1 = fig.add_axes([0.615, 0.868, 0.185, 0.105]); land.plot(ax=a1, color="#d9d4c7", edgecolor="#8a8474", lw=0.3)
-    a1.plot(lon0, lat0, marker="*", ms=11, color="#c8553d", mec="k", mew=0.4, zorder=5)
-    a1.set_xlim(-120.75, -116.95); a1.set_ylim(32.4, 34.75); a1.set_aspect(1.2)
+    a1 = fig.add_axes([0.615, 0.868, 0.185, 0.105])
+    basemap(a1, _MAP["reg"], (-120.75, -116.95, 32.4, 34.75), 3000)
+    mp.plot(ax=a1, facecolor="#5A6A7A", edgecolor="none", alpha=0.55)
+    a1.plot(lon0, lat0, marker="*", ms=10, color="#F2C14E", mec="k", mew=0.5, zorder=5)
+    a1.set_xlim(-120.75, -116.95); a1.set_ylim(32.4, 34.75)
     a2 = fig.add_axes([0.805, 0.868, 0.15, 0.105])
     xs = list(s.lon) + ([poly.total_bounds[0], poly.total_bounds[2]] if len(poly) else [lon0 - 0.03, lon0 + 0.03])
     ys = list(s.lat) + ([poly.total_bounds[1], poly.total_bounds[3]] if len(poly) else [lat0 - 0.03, lat0 + 0.03])
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     half = max((max(xs) - min(xs)) / 2 * 1.2, (max(ys) - min(ys)) / 2 * 1.2 * 1.2 * 0.15 / 0.105 * 8.5 / 11, 0.02)
     hy = half / 1.2 * 0.105 / 0.15 * 11 / 8.5
-    land.plot(ax=a2, color="#d9d4c7", edgecolor="#8a8474", lw=0.3)
-    if len(poly): poly.plot(ax=a2, facecolor="#c8553d22", edgecolor="#c8553d", lw=0.9)
-    for role, col, lab in (("reference", "white", "reference"), ("mpa", "#c8553d", "protected")):
-        d = s[s.role == role]
-        if len(d): a2.scatter(d.lon, d.lat, s=9, c=col, edgecolors="k", linewidths=0.4, zorder=5, label=lab)
-    a2.set_xlim(cx - half, cx + half); a2.set_ylim(cy - hy, cy + hy); a2.set_aspect(1.2)
+    ext = (cx - half, cx + half, cy - hy, cy + hy)
+    try:
+        z = dem("zoom_" + norm(mpa).replace(" ", "_"), ext[0], ext[1], ext[2], ext[3], 380)
+        basemap(a2, z, ext, max(60.0, float(np.nanpercentile(np.where(z < 0, -z, np.nan), 98))))
+    except Exception as err:
+        print("no close-up elevation for", mpa, str(err)[:60]); a2.set_facecolor(OCEAN[0])
+    if len(poly): poly.plot(ax=a2, facecolor="#5A6A7A55", edgecolor="#2f3b47", lw=0.9)
+    for role, col, lab in (("reference", OUTSIDE, "reference"), ("mpa", INSIDE, "protected")):
+        for prog, mk in SHAPE.items():
+            d = s[(s.role == role) & (s.program == prog)]
+            if len(d): a2.scatter(d.lon, d.lat, s=13, c=col, marker=mk, edgecolors="white", linewidths=0.5, zorder=5)
+        if (s.role == role).any(): a2.scatter([], [], s=13, c=col, marker="o", edgecolors="white", linewidths=0.5, label=lab)
+    a2.set_xlim(ext[0], ext[1]); a2.set_ylim(ext[2], ext[3])
     km = 5 if half * 2 * 92 > 15 else 2 if half * 2 * 92 > 6 else 1
-    x0 = cx - half * 0.9; y0 = cy - hy * 0.88; a2.plot([x0, x0 + km / 92.0], [y0, y0], color="k", lw=1.2); a2.text(x0, y0 + hy * 0.06, f"{km} km", fontsize=5)
-    if len(s): a2.legend(fontsize=4.8, frameon=False, loc="upper right", handletextpad=0.1, borderpad=0.1)
+    x0 = cx - half * 0.9; y0 = cy - hy * 0.88; a2.plot([x0, x0 + km / 92.0], [y0, y0], color="k", lw=1.2); a2.text(x0, y0 + hy * 0.07, f"{km} km", fontsize=5)
+    if len(s):
+        lg = a2.legend(fontsize=4.8, frameon=True, loc="upper right", handletextpad=0.1, borderpad=0.25, framealpha=0.8, edgecolor="none")
     a1.add_patch(plt.Rectangle((cx - half, cy - hy), 2 * half, 2 * hy, fill=False, ec="k", lw=0.5))
     for a in (a1, a2):
-        a.set_xticks([]); a.set_yticks([]); a.set_facecolor("#eef3f6")
-        for sp in a.spines.values(): sp.set_linewidth(0.5)
+        a.set_xticks([]); a.set_yticks([]); a.set_aspect("auto")
+        for sp in a.spines.values(): sp.set_linewidth(0.5); sp.set_color("#3D3D3D")
 
 
 def page(pdf, mpa, e, an, env, meta):
@@ -238,7 +282,7 @@ def page(pdf, mpa, e, an, env, meta):
     notes = ["Before-after: average change in the protected/reference ratio over the observed post years, against a flat baseline. Post-only: trend per year after protection; "
              "it cannot show a change at protection or separate protection from habitat.",
              "Clear = the model interval (main fit and three fixed serial-correlation settings) and a simple check on the annual values (Newey-West) both exclude zero; suggestive = one of the two. "
-             "Dashed line = protection.", "† = pre-protection trend present. ‡ = the model put year-to-year process variance at zero, so the interval shown is too narrow; the grade does not rest on it alone."]
+             "Dashed line = protection. Maps: squares KFM, circles LTER, triangles PISCO; depth from NOAA NCEI elevation models.", "† = pre-protection trend present. ‡ = the model put year-to-year process variance at zero, so the interval shown is too narrow; the grade does not rest on it alone."]
     if mpa == "Harris Point SMR":
         notes.append("Reference caution: the San Miguel reference stations (Wyckoff Ledge, Miracle Mile) were questioned by Scott Gabara; results here are a stated limitation.")
     if mpa == "Santa Barbara Island SMR":
