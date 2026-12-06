@@ -122,11 +122,13 @@ def sentence(r):
     return s
 
 
-def icon(fig, taxon, x, y, h, right=False):
+def icon(fig, taxon, x, y, h, right=False, maxw=None):
     f = ICONS / f"{taxon.lower().replace(' ', '_')}.png"
     if not f.exists():
         return 0.0
     im = plt.imread(f); w = h * im.shape[1] / im.shape[0] * 11 / 8.5
+    if maxw and w > maxw:
+        y += (h - h * maxw / w) / 2; h *= maxw / w; w = maxw
     ax = fig.add_axes([x - w if right else x, y, w, h]); ax.imshow(im); ax.axis("off")
     return w
 
@@ -214,6 +216,45 @@ def locator(fig, mpa, lat0, lon0):
         for sp in a.spines.values(): sp.set_linewidth(0.5); sp.set_color("#3D3D3D")
 
 
+GOOD, BAD, GREY = "#1f7a8c", "#c8553d", "#a9a9a9"
+
+
+def fold(x):
+    """Log ratio to plain words: +35%, 4.2x, or one-fifth style divisor."""
+    r = float(np.exp(x))
+    if r >= 10: return f"{r:.0f}×" if r < 1000 else ">1000×"
+    if r >= 2: return f"{r:.1f}×"
+    if r <= 0.1: return f"÷{1 / r:.0f}" if r > 0.001 else "÷>1000"
+    if r <= 0.5: return f"÷{1 / r:.1f}"
+    return f"{100 * (r - 1):+.0f}%"
+
+
+def shown(r):
+    """Estimate and interval shown on the page, as a change over ten years for post-only rows.
+    Where the review model put process variance at zero, the simple-check interval is shown instead."""
+    k = 1.0 if r.design == "before-after" else 10.0
+    if r.model_variance_at_zero and np.isfinite(r.simple_low):
+        return k * r.simple_estimate, k * r.simple_low, k * r.simple_high
+    return k * r.estimate, k * r.low, k * r.high
+
+
+def tone(r):
+    if r.grade == "no clear change": return GREY
+    return GOOD if r.expected_direction else BAD
+
+
+def species_verdict(g):
+    """One line per species: the strongest grade among its data series; 'mixed' if clear series disagree in direction."""
+    cl = g[g.grade == "clear"]; sg = g[g.grade == "suggestive"]
+    if len(cl):
+        if cl.direction.nunique() > 1: return "Mixed", "↕", BAD, cl.iloc[0]
+        r = cl.iloc[0]; return ("Clear increase" if r.direction == "up" else "Clear decrease"), ("▲" if r.direction == "up" else "▼"), tone(r), r
+    if len(sg):
+        d = sg.direction.mode().iloc[0]; r = sg[sg.direction == d].iloc[0]
+        return ("Possible increase" if d == "up" else "Possible decrease"), ("△" if d == "up" else "▽"), tone(r), r
+    return "No clear change", "–", GREY, g.iloc[0]
+
+
 def page(pdf, mpa, e, an, env, meta):
     g = e[e.MPA == mpa]; a = an[(an.MPA == mpa) & an.response_supported & an.series_id.isin(g.series_id)]
     fig = plt.figure(figsize=(8.5, 11)); fig.subplots_adjust(left=0.07, right=0.95)
@@ -228,12 +269,17 @@ def page(pdf, mpa, e, an, env, meta):
     progs = ", ".join(sorted(g.program.unique()))
     fig.text(0.07, 0.938, " · ".join([b for b in bits if b]), fontsize=9, color="#333")
     fig.text(0.07, 0.924, f"Data: {progs}", fontsize=8.5, color="#333")
-    # headline counts
+    # headline: what changed, in words
     cl = g[g.grade == "clear"]; ba = g[g.design == "before-after"]
-    head = (f"{len(g)} response histories: {len(ba)} with before-and-after data, {len(g) - len(ba)} post-protection only. "
-            f"Clear change in {len(cl)} ({int(cl.expected_direction.sum())} in the expected direction); "
-            f"suggestive in {int((g.grade == 'suggestive').sum())}; no clear change in {int((g.grade == 'no clear change').sum())}.")
-    fig.text(0.07, 0.908, textwrap.fill(head, 68), fontsize=8.8, va="top")
+    if len(cl):
+        items = [f"{r.taxon.lower()} {r.response} {'up' if r.direction == 'up' else 'down'}" for r in cl.itertuples()]
+        head = "Clear change: " + "; ".join(dict.fromkeys(items)) + "."
+    elif (g.grade == "suggestive").any():
+        head = "No clear change. Some data series hint at one."
+    else:
+        head = "No clear change in any data series."
+    fig.text(0.07, 0.908, textwrap.fill(head, 44), fontsize=10.5, va="top", weight="bold", color="#111", linespacing=1.15)
+    fig.text(0.07, 0.862, f"{len(g)} data series: {len(ba)} with years before and after protection, {len(g) - len(ba)} after only.", fontsize=7.6, color="#555")
     if mpa in meta.index: locator(fig, mpa, meta.loc[mpa].Lat, meta.loc[mpa].Lon)
     # setting
     if v is not None:
@@ -243,13 +289,24 @@ def page(pdf, mpa, e, an, env, meta):
              f"stations {int(v.n_stations_mpa)} protected, {int(v.n_stations_reference)} reference")
         if np.isfinite(v.relief_index_all):
             s += f"; diver relief {v.relief_index_all:.2f} of 3 ({rk('relief_index_all')}), protected minus reference {v.relief_index_diff:+.2f}"
-        fig.text(0.07, 0.858, textwrap.fill(s + ".", 128), fontsize=7.6, color="#333", va="top")
+        fig.text(0.07, 0.855, textwrap.fill(s + ".", 150), fontsize=6.6, color="#555", va="top")
     else:
-        fig.text(0.07, 0.862, "Setting: satellite canopy only; no diver stations in the joint model, so no station layers.", fontsize=8.5, color="#333")
+        fig.text(0.07, 0.852, "Setting: satellite canopy only; no diver stations in the joint model, so no station layers.", fontsize=8.5, color="#333")
+    # species tiles: one verdict per species
+    present = [t for t in ORDER if (g.taxon == t).any()]
+    tw = 0.88 / 5
+    for i, t in enumerate(present):
+        word, glyph, col, r = species_verdict(g[g.taxon == t]); x = 0.07 + i * tw
+        fig.patches.append(plt.Rectangle((x, 0.762), tw - 0.012, 0.058, transform=fig.transFigure, facecolor=col + "18", edgecolor=col, lw=1.0))
+        icon(fig, t, x + 0.004, 0.772, 0.038, maxw=0.036)
+        fig.text(x + 0.044, 0.802, t, fontsize=7.8, weight="bold", color="#111")
+        fig.text(x + 0.044, 0.786, f"{glyph} {word}", fontsize=6.6, weight="bold", color=col if col != GREY else "#666")
+        sub = "" if word == "No clear change" else f"{r.response} · {r.program}"
+        fig.text(x + 0.044, 0.772, sub, fontsize=5.2, color="#555")
     # time series
     keys = g[["taxon", "response"]].drop_duplicates().values.tolist()
     n = len(keys); ncol = 3; nrow = int(np.ceil(n / ncol))
-    top, h = 0.815, 0.36
+    top, h = 0.752, 0.30
     for i, (tx, rs) in enumerate(keys):
         ax = fig.add_axes([0.08 + (i % ncol) * 0.30, top - (i // ncol + 1) * (h / max(nrow, 2)) + 0.035, 0.25, h / max(nrow, 2) - 0.065])
         for _, r in g[(g.taxon == tx) & (g.response == rs)].iterrows():
@@ -260,34 +317,61 @@ def page(pdf, mpa, e, an, env, meta):
         fig.text(bb.x0 + w_ + 0.006, bb.y1 + 0.010, f"{tx} {rs}", fontsize=8); ax.tick_params(labelsize=6.5)
         for sp in ("top", "right"): ax.spines[sp].set_visible(False)
         if i == 0: ax.set_ylabel("log(protected / reference)", fontsize=6.5)
-        ax.legend(fontsize=5.5, frameon=False, loc="best")
-    # table
-    y0 = top - h - 0.02
-    fig.text(0.07, y0, "Evidence by response", fontsize=10.5, weight="bold")
-    cols = [(0.07, "Response"), (0.25, "Data"), (0.33, "Design"), (0.45, "Years b/a"), (0.54, "Estimate (95% interval)"), (0.76, "Evidence")]
-    y = y0 - 0.022
-    for x, t in cols: fig.text(x, y, t, fontsize=7.5, weight="bold")
-    step = min(0.0165, (y - 0.13) / max(len(g), 1))
+        ax.legend(fontsize=5.2, frameon=False, loc="upper left", ncol=3, bbox_to_anchor=(0.0, 1.0), borderpad=0, handlelength=1.2, columnspacing=0.8)
+    # evidence chart: every data series on one scale
+    y0 = top - h - 0.012
+    fig.text(0.07, y0, "What each data series shows", fontsize=10.5, weight="bold")
+    fig.text(0.07, y0 - 0.013, "Change in the protected-to-reference ratio: after vs before protection, or per decade for after-only series.", fontsize=6.4, color="#555")
+    n_r = len(g); ytop = y0 - 0.036; step = min(0.0175, (ytop - 0.125) / max(n_r, 1)); ybot = ytop - step * n_r
+    X0, X1, LIM = 0.385, 0.70, np.log(100.0)
+    ax = fig.add_axes([X0, ybot, X1 - X0, ytop - ybot]); ax.set_xlim(-LIM, LIM); ax.set_ylim(n_r, 0); ax.set_zorder(5)
+    for xv in np.log([0.01, 0.1, 10, 100]): ax.axvline(xv, color="#e6e6e6", lw=0.6)
+    ax.axvline(0, color="#555", lw=0.8)
     last = None
-    for _, r in g.iterrows():
-        y -= step
-        c = {"clear": "#111", "suggestive": "#555", "no clear change": "#999"}[r.grade]
-        ev = r.grade + ("" if r.grade == "no clear change" else f", {r.direction}" + ("" if r.expected_direction else " (unexpected)"))
-        if r.pretrend_flag: ev += " †"
-        if r.model_variance_at_zero: ev += " ‡"
+    for i, r in enumerate(g.itertuples()):
+        yc = ytop - step * (i + 0.5); col = tone(r); est, lo, hi = shown(r)
+        if i % 2 == 0: fig.patches.append(plt.Rectangle((0.07, yc - step / 2), 0.88, step, transform=fig.transFigure, facecolor="#f6f6f4", edgecolor="none", zorder=0))
         if r.taxon != last:
-            icon(fig, r.taxon, 0.064, y - 0.003, 0.013, right=True); last = r.taxon
-        for x, t in zip([c_[0] for c_ in cols], [f"{r.taxon} {r.response}", r.program, r.design, f"{r.before_years}/{r.after_years}", sentence(r), ev]):
-            fig.text(x, y, t, fontsize=7.2, color=c, weight="bold" if r.grade == "clear" else "normal")
-    notes = ["Before-after: average change in the protected/reference ratio over the observed post years, against a flat baseline. Post-only: trend per year after protection; "
-             "it cannot show a change at protection or separate protection from habitat.",
-             "Clear = the model interval (main fit and three fixed serial-correlation settings) and a simple check on the annual values (Newey-West) both exclude zero; suggestive = one of the two. "
-             "Dashed line = protection. Maps: squares KFM, circles LTER, triangles PISCO; depth from NOAA NCEI elevation models.", "† = pre-protection trend present. ‡ = the model put year-to-year process variance at zero, so the interval shown is too narrow; the grade does not rest on it alone."]
+            icon(fig, r.taxon, 0.064, yc - 0.0065, 0.013, right=True); last = r.taxon
+        strong = r.grade == "clear"
+        fig.text(0.075, yc, f"{r.taxon} {r.response}", fontsize=7.0, va="center", weight="bold" if strong else "normal", color="#111" if r.grade != "no clear change" else "#777")
+        fig.text(0.232, yc, r.program, fontsize=6.6, va="center", color="#555")
+        # years before and after as a small bar
+        bx = 0.275; sc = 0.0018
+        fig.patches.append(plt.Rectangle((bx + 0.045 - sc * min(r.before_years, 25), yc - 0.003), sc * min(r.before_years, 25), 0.006, transform=fig.transFigure, facecolor="#bdbdbd", edgecolor="none"))
+        fig.patches.append(plt.Rectangle((bx + 0.046, yc - 0.003), sc * min(r.after_years, 25), 0.006, transform=fig.transFigure, facecolor="#555", edgecolor="none"))
+        fig.text(bx + 0.046 + sc * min(r.after_years, 25) + 0.004, yc, f"{r.before_years}|{r.after_years}", fontsize=5.4, va="center", color="#777")
+        # interval
+        l_, h_ = max(lo, -LIM), min(hi, LIM)
+        ax.plot([l_, h_], [i + 0.5] * 2, color=col, lw=2.2 if strong else 1.4, alpha=1 if r.grade != "no clear change" else 0.7, solid_capstyle="butt")
+        if lo < -LIM: ax.plot(-LIM, i + 0.5, marker="<", ms=3.5, color=col, clip_on=False)
+        if hi > LIM: ax.plot(LIM, i + 0.5, marker=">", ms=3.5, color=col, clip_on=False)
+        ax.plot(np.clip(est, -LIM, LIM), i + 0.5, marker="o" if r.design == "before-after" else "D", ms=5.5 if strong else 4.2, color=col,
+                mfc=col if r.design == "before-after" else "white", mew=1.1)
+        word = {"clear": "Clear", "suggestive": "Possible", "no clear change": "No clear change"}[r.grade]
+        if r.grade != "no clear change": word += " increase" if r.direction == "up" else " decrease"
+        flag = ("†" if r.pretrend_flag else "") + ("‡" if r.model_variance_at_zero else "")
+        fig.text(0.715, yc, f"{fold(est)}", fontsize=7.6, va="center", weight="bold" if strong else "normal", color=col if r.grade != "no clear change" else "#777")
+        fig.text(0.762, yc, f"{fold(lo)} to {fold(hi)}", fontsize=5.6, va="center", color="#777")
+        fig.text(0.845, yc, word + (" " + flag if flag else ""), fontsize=6.6, va="center", weight="bold" if strong else "normal", color=col if r.grade != "no clear change" else "#777")
+    ax.set_yticks([]); ax.set_xticks(np.log([0.01, 0.1, 1, 10, 100])); ax.set_xticklabels(["÷100", "÷10", "no change", "×10", "×100"], fontsize=5.8)
+    ax.tick_params(length=2, pad=1); ax.patch.set_alpha(0)
+    for sp in ax.spines.values(): sp.set_visible(False)
+    fig.text(0.232, ytop + 0.004, "Data", fontsize=6.2, color="#555"); fig.text(0.275, ytop + 0.004, "Years before | after", fontsize=6.2, color="#555")
+    fig.text(0.715, ytop + 0.004, "Change", fontsize=6.2, color="#555"); fig.text(0.762, ytop + 0.004, "95% interval", fontsize=6.2, color="#555"); fig.text(0.845, ytop + 0.004, "Reading", fontsize=6.2, color="#555")
+    ly = ybot - 0.032
+    for x, col, t in ((0.07, GOOD, "change in the expected direction"), (0.27, BAD, "change against expectation"), (0.44, GREY, "no clear change")):
+        fig.patches.append(plt.Rectangle((x, ly), 0.012, 0.007, transform=fig.transFigure, facecolor=col, edgecolor="none")); fig.text(x + 0.016, ly, t, fontsize=6.2, color="#444")
+    fig.text(0.59, ly, "● years before and after     ◇ after only (trend)", fontsize=6.2, color="#444")
+    notes = ["Expected: lobster, sheephead and kelp up; urchins down. A series with years before and after shows the average change after protection. An after-only series shows a trend, "
+             "given as change per decade; it cannot show a change at protection or rule out habitat differences.",
+             "Clear = the review model and a simple check on the yearly values both exclude no change. Possible = one of the two. Dashed line = protection year. Maps: squares KFM, circles LTER, triangles PISCO.",
+             "† a trend was already under way before protection. ‡ interval from the simple check, because the model's own interval was too narrow."]
     if mpa == "Harris Point SMR":
         notes.append("Reference caution: the San Miguel reference stations (Wyckoff Ledge, Miracle Mile) were questioned by Scott Gabara; results here are a stated limitation.")
     if mpa == "Santa Barbara Island SMR":
         notes.append("Reference caution: Webster's Arch is excluded as a reference in the joint model; this integrated-review build still includes it for sheephead.")
-    fig.text(0.07, 0.115, "\n".join(notes), fontsize=6.6, color="#444", va="top", wrap=True)
+    fig.text(0.07, 0.085, "\n".join(textwrap.fill(n_, 175) for n_ in notes), fontsize=6.0, color="#555", va="top")
     fig.text(0.07, 0.022, "Review only, 5 Dec 2026. Source: integrated review of 3 Nov 2026 (not the paper's frozen pipeline, not the joint model).", fontsize=6.3, color="#777")
     pdf.savefig(fig); plt.close(fig)
 
