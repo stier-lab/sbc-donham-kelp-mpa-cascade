@@ -362,13 +362,13 @@ def page(pdf, mpa, e, an, env, meta):
     cs = cannot_say(g, mpa, v); n_r = len(g)
     c_lines = sum(len(textwrap.wrap(c_, 150)) for c_ in cs[:4])
     c_h = (0.022 + 0.0125 * c_lines) if cs else 0.0
-    BOT = 0.105; avail = 0.718 - BOT; fixed = 0.040 + 0.022 + 0.050 + 0.045 + c_h + 0.025
+    BOT = 0.105; avail = 0.718 - BOT; fixed = 0.062 + 0.022 + 0.050 + 0.045 + c_h + 0.025
     step = float(np.clip((avail - fixed - 0.17) / max(n_r, 1), 0.0125, 0.022))
     ph = float(np.clip(avail - fixed - step * n_r, 0.10, 0.30))
     spare = avail - fixed - step * n_r - ph
     if spare > 0: step = min(0.024, step + spare / max(n_r, 1))
     ph = float(np.clip(avail - fixed - step * n_r, 0.10, 0.45))
-    p_top = 0.718 - 0.040; p_bot = p_top - ph
+    p_top = 0.718 - 0.062; p_bot = p_top - ph
     fig.text(0.07, 0.718, "Inside the protected area and on nearby unprotected reefs", fontsize=9.5, weight="bold")
     fig.text(0.07, 0.706, "One panel per species, from the data series named in each panel. Dashed line = protection.", fontsize=6.4, color="#555")
     for t in v:
@@ -378,7 +378,9 @@ def page(pdf, mpa, e, an, env, meta):
         ax.plot(d.year, yo, "-", lw=1.0, color=OUTSIDE, marker="o", ms=1.8, label="unprotected")
         ax.plot(d.year, yi, "-", lw=1.3, color=INSIDE, marker="o", ms=2.2, label="protected")
         ax.axvline(T - 0.5, color="k", lw=0.7, ls="--"); ax.set_ylim(bottom=0)
-        ax.set_title(f"{t} {r.response} · {r.program}", fontsize=6.6, loc="left", pad=2); ax.tick_params(labelsize=5.8, length=2, pad=1)
+        bb = ax.get_position(); w_ = icon(fig, t, bb.x0 - 0.016, bb.y1 + 0.004, 0.030, maxw=0.040)
+        fig.text(bb.x0 - 0.016 + w_ + 0.005, bb.y1 + 0.016, t, fontsize=7.4, weight="bold"); fig.text(bb.x0 - 0.016 + w_ + 0.005, bb.y1 + 0.006, f"{r.response} · {r.program}", fontsize=5.8, color="#555")
+        ax.tick_params(labelsize=5.8, length=2, pad=1)
         ax.set_ylabel(lab, fontsize=5.2, labelpad=1)
         for sp in ("top", "right"): ax.spines[sp].set_visible(False)
         if t == list(v)[0]: ax.legend(fontsize=5.2, frameon=False, loc="upper left", borderpad=0, handlelength=1.2)
