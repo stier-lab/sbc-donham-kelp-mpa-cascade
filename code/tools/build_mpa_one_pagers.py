@@ -255,74 +255,127 @@ def species_verdict(g):
     return "No clear change", "–", GREY, g.iloc[0]
 
 
+def join(xs):
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+PLURAL = {"Lobster": "lobsters", "Sheephead": "sheephead", "Red urchin": "red urchins", "Purple urchin": "purple urchins", "Kelp": "kelp"}
+
+
+def bottom_line(g, T):
+    """Plain-language reading for someone who cares about this site only. Built from the species verdicts by fixed templates."""
+    v = {t: species_verdict(g[g.taxon == t]) for t in ORDER if (g.taxon == t).any()}
+    by = lambda w: [PLURAL[t] for t, x in v.items() if x[0] == w]
+    out = []
+    ci, cd = by("Clear increase"), by("Clear decrease")
+    if ci or cd:
+        parts = ([f"{join(ci)} clearly increased"] if ci else []) + ([f"{join(cd)} clearly declined"] if cd else [])
+        out.append(f"Since protection in {T}, " + " and ".join(parts) + " inside the protected area, compared with nearby unprotected reefs.")
+    else:
+        out.append(f"Since protection in {T}, no species shows a clear change inside the protected area, compared with nearby unprotected reefs.")
+    pi, pd_, nc, mx = by("Possible increase"), by("Possible decrease"), by("No clear change"), by("Mixed")
+    w = []
+    if pi: w.append(f"{join(pi)} may have increased")
+    if pd_: w.append(f"{join(pd_)} may have declined")
+    if w: out.append((" and ".join(w) + ", but that evidence is weaker.").capitalize())
+    if mx: out.append(f"Data sets disagree for {join(mx)}.")
+    if nc: out.append(f"{join(nc).capitalize()} show{'s' if len(nc) == 1 and nc[0] in ('kelp',) else ''} no clear change.")
+    up = lambda t, strong: t in v and v[t][0] in (("Clear increase",) if strong else ("Clear increase", "Possible increase"))
+    dn = lambda t: t in v and v[t][0] in ("Clear decrease", "Possible decrease")
+    pred = up("Lobster", True) or up("Sheephead", True)
+    if pred and (dn("Red urchin") or dn("Purple urchin")) and up("Kelp", False):
+        out.append("The pattern fits a cascade: more predators, fewer urchins, more kelp. Only the predator step is firmly supported.")
+    elif pred and ("Red urchin" in v or "Purple urchin" in v):
+        out.append("Predators increased, but the follow-on changes a cascade predicts (fewer urchins, more kelp) are not clear here.")
+    return out, v
+
+
+def cannot_say(g, mpa, v):
+    c = []
+    ba = g[g.design == "before-after"]
+    if not len(ba):
+        c.append("No usable surveys from before protection. Every result here is a trend after protection, so it cannot show that protection caused the difference or rule out habitat.")
+    else:
+        no_ba = [PLURAL[t] for t in v if not ((g.taxon == t) & (g.design == "before-after")).any()]
+        if no_ba: c.append(f"No before-protection surveys for {join(no_ba)}; those results are trends after protection only.")
+    dis = []
+    for (t, rs), d in g.groupby(["taxon", "response"], observed=True):
+        gr = set(d.grade)
+        if len(d) > 1 and "clear" in gr and "no clear change" in gr: dis.append(f"{t.lower()} {rs}")
+    if dis: c.append(f"Monitoring programs disagree for {join(dis)}: one shows a clear change and another does not. They survey different reefs and years.")
+    if g.pretrend_flag.any(): c.append("Some series were already trending before protection (marked †).")
+    if set(g.program) == {"Landsat"}: c.append("Only satellite kelp canopy is available; there are no diver surveys of animals in this analysis.")
+    if mpa == "Harris Point SMR": c.append("The San Miguel reference reefs (Wyckoff Ledge, Miracle Mile) may not be good matches for the protected reef.")
+    if mpa == "Santa Barbara Island SMR": c.append("One sheephead reference reef (Webster's Arch) has been questioned and is still included in these numbers.")
+    return c
+
+
+def units(r, x):
+    if r.program == "Landsat": return x / 1e3, "canopy biomass (satellite, thousands)"
+    if r.response == "density": return x * 100, "number per 100 m²"
+    return x * 0.1, "kg per 100 m²"
+
+
 def page(pdf, mpa, e, an, env, meta):
     g = e[e.MPA == mpa]; a = an[(an.MPA == mpa) & an.response_supported & an.series_id.isin(g.series_id)]
-    fig = plt.figure(figsize=(8.5, 11)); fig.subplots_adjust(left=0.07, right=0.95)
+    fig = plt.figure(figsize=(8.5, 11))
     T = int(a.MPA_Start.iloc[0]) if len(a) else None
-    v = env.loc[mpa] if mpa in env.index else None
+    v_env = env.loc[mpa] if mpa in env.index else None
     fig.text(0.07, 0.955, mpa, fontsize=17, weight="bold")
-    bits = [f"Protected {T}" if T else ""]
+    bits = [f"Protected since {T}" if T else ""]
     if mpa in meta.index:
         mm = meta.loc[mpa]; bits += ["Channel Islands: " + str(mm.ChannelIsland) if isinstance(mm.ChannelIsland, str) else "Mainland"]
-    if v is not None and np.isfinite(v.Hectares):
-        bits.append(f"{v.Hectares:,.0f} ha")
-    progs = ", ".join(sorted(g.program.unique()))
-    fig.text(0.07, 0.938, " · ".join([b for b in bits if b]), fontsize=9, color="#333")
-    fig.text(0.07, 0.924, f"Data: {progs}", fontsize=8.5, color="#333")
-    # headline: what changed, in words
-    cl = g[g.grade == "clear"]; ba = g[g.design == "before-after"]
-    if len(cl):
-        items = [f"{r.taxon.lower()} {r.response} {'up' if r.direction == 'up' else 'down'}" for r in cl.itertuples()]
-        head = "Clear change: " + "; ".join(dict.fromkeys(items)) + "."
-    elif (g.grade == "suggestive").any():
-        head = "No clear change. Some data series hint at one."
-    else:
-        head = "No clear change in any data series."
-    fig.text(0.07, 0.908, textwrap.fill(head, 44), fontsize=10.5, va="top", weight="bold", color="#111", linespacing=1.15)
-    fig.text(0.07, 0.862, f"{len(g)} data series: {len(ba)} with years before and after protection, {len(g) - len(ba)} after only.", fontsize=7.6, color="#555")
+    if v_env is not None and np.isfinite(v_env.Hectares): bits.append(f"{v_env.Hectares:,.0f} ha")
+    fig.text(0.07, 0.938, " · ".join([b for b in bits if b]), fontsize=8.6, color="#333")
+    if v_env is not None:
+        fig.text(0.07, 0.925, f"Surveyed at {int(v_env.n_stations_mpa)} protected and {int(v_env.n_stations_reference)} unprotected reefs · {', '.join(sorted(g.program.unique()))}", fontsize=7.2, color="#555")
     if mpa in meta.index: locator(fig, mpa, meta.loc[mpa].Lat, meta.loc[mpa].Lon)
-    # setting
-    if v is not None:
-        def rk(c):
-            x = env[c].rank(pct=True)[mpa]; return "low" if x <= 1 / 3 else "high" if x > 2 / 3 else "middle"
-        s = (f"Setting (rank among 17 MPAs): sea-surface temperature {v.sst_c_all:.1f} °C ({rk('sst_c_all')}); wave height {v.wave_hsmax_m_all:.1f} m ({rk('wave_hsmax_m_all')}); "
-             f"stations {int(v.n_stations_mpa)} protected, {int(v.n_stations_reference)} reference")
-        if np.isfinite(v.relief_index_all):
-            s += f"; diver relief {v.relief_index_all:.2f} of 3 ({rk('relief_index_all')}), protected minus reference {v.relief_index_diff:+.2f}"
-        fig.text(0.07, 0.855, textwrap.fill(s + ".", 150), fontsize=6.6, color="#555", va="top")
-    else:
-        fig.text(0.07, 0.852, "Setting: satellite canopy only; no diver stations in the joint model, so no station layers.", fontsize=8.5, color="#333")
-    # species tiles: one verdict per species
-    present = [t for t in ORDER if (g.taxon == t).any()]
-    tw = 0.88 / 5
-    for i, t in enumerate(present):
-        word, glyph, col, r = species_verdict(g[g.taxon == t]); x = 0.07 + i * tw
-        fig.patches.append(plt.Rectangle((x, 0.762), tw - 0.012, 0.058, transform=fig.transFigure, facecolor=col + "18", edgecolor=col, lw=1.0))
-        icon(fig, t, x + 0.004, 0.772, 0.038, maxw=0.036)
-        fig.text(x + 0.044, 0.802, t, fontsize=7.8, weight="bold", color="#111")
-        fig.text(x + 0.044, 0.786, f"{glyph} {word}", fontsize=6.6, weight="bold", color=col if col != GREY else "#666")
-        sub = "" if word == "No clear change" else f"{r.response} · {r.program}"
-        fig.text(x + 0.044, 0.772, sub, fontsize=5.2, color="#555")
-    # time series
-    keys = g[["taxon", "response"]].drop_duplicates().values.tolist()
-    n = len(keys); ncol = 3; nrow = int(np.ceil(n / ncol))
-    top, h = 0.752, 0.30
-    for i, (tx, rs) in enumerate(keys):
-        ax = fig.add_axes([0.08 + (i % ncol) * 0.30, top - (i // ncol + 1) * (h / max(nrow, 2)) + 0.035, 0.25, h / max(nrow, 2) - 0.065])
-        for _, r in g[(g.taxon == tx) & (g.response == rs)].iterrows():
-            d = a[a.series_id == r.series_id].sort_values("year")
-            ax.plot(d.year, d.ln_ratio, "o-", ms=2.5, lw=0.9, color=COL.get(r.program, "k"), label=r.program)
-        ax.axhline(0, color="#999", lw=0.6); ax.axvline(T - 0.5, color="k", lw=0.8, ls="--")
-        bb = ax.get_position(); w_ = icon(fig, tx, bb.x0, bb.y1 + 0.004, 0.026)
-        fig.text(bb.x0 + w_ + 0.006, bb.y1 + 0.010, f"{tx} {rs}", fontsize=8); ax.tick_params(labelsize=6.5)
+    # 1. bottom line
+    lines, v = bottom_line(g, T)
+    fig.text(0.07, 0.906, "THE BOTTOM LINE", fontsize=7, weight="bold", color=GOOD)
+    txt = "\n".join(textwrap.fill(l, 64) for l in lines)
+    fig.text(0.07, 0.897, txt, fontsize=8.6 if txt.count("\n") < 5 else 7.6, va="top", color="#111", linespacing=1.25)
+    # 2. food chain tiles
+    groups = [("PREDATORS", ["Lobster", "Sheephead"]), ("GRAZERS", ["Red urchin", "Purple urchin"]), ("KELP", ["Kelp"])]
+    tw = 0.158; x = 0.07; ty = 0.742; pos = {}
+    for gi, (lab, members) in enumerate(groups):
+        fig.text(x, ty + 0.064, lab, fontsize=6.4, weight="bold", color="#777")
+        for t in members:
+            if t in v:
+                word, glyph, col, r = v[t]
+                fig.patches.append(plt.Rectangle((x, ty), tw, 0.058, transform=fig.transFigure, facecolor=col + "18", edgecolor=col, lw=1.0))
+                icon(fig, t, x + 0.004, ty + 0.010, 0.038, maxw=0.036)
+                fig.text(x + 0.044, ty + 0.040, t, fontsize=7.8, weight="bold", color="#111")
+                fig.text(x + 0.044, ty + 0.024, f"{glyph} {word}", fontsize=6.1, weight="bold", color=col if col != GREY else "#666")
+                est, lo, hi = shown(r)
+                sub = "" if word == "No clear change" else (f"{fold(est)} {r.response}" + ("" if r.design == "before-after" else " per decade"))
+                fig.text(x + 0.044, ty + 0.010, sub, fontsize=5.6, color="#444")
+            else:
+                fig.patches.append(plt.Rectangle((x, ty), tw, 0.058, transform=fig.transFigure, facecolor="none", edgecolor="#ccc", lw=0.8, ls=":"))
+                fig.text(x + 0.012, ty + 0.032, t, fontsize=7.4, color="#aaa"); fig.text(x + 0.012, ty + 0.016, "no data here", fontsize=6, color="#aaa")
+            pos[t] = x; x += tw + 0.008
+        if gi < 2:
+            fig.text(x + 0.004, ty + 0.022, "→", fontsize=13, color="#888"); x += 0.03
+    # 3. inside vs outside, in real units, for the series each tile rests on
+    fig.text(0.07, 0.718, "Inside the protected area and on nearby unprotected reefs", fontsize=9.5, weight="bold")
+    fig.text(0.07, 0.706, "One panel per species, from the data series named in each panel. Dashed line = protection.", fontsize=6.4, color="#555")
+    for t in v:
+        r = v[t][3]; d = a[a.series_id == r.series_id].sort_values("year")
+        ax = fig.add_axes([pos[t] + 0.022, 0.572, tw - 0.03, 0.108])
+        yi, lab = units(r, d.protected.values); yo, _ = units(r, d.reference.values)
+        ax.plot(d.year, yo, "-", lw=1.0, color=OUTSIDE, marker="o", ms=1.8, label="unprotected")
+        ax.plot(d.year, yi, "-", lw=1.3, color=INSIDE, marker="o", ms=2.2, label="protected")
+        ax.axvline(T - 0.5, color="k", lw=0.7, ls="--"); ax.set_ylim(bottom=0)
+        ax.set_title(f"{t} {r.response} · {r.program}", fontsize=6.2, loc="left", pad=2); ax.tick_params(labelsize=5.4, length=2, pad=1)
+        ax.set_ylabel(lab, fontsize=5.2, labelpad=1)
         for sp in ("top", "right"): ax.spines[sp].set_visible(False)
-        if i == 0: ax.set_ylabel("log(protected / reference)", fontsize=6.5)
-        ax.legend(fontsize=5.2, frameon=False, loc="upper left", ncol=3, bbox_to_anchor=(0.0, 1.0), borderpad=0, handlelength=1.2, columnspacing=0.8)
-    # evidence chart: every data series on one scale
-    y0 = top - h - 0.012
-    fig.text(0.07, y0, "What each data series shows", fontsize=10.5, weight="bold")
-    fig.text(0.07, y0 - 0.013, "Change in the protected-to-reference ratio: after vs before protection, or per decade for after-only series.", fontsize=6.4, color="#555")
-    n_r = len(g); ytop = y0 - 0.036; step = min(0.0175, (ytop - 0.125) / max(n_r, 1)); ybot = ytop - step * n_r
+        if t == list(v)[0]: ax.legend(fontsize=5.2, frameon=False, loc="upper left", borderpad=0, handlelength=1.2)
+    # 4. every data series on one scale
+    y0 = 0.538
+    fig.text(0.07, y0, "All the evidence", fontsize=9.5, weight="bold")
+    fig.text(0.07, y0 - 0.012, "Change in the protected-to-unprotected ratio for every data series: after vs before protection, or per decade where surveys began after protection.", fontsize=6.4, color="#555")
+    n_r = len(g); ytop = y0 - 0.034; step = min(0.0165, (ytop - 0.235) / max(n_r, 1)); ybot = ytop - step * n_r
     X0, X1, LIM = 0.385, 0.70, np.log(100.0)
     ax = fig.add_axes([X0, ybot, X1 - X0, ytop - ybot]); ax.set_xlim(-LIM, LIM); ax.set_ylim(n_r, 0); ax.set_zorder(5)
     for xv in np.log([0.01, 0.1, 10, 100]): ax.axvline(xv, color="#e6e6e6", lw=0.6)
@@ -333,46 +386,43 @@ def page(pdf, mpa, e, an, env, meta):
         if i % 2 == 0: fig.patches.append(plt.Rectangle((0.07, yc - step / 2), 0.88, step, transform=fig.transFigure, facecolor="#f6f6f4", edgecolor="none", zorder=0))
         if r.taxon != last:
             icon(fig, r.taxon, 0.064, yc - 0.0065, 0.013, right=True); last = r.taxon
-        strong = r.grade == "clear"
-        fig.text(0.075, yc, f"{r.taxon} {r.response}", fontsize=7.0, va="center", weight="bold" if strong else "normal", color="#111" if r.grade != "no clear change" else "#777")
+        strong = r.grade == "clear"; dim = r.grade == "no clear change"
+        fig.text(0.075, yc, f"{r.taxon} {r.response}", fontsize=7.0, va="center", weight="bold" if strong else "normal", color="#777" if dim else "#111")
         fig.text(0.232, yc, r.program, fontsize=6.6, va="center", color="#555")
-        # years before and after as a small bar
         bx = 0.275; sc = 0.0018
         fig.patches.append(plt.Rectangle((bx + 0.045 - sc * min(r.before_years, 25), yc - 0.003), sc * min(r.before_years, 25), 0.006, transform=fig.transFigure, facecolor="#bdbdbd", edgecolor="none"))
         fig.patches.append(plt.Rectangle((bx + 0.046, yc - 0.003), sc * min(r.after_years, 25), 0.006, transform=fig.transFigure, facecolor="#555", edgecolor="none"))
         fig.text(bx + 0.046 + sc * min(r.after_years, 25) + 0.004, yc, f"{r.before_years}|{r.after_years}", fontsize=5.4, va="center", color="#777")
-        # interval
-        l_, h_ = max(lo, -LIM), min(hi, LIM)
-        ax.plot([l_, h_], [i + 0.5] * 2, color=col, lw=2.2 if strong else 1.4, alpha=1 if r.grade != "no clear change" else 0.7, solid_capstyle="butt")
+        ax.plot([max(lo, -LIM), min(hi, LIM)], [i + 0.5] * 2, color=col, lw=2.2 if strong else 1.4, alpha=0.7 if dim else 1, solid_capstyle="butt")
         if lo < -LIM: ax.plot(-LIM, i + 0.5, marker="<", ms=3.5, color=col, clip_on=False)
         if hi > LIM: ax.plot(LIM, i + 0.5, marker=">", ms=3.5, color=col, clip_on=False)
         ax.plot(np.clip(est, -LIM, LIM), i + 0.5, marker="o" if r.design == "before-after" else "D", ms=5.5 if strong else 4.2, color=col,
                 mfc=col if r.design == "before-after" else "white", mew=1.1)
         word = {"clear": "Clear", "suggestive": "Possible", "no clear change": "No clear change"}[r.grade]
-        if r.grade != "no clear change": word += " increase" if r.direction == "up" else " decrease"
+        if not dim: word += " increase" if r.direction == "up" else " decrease"
         flag = ("†" if r.pretrend_flag else "") + ("‡" if r.model_variance_at_zero else "")
-        fig.text(0.715, yc, f"{fold(est)}", fontsize=7.6, va="center", weight="bold" if strong else "normal", color=col if r.grade != "no clear change" else "#777")
+        fig.text(0.715, yc, fold(est), fontsize=7.6, va="center", weight="bold" if strong else "normal", color="#777" if dim else col)
         fig.text(0.762, yc, f"{fold(lo)} to {fold(hi)}", fontsize=5.6, va="center", color="#777")
-        fig.text(0.845, yc, word + (" " + flag if flag else ""), fontsize=6.6, va="center", weight="bold" if strong else "normal", color=col if r.grade != "no clear change" else "#777")
+        fig.text(0.845, yc, word + (" " + flag if flag else ""), fontsize=6.6, va="center", weight="bold" if strong else "normal", color="#777" if dim else col)
     ax.set_yticks([]); ax.set_xticks(np.log([0.01, 0.1, 1, 10, 100])); ax.set_xticklabels(["÷100", "÷10", "no change", "×10", "×100"], fontsize=5.8)
     ax.tick_params(length=2, pad=1); ax.patch.set_alpha(0)
     for sp in ax.spines.values(): sp.set_visible(False)
-    fig.text(0.232, ytop + 0.004, "Data", fontsize=6.2, color="#555"); fig.text(0.275, ytop + 0.004, "Years before | after", fontsize=6.2, color="#555")
-    fig.text(0.715, ytop + 0.004, "Change", fontsize=6.2, color="#555"); fig.text(0.762, ytop + 0.004, "95% interval", fontsize=6.2, color="#555"); fig.text(0.845, ytop + 0.004, "Reading", fontsize=6.2, color="#555")
-    ly = ybot - 0.032
-    for x, col, t in ((0.07, GOOD, "change in the expected direction"), (0.27, BAD, "change against expectation"), (0.44, GREY, "no clear change")):
-        fig.patches.append(plt.Rectangle((x, ly), 0.012, 0.007, transform=fig.transFigure, facecolor=col, edgecolor="none")); fig.text(x + 0.016, ly, t, fontsize=6.2, color="#444")
-    fig.text(0.59, ly, "● years before and after     ◇ after only (trend)", fontsize=6.2, color="#444")
-    notes = ["Expected: lobster, sheephead and kelp up; urchins down. A series with years before and after shows the average change after protection. An after-only series shows a trend, "
-             "given as change per decade; it cannot show a change at protection or rule out habitat differences.",
-             "Clear = the review model and a simple check on the yearly values both exclude no change. Possible = one of the two. Dashed line = protection year. Maps: squares KFM, circles LTER, triangles PISCO.",
-             "† a trend was already under way before protection. ‡ interval from the simple check, because the model's own interval was too narrow."]
-    if mpa == "Harris Point SMR":
-        notes.append("Reference caution: the San Miguel reference stations (Wyckoff Ledge, Miracle Mile) were questioned by Scott Gabara; results here are a stated limitation.")
-    if mpa == "Santa Barbara Island SMR":
-        notes.append("Reference caution: Webster's Arch is excluded as a reference in the joint model; this integrated-review build still includes it for sheephead.")
-    fig.text(0.07, 0.085, "\n".join(textwrap.fill(n_, 175) for n_ in notes), fontsize=6.0, color="#555", va="top")
-    fig.text(0.07, 0.022, "Review only, 5 Dec 2026. Source: integrated review of 3 Nov 2026 (not the paper's frozen pipeline, not the joint model).", fontsize=6.3, color="#777")
+    for xx, tt in ((0.232, "Data"), (0.275, "Years before | after"), (0.715, "Change"), (0.762, "95% interval"), (0.845, "Reading")): fig.text(xx, ytop + 0.004, tt, fontsize=6.2, color="#555")
+    ly = ybot - 0.030
+    for xx, col, tt in ((0.07, GOOD, "change in the expected direction"), (0.27, BAD, "change against expectation"), (0.44, GREY, "no clear change")):
+        fig.patches.append(plt.Rectangle((xx, ly), 0.012, 0.007, transform=fig.transFigure, facecolor=col, edgecolor="none")); fig.text(xx + 0.016, ly, tt, fontsize=6.2, color="#444")
+    fig.text(0.59, ly, "● surveys before and after     ◇ after only (trend)", fontsize=6.2, color="#444")
+    # 5. what this page cannot tell you
+    cs = cannot_say(g, mpa, v); cy = ly - 0.028
+    if cs:
+        fig.text(0.07, cy, "WHAT THIS CANNOT TELL YOU", fontsize=7, weight="bold", color=BAD)
+        fig.text(0.07, cy - 0.010, "\n".join("•  " + textwrap.fill(c_, 150, subsequent_indent="    ") for c_ in cs[:4]), fontsize=6.8, va="top", color="#222", linespacing=1.3)
+    notes = ["Expected with protection: lobster, sheephead and kelp up; urchins down. Clear = the review model and a simple check on the yearly values both rule out no change; possible = one of the two.",
+             "A species' reading is its strongest data series. After-only trends are shown as change per decade. ‡ interval from the simple check, because the model's own interval was too narrow."]
+    if v_env is not None:
+        notes.append(f"Setting: sea-surface temperature {v_env.sst_c_all:.1f} °C, wave height {v_env.wave_hsmax_m_all:.1f} m. Maps: squares KFM, circles LTER, triangles PISCO.")
+    fig.text(0.07, 0.092, "\n".join(textwrap.fill(n_, 170) for n_ in notes), fontsize=5.8, color="#666", va="top")
+    fig.text(0.07, 0.022, "Review only, 5 Dec 2026. Source: integrated review of 3 Nov 2026 (not the paper's frozen pipeline, not the joint model).", fontsize=6.0, color="#888")
     pdf.savefig(fig); plt.close(fig)
 
 
