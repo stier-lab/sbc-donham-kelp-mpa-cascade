@@ -334,8 +334,8 @@ def page(pdf, mpa, e, an, env, meta):
     # 1. bottom line
     lines, v = bottom_line(g, T)
     fig.text(0.07, 0.906, "THE BOTTOM LINE", fontsize=7, weight="bold", color=GOOD)
-    txt = "\n".join(textwrap.fill(l, 64) for l in lines)
-    fig.text(0.07, 0.897, txt, fontsize=8.6 if txt.count("\n") < 5 else 7.6, va="top", color="#111", linespacing=1.25)
+    txt = "\n".join(textwrap.fill(l, 70) for l in lines)
+    fig.text(0.07, 0.897, txt, fontsize=8.2 if txt.count("\n") < 5 else 7.3, va="top", color="#111", linespacing=1.25)
     # 2. food chain tiles
     groups = [("PREDATORS", ["Lobster", "Sheephead"]), ("GRAZERS", ["Red urchin", "Purple urchin"]), ("KELP", ["Kelp"])]
     tw = 0.158; x = 0.07; ty = 0.742; pos = {}
@@ -358,24 +358,35 @@ def page(pdf, mpa, e, an, env, meta):
         if gi < 2:
             fig.text(x + 0.004, ty + 0.022, "→", fontsize=13, color="#888"); x += 0.03
     # 3. inside vs outside, in real units, for the series each tile rests on
+    # vertical budget: fill the page. Rows get up to 0.022 each; the species panels take what is left.
+    cs = cannot_say(g, mpa, v); n_r = len(g)
+    c_lines = sum(len(textwrap.wrap(c_, 150)) for c_ in cs[:4])
+    c_h = (0.022 + 0.0125 * c_lines) if cs else 0.0
+    BOT = 0.105; avail = 0.718 - BOT; fixed = 0.040 + 0.022 + 0.050 + 0.045 + c_h + 0.025
+    step = float(np.clip((avail - fixed - 0.17) / max(n_r, 1), 0.0125, 0.022))
+    ph = float(np.clip(avail - fixed - step * n_r, 0.10, 0.30))
+    spare = avail - fixed - step * n_r - ph
+    if spare > 0: step = min(0.024, step + spare / max(n_r, 1))
+    ph = float(np.clip(avail - fixed - step * n_r, 0.10, 0.45))
+    p_top = 0.718 - 0.040; p_bot = p_top - ph
     fig.text(0.07, 0.718, "Inside the protected area and on nearby unprotected reefs", fontsize=9.5, weight="bold")
     fig.text(0.07, 0.706, "One panel per species, from the data series named in each panel. Dashed line = protection.", fontsize=6.4, color="#555")
     for t in v:
         r = v[t][3]; d = a[a.series_id == r.series_id].sort_values("year")
-        ax = fig.add_axes([pos[t] + 0.022, 0.572, tw - 0.03, 0.108])
+        ax = fig.add_axes([pos[t] + 0.022, p_bot, tw - 0.03, ph] if len(v) > 1 else [0.10, p_bot, 0.84, ph])
         yi, lab = units(r, d.protected.values); yo, _ = units(r, d.reference.values)
         ax.plot(d.year, yo, "-", lw=1.0, color=OUTSIDE, marker="o", ms=1.8, label="unprotected")
         ax.plot(d.year, yi, "-", lw=1.3, color=INSIDE, marker="o", ms=2.2, label="protected")
         ax.axvline(T - 0.5, color="k", lw=0.7, ls="--"); ax.set_ylim(bottom=0)
-        ax.set_title(f"{t} {r.response} · {r.program}", fontsize=6.2, loc="left", pad=2); ax.tick_params(labelsize=5.4, length=2, pad=1)
+        ax.set_title(f"{t} {r.response} · {r.program}", fontsize=6.6, loc="left", pad=2); ax.tick_params(labelsize=5.8, length=2, pad=1)
         ax.set_ylabel(lab, fontsize=5.2, labelpad=1)
         for sp in ("top", "right"): ax.spines[sp].set_visible(False)
         if t == list(v)[0]: ax.legend(fontsize=5.2, frameon=False, loc="upper left", borderpad=0, handlelength=1.2)
     # 4. every data series on one scale
-    y0 = 0.538
+    y0 = p_bot - 0.022 - 0.022
     fig.text(0.07, y0, "All the evidence", fontsize=9.5, weight="bold")
     fig.text(0.07, y0 - 0.012, "Change in the protected-to-unprotected ratio for every data series: after vs before protection, or per decade where surveys began after protection.", fontsize=6.4, color="#555")
-    n_r = len(g); ytop = y0 - 0.034; step = min(0.0165, (ytop - 0.235) / max(n_r, 1)); ybot = ytop - step * n_r
+    ytop = y0 - 0.034; ybot = ytop - step * n_r; fs = 7.0 + 60 * (step - 0.0165) if step > 0.0165 else 7.0
     X0, X1, LIM = 0.385, 0.70, np.log(100.0)
     ax = fig.add_axes([X0, ybot, X1 - X0, ytop - ybot]); ax.set_xlim(-LIM, LIM); ax.set_ylim(n_r, 0); ax.set_zorder(5)
     for xv in np.log([0.01, 0.1, 10, 100]): ax.axvline(xv, color="#e6e6e6", lw=0.6)
@@ -387,7 +398,7 @@ def page(pdf, mpa, e, an, env, meta):
         if r.taxon != last:
             icon(fig, r.taxon, 0.064, yc - 0.0065, 0.013, right=True); last = r.taxon
         strong = r.grade == "clear"; dim = r.grade == "no clear change"
-        fig.text(0.075, yc, f"{r.taxon} {r.response}", fontsize=7.0, va="center", weight="bold" if strong else "normal", color="#777" if dim else "#111")
+        fig.text(0.075, yc, f"{r.taxon} {r.response}", fontsize=fs, va="center", weight="bold" if strong else "normal", color="#777" if dim else "#111")
         fig.text(0.232, yc, r.program, fontsize=6.6, va="center", color="#555")
         bx = 0.275; sc = 0.0018
         fig.patches.append(plt.Rectangle((bx + 0.045 - sc * min(r.before_years, 25), yc - 0.003), sc * min(r.before_years, 25), 0.006, transform=fig.transFigure, facecolor="#bdbdbd", edgecolor="none"))
@@ -413,7 +424,7 @@ def page(pdf, mpa, e, an, env, meta):
         fig.patches.append(plt.Rectangle((xx, ly), 0.012, 0.007, transform=fig.transFigure, facecolor=col, edgecolor="none")); fig.text(xx + 0.016, ly, tt, fontsize=6.2, color="#444")
     fig.text(0.59, ly, "● surveys before and after     ◇ after only (trend)", fontsize=6.2, color="#444")
     # 5. what this page cannot tell you
-    cs = cannot_say(g, mpa, v); cy = ly - 0.028
+    cy = ly - 0.028
     if cs:
         fig.text(0.07, cy, "WHAT THIS CANNOT TELL YOU", fontsize=7, weight="bold", color=BAD)
         fig.text(0.07, cy - 0.010, "\n".join("•  " + textwrap.fill(c_, 150, subsequent_indent="    ") for c_ in cs[:4]), fontsize=6.8, va="top", color="#222", linespacing=1.3)
@@ -421,7 +432,7 @@ def page(pdf, mpa, e, an, env, meta):
              "A species' reading is its strongest data series. After-only trends are shown as change per decade. ‡ interval from the simple check, because the model's own interval was too narrow."]
     if v_env is not None:
         notes.append(f"Setting: sea-surface temperature {v_env.sst_c_all:.1f} °C, wave height {v_env.wave_hsmax_m_all:.1f} m. Maps: squares KFM, circles LTER, triangles PISCO.")
-    fig.text(0.07, 0.092, "\n".join(textwrap.fill(n_, 170) for n_ in notes), fontsize=5.8, color="#666", va="top")
+    fig.text(0.07, 0.082, "\n".join(textwrap.fill(n_, 170) for n_ in notes), fontsize=5.8, color="#666", va="top")
     fig.text(0.07, 0.022, "Review only, 5 Dec 2026. Source: integrated review of 3 Nov 2026 (not the paper's frozen pipeline, not the joint model).", fontsize=6.0, color="#888")
     pdf.savefig(fig); plt.close(fig)
 
