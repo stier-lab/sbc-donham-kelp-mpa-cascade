@@ -28,6 +28,7 @@ from count_holdout import partition as partition_count_holdout, draws as count_h
 SITES = ["count_phi_slope_mu", "count_phi_slope_tau", "count_empty_intercept", "count_empty_slope", "c_det_pix", "c_quarter_p", "c_quarter", "c_det0", "c_det_slope", "c_sd", "c_sigma_det_poly", "c_z_det_poly", "count_zero_intercept", "count_zero_slope", "count_phi_slope", "sigma_cluster", "sigma_trend", "mu_pretrend", "sigma_pretrend", "pretrend", "E10_mass", "E10_biomass", "m_g_knots", "m_rho", "m_sigma_process", "m_sigma_region_year", "m_sigma_drift", "m_sigma_drift_region",
          "m_sigma_station", "m_shape", "m_sd_log", "m_skew", "m_sigma_cluster", "m_sigma_group", "m_eps_contrast", "m_tau_D", "m_mu_lambda", "m_sigma_lambda", "m_sigma_curve", "m_zone", "m_theta",
          "E10_direct", "E10_total", "g_knots", "rho", "sigma_process", "sigma_region_year", "sigma_drift", "sigma_drift_region",
+         "E10_mpa", "E10_mass_mpa", "E10_biomass_mpa",
          "sigma_visit", "sigma_visit_zero", "sigma_cell", "sigma_cell_zero", "sigma_b", "inv_sqrt_phi", "tau_D", "tau_L", "sigma_shock", "mu_lambda", "sigma_lambda", "sigma_curve"]
 
 # Simulation truths. Direct response increments per knot interval (0-4, 4-8, 8-12, 12-16, 16-20 years).
@@ -797,14 +798,19 @@ def summarize(keep, ex, edges, depth):
     from numpyro.diagnostics import summary
     s = summary({k: v for k, v in keep.items() if not k.endswith("increments")}, prob=0.9, group_by_chain=True)
     out = {}; worst, least = 1.0, np.inf; worst_site = None
+    mw, ml = 1.0, np.inf
     for k, v in s.items():
         out[k] = {f: np.asarray(v[f]).round(4).tolist() for f in ("mean", "std", "5.0%", "95.0%", "n_eff", "r_hat")}
         r = float(np.nanmax(v["r_hat"]))
+        if k.endswith("_mpa"):      # 7 Dec 2026: per-MPA outputs are diagnosed separately so the declared gates read the same sites as before
+            mw = max(mw, r); ml = min(ml, float(np.nanmin(v["n_eff"]))); continue
         if r > worst:
             worst, worst_site = r, k
         least = min(least, float(np.nanmin(v["n_eff"])))
     out["worst_rhat"] = round(worst, 4); out["worst_rhat_site"] = worst_site; out["min_neff"] = round(least, 1)
     out["divergences"] = int(ex["diverging"].sum())
+    if ml < np.inf:
+        out["mpa_worst_rhat"] = round(mw, 4); out["mpa_min_neff"] = round(ml, 1)
     q = {}
     for k, v in keep.items():
         if k in ("beta", "beta_prot") or k.split(":")[-1].startswith("E10"):
@@ -1093,6 +1099,7 @@ def main():
         res["truth"] = truth; res["scenario"] = a.scenario
     else:
         res["mpas"] = {g: D["mpas"] for g, D in data.items()}
+        res["mpa_ba"] = {g: np.asarray(D["mpa_ba"]).astype(int).tolist() for g, D in data.items()}   # 7 Dec 2026: per-MPA design flag
         if a.save_draws:
             try:
                 np.savez_compressed(Path(a.out) / f"draws_{name}.npz", **{k.replace(":", "__"): v for k, v in keep.items()

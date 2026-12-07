@@ -131,6 +131,11 @@ def latent(D, curve="rw", shock=True, centered=True, level_dev=False, marg_b=Tru
     else:
         omega = jnp.zeros(T)
     m = D["st_mpa"]
+    # 7 Dec 2026 (per-MPA pages): each MPA's protection function at age 10, without the year shock. Deterministic only;
+    # nothing sampled changes. For MPAs with before-and-after surveys it is the departure from the before level; for
+    # post-only MPAs the level at protection is absorbed by lambda, so it reads as change from protection to year 10.
+    e10_mpa = jnp.asarray(basis_row(10.0)) @ inc + Lm + Dm
+    numpyro.deterministic("E10_mpa", e10_mpa)
     F = D["grid_after"] * (D["grid_B"] @ inc + Lm[m][None, :] + Dm[m][None, :] * D["grid_age"] / 10.0 + omega[:, None])
     # Structure options added 2026-11-11 after the placebo failures (see STRUCTURE_PLAN_v3.md). Both are off by default.
     local = jnp.zeros_like(F); trend = jnp.zeros_like(F)
@@ -159,7 +164,7 @@ def latent(D, curve="rw", shock=True, centered=True, level_dev=False, marg_b=Tru
         phi = mu_p + s_p * numpyro.sample("z_pretrend", dist.Normal(0, 1).expand([M]))
         numpyro.deterministic("pretrend", phi * jnp.asarray(D["mpa_ba"]))
         trend = trend + phi[m][None, :] * D["grid_rel"]
-    return dict(level=level, gam=gam, F=F, inc=inc, local=local, trend=trend)
+    return dict(level=level, gam=gam, F=F, inc=inc, local=local, trend=trend, e10_mpa=e10_mpa)
 
 
 HEAP_OFF5 = jnp.arange(-2, 3)       # true counts that round to y at the nearest 5
@@ -353,7 +358,7 @@ def skn_rel_var(om, al):
     return jnp.maximum(jnp.expm1(om ** 2 + log_ndtr(2 * dl * om) - LOG2 - 2 * log_ndtr(dl * om)), 1e-12)
 
 
-def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expose=False, mass_obs="gamma", mass_cluster=False):
+def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expose=False, mass_obs="gamma", mass_cluster=False, return_mpa=False):
     """Mean individual mass on the year x station grid of the stations that have measured animals (design 4.2).
 
         log M[s, t] = station level + siting difference (protected stations) + region-year effect (independent part,
@@ -404,6 +409,8 @@ def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expos
     tau_D = numpyro.sample("m_tau_D", HN(0.5))
     Dm = tau_D * numpyro.sample("m_z_D", dist.Normal(0, 1).expand([Mn]))
     numpyro.deterministic("m_D_mpa", Dm)
+    e10m_mpa = jnp.asarray(basis_row(10.0)) @ inc + Dm      # 7 Dec 2026: per-MPA mass effect at age 10 (deterministic only)
+    numpyro.deterministic("E10_mass_mpa", e10m_mpa)
     m = M["st_mpa"]
     logM = c[None, :] + gam[M["st_region"]].T + e + M["grid_after"] * (M["grid_B"] @ inc + Dm[m][None, :] * M["grid_age"] / 10.0)
     if mass_cluster:
@@ -516,7 +523,7 @@ def mass_layer(M, curve="rw", mass_scale=1.0, fluct=None, mass_link=False, expos
             if mass_obs == "gamma_floor":
                 held_mean = M["h_floor"] + jnp.maximum(held_mean - M["h_floor"], 1e-6)
             numpyro.deterministic("m_mu_holdout", held_mean)
-    return inc
+    return (inc, e10m_mpa) if return_mpa else inc
 
 
 def observe_canopy(D, state, expose=False, polygon_detection=False, presence_state=None, identified=False):
@@ -638,8 +645,10 @@ def model(data, edges, config, curve="rw", lag=1, beta_scale=0.5, paths=True, sp
             if mass is not None and mass.get(g) is not None:
                 lv = L["level"]
                 fl = D["span"] * (lv - jnp.sum(D["span"] * lv, 0) / jnp.where(n > 0, n, 1.0)) if mass_link else None
-                minc = mass_layer(mass[g], curve=curve, mass_scale=mass_scale, fluct=fl, mass_link=mass_link, expose=expose, mass_obs=mass_obs,
-                                  mass_cluster=mass_cluster)
+                minc, e10m_mpa = mass_layer(mass[g], curve=curve, mass_scale=mass_scale, fluct=fl, mass_link=mass_link, expose=expose, mass_obs=mass_obs,
+                                            mass_cluster=mass_cluster, return_mpa=True)
+                if not paths or not edges:      # per-MPA biomass = per-MPA density + per-MPA mass (same MPA index; no paths in the cleared fits)
+                    numpyro.deterministic("E10_biomass_mpa", L["e10_mpa"] + e10m_mpa)
                 e10m = jnp.asarray(basis_row(10.0)) @ minc
                 numpyro.deterministic("E10_mass", e10m)
                 numpyro.deterministic("E10_biomass", tot(10.0) + e10m)
