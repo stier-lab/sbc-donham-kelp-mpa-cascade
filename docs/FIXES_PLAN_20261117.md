@@ -1387,3 +1387,7 @@ Purpose: the per-MPA one-pagers (outputs/mpa_one_pagers_20261205) come from the 
 **How it is read (reported, no pass or fail).** For each response and curve: the pooled E10 and 95% interval with and without Harris Point, the change in the mean, and whether the 95% interval's answer about zero changes. A response whose 95% answer changes is described in the paper as depending on Harris Point. Numerical rules as for the main fits (R-hat ≤ 1.05); a fit that misses them is reported as not numerically OK and is not rerun more than once.
 
 **Throttle.** 2 at a time (8 cores) while R31 and R34 run, so my total stays under about 280; count fits are ordered first. I raise the throttle only when cores free up, never above the 280 total.
+
+### History rewrite before first push (7 Dec 2026, 15:10 PST)
+
+Adrian asked to push the branch to the public repository. Before pushing, a collaborator's personal and work email addresses and a Gmail message ID (reference-site entry, 30 Nov) were replaced by "Scott Gabara (NPS)" in every unpushed commit (`git filter-branch`, 112 commits from the one that added the line). Nothing else changed. Commit hashes quoted earlier in this file and in chat changed; old → new: 431e9ca→d159f94, 01ba238→f2973d4, d6a923f→630098e, c4dbcb3→4c8a5c4, 2a1005f→e56715c, 5a88dc7→51dd499, e1369f5→b89e5a0, be6e181→6955197, dce3a03→a41886f, 954fa6e→4673636, f5677ce→48b44ac, 59d0a88→1e67aba, 7490292→0cd3379, 2cd401b→6332c2e, 6428e02→767c143. A local-only branch `backup/pre-redact-20261207` keeps the old history and is not to be pushed.
