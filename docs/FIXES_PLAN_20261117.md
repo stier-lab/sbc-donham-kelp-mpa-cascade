@@ -1391,3 +1391,8 @@ Purpose: the per-MPA one-pagers (outputs/mpa_one_pagers_20261205) come from the 
 ### History rewrite before first push (7 Dec 2026, 15:10 PST)
 
 Adrian asked to push the branch to the public repository. Before pushing, a collaborator's personal and work email addresses and a Gmail message ID (reference-site entry, 30 Nov) were replaced by "Scott Gabara (NPS)" in every unpushed commit (`git filter-branch`, 112 commits from the one that added the line). Nothing else changed. Commit hashes quoted earlier in this file and in chat changed; old → new: 431e9ca→d159f94, 01ba238→f2973d4, d6a923f→630098e, c4dbcb3→4c8a5c4, 2a1005f→e56715c, 5a88dc7→51dd499, e1369f5→b89e5a0, be6e181→6955197, dce3a03→a41886f, 954fa6e→4673636, f5677ce→48b44ac, 59d0a88→1e67aba, 7490292→0cd3379, 2cd401b→6332c2e, 6428e02→767c143. A local-only branch `backup/pre-redact-20261207` keeps the old history and is not to be pushed.
+
+### R35 submission log (7 Dec 2026)
+
+- The 14:41 submission went through although the ssh session hung: smoke 1347313, hp-main 1347314 (0-17%2), hp-pur 1347315 (0-3%1, `MPA_PHI_SLOPE_POOL=1 MPA_INIT_PHI=0.5,0.4`). Smoke PASSED: the short lobster fit ran with `omit_mpa ['Harris Point SMR']`, 12 MPAs (13 in the full lobster fit), Harris Point absent, per-MPA E10 present.
+- 15:25: hp-pur released. My running total was 225 cores; with pm-main/pm-pur (32) and hp-main/hp-pur (12) all running it reaches about 269, under the 280 limit.
