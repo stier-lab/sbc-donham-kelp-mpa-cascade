@@ -1342,3 +1342,13 @@ Conclusion: "no supported sheephead effect" holds for numbers. For size and biom
 - By the rule declared at 06:50, **L1 stays FAILED** (one of four runs is not clean). This was the second and last attempt; the gate is not loosened. What can be said: three of four seeds are strict-clean and agree within 0.01 (+0.63, +0.62, +0.62); seed 2 has a chain that runs away to very large kappa. L2 on the clean seeds is 0.009; against seed 2 it is 0.21 (FAIL).
 - R32 is reported as: effect +0.63, 95% [+0.09, +1.16] (rw, seed 1), with the caveat that one seed in four fails to converge. Not wired into report_legal_share.py yet (it still reads s1 and s2 only).
 - Queue at 07:55: fu-pur 1 of 120 back, fu-red 3 of 120, 25 running each; fh-real 12 running, none back. 249 cores.
+
+## 7 Dec 2026, 06:55 PST: GRIT check; R31 red source check fails for LTER
+
+- 6 Dec 18:50 check could not reach GRIT (port 22 timed out; Mac online). Reachable again 7 Dec 06:52. Nothing FAILED, TIMEOUT or OOM.
+- Queue: fu-pur 1342282 13 of 120 back (25 running); fu-red 1342280 25 of 120 back (25 running); fh-real 1342466 9 of 73 back (12 running, 5 pending), none of them the gate fits; the oldest R33 gate fits have run 41.8 h (limit 8 days). 249 cores.
+- **R31 source check (rule fixed 5 Dec 07:10), new script `code/joint_model/report_r31_source_check.py`, report `outputs/joint_model_20261109/REPORT_r31_source_check.md`.**
+  - Red urchin, all 20 standard sets back: KFM PASS (empty share 0.086 vs 0.013; positive median ratio 0.36), PISCO PASS (0.014 vs 0.019; 0.99), **LTER FAIL** (empty share 0.178 vs 0.377, off by 0.20; ratio 2.09). By the declared rule the red calibration is reported but labelled "generator unlike the data".
+  - Purple urchin, 13 of 20 sets: INCOMPLETE. KFM positive median ratio 0.19 (76 vs 397), outside the factor of 3; if it holds at 20 sets purple KFM also fails. The 5 Dec smoke-test warning was right.
+- **Convergence of the R31 standard sets is poor.** Red: 7 of 20 with R-hat <= 1.05, 0 strict. Purple: 11 of 13, 0 strict. The declared M3/M4 rule counts every returned simulation and reports the R-hat count; it stays as written. This will weigh on the pooled M3/M4 result.
+- At about 15 to 20 fits a day per array, R31 finishes around 11 to 12 Dec, later than the five days estimated on 6 Dec.

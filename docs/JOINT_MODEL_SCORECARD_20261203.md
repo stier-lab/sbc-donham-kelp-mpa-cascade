@@ -1,6 +1,6 @@
 # Joint model: gate scorecard and claims map (draft, 3 Dec 2026)
 
-Status: **draft**. R26 (purple urchin mass, seed 2) has returned and converges (4 Dec). R28 red urchin is back (5 Dec; final); R28 sheephead is back (6 Dec; final): M1 now passes 3/3 and the effects did not move. Still out: R31 (urchin simulations, about five more days), R33 (sheephead mass with the pre-trend term). Lobster mass and biomass now come from R29; see the lobster update. This is a review only; nothing is adopted into the paper. The frozen pipeline (`code/R/`), the paper and its figures are unchanged.
+Status: **draft**. R26 (purple urchin mass, seed 2) has returned and converges (4 Dec). R28 red urchin is back (5 Dec; final); R28 sheephead is back (6 Dec; final): M1 now passes 3/3 and the effects did not move. Still out: R31 (urchin simulations, about 11 to 12 Dec; red source check fails for LTER, see below), R33 (sheephead mass with the pre-trend term). Lobster mass and biomass now come from R29; see the lobster update. This is a review only; nothing is adopted into the paper. The frozen pipeline (`code/R/`), the paper and its figures are unchanged.
 
 Sources: `outputs/joint_model_20261109/REPORT_fixes_20261117.md` (pulled 3 Dec 05:20 PST) and `docs/FIXES_PLAN_20261117.md` (rules, every retry, all corrections). The rules are as declared before each fit. A gate that failed stays failed and narrows the claim. Results are reported for both curve priors: random walk (rw) and piecewise (pw).
 
@@ -57,6 +57,12 @@ R29 gates: **M6 space placebo PASS** (biomass placebo mean +0.12, 5 of 10 positi
 - **R32, share of measured sheephead at or above legal size (30.48 cm).** Protected reefs have a larger share of legal-size fish 10 years after protection: log odds ratio +0.63, 95% [+0.09, +1.16] under the random walk (share 0.29 at the reference baseline, 0.44 protected); +0.56, 95% [+0.01, +1.09] piecewise. It passes calibration (L3: covers truth 18/20; excludes zero in 2/20 null data sets), the label shuffle (L5: 0 of 19 and 0 of 20 as large), the reference-only placebo (L6: mean +0.10) and the predictive check (L7). Leave-one-MPA-out range +0.49 to +0.81.
 - **L1 stays FAILED (R32b, 6 Dec; last attempt).** Seeds 1, 3 and 4 are strict-clean and agree within 0.01 (+0.63, +0.62, +0.62). Seed 2 has a chain that runs away in the dispersion parameter, and rerunning it reproduced the failure exactly. By the declared rule one bad run in four fails the gate. The effect is reported from seed 1 with that caveat. Under the piecewise prior the 95% interval only just excludes zero.
 - **Reading.** Sheephead numbers show no protection effect. The size signal is there in the legal-size share, where the mean-mass model saw none. This matches the raw data (41.9% vs 26.7% legal after protection) and the published emphasis on size.
+
+## R31 urchin simulations, 7 Dec (partial)
+
+- **Red urchin simulator fails its own source check for LTER**: simulated LTER station-years are empty 18% of the time against 38% in the data. KFM and PISCO pass. By the rule declared before any fit, the red calibration will be reported as "generator unlike the data".
+- **Purple urchin** (13 of 20 standard sets): the KFM positive median is about one-fifth of the observed, so purple KFM is likely to fail too.
+- **Convergence is poor**: 7 of 20 red standard sets reach R-hat <= 1.05. Every returned simulation still counts toward M3/M4, as declared.
 
 ## Which model each line uses
 
