@@ -1374,3 +1374,16 @@ Purpose: the per-MPA one-pagers (outputs/mpa_one_pagers_20261205) come from the 
 - Job lists: `jobs/fix_pm_main.tsv`, `jobs/fix_pm_pur.tsv` (built by `tmp/r34/make_jobs.py`).
 - 7 Dec, 12:16 PST: check job 1345919 FAILED, from a bug in my check script, not the model. The count comparison ran and passed (25 shared sites, 0 mismatches, same worst R-hat; `lob:E10_mpa` present with 13 MPAs). The script then crashed because it treated the existing list field `omit_mpa` as a new per-MPA site, so the mass comparison was never checked. Fix: only dict-valued `_mpa` keys count as new sites; the comparison rule is unchanged. Cancelled 1345920/1345921 (never started), moved the first outputs to `out/r34_check_failed1/`, and resubmitted: check 1346846, main 1346847 (0-17%6), purple 1346848 (0-3%2, same env vars), again held `afterok` on the check.
 - 7 Dec, 14:18 PST: check 1 PASSED (job 1346846). Lobster count: 25 shared sites, 0 mismatches, identical worst R-hat. Lobster mass: 44 shared sites, 0 mismatches, identical worst R-hat. New sites present, 13 MPAs each: `E10_mpa`, `E10_mass_mpa`, `E10_biomass_mpa`. (These short fits are deliberately unconverged; they test identical draws, not convergence.) Arrays 1346847/1346848 released; pending on priority, 237 cores running at the time.
+
+
+## R35 — Harris Point omission sensitivity (declared 7 Dec 2026, 14:45 PST, before any fit)
+
+**Why.** Decision of 5 Dec (Adrian, following Scott Gabara): the San Miguel comparison (Hare Rock protected against Wyckoff Ledge and Miracle Mile) stays in the main analysis as a stated limitation, "with the Harris Point omission reported as a sensitivity". Not chosen from results; no Harris Point omission fit exists at the cleared specifications.
+
+**What.** The same 22 fits as R34 (every cleared count, mass and canopy fit, both curve priors), arguments unchanged except `--omit-mpa "Harris Point SMR"`, which drops the whole MPA (protected and reference stations, all programs). Names `hp_*`, output `out/hp` in snapshot `mpa-fix13-20261207` (so per-MPA E10 for the remaining MPAs comes with it).
+
+**Smoke check first.** One short lobster count fit with the omission; it must run and its result must list no Harris Point MPA. The array is held `afterok` on it.
+
+**How it is read (reported, no pass or fail).** For each response and curve: the pooled E10 and 95% interval with and without Harris Point, the change in the mean, and whether the 95% interval's answer about zero changes. A response whose 95% answer changes is described in the paper as depending on Harris Point. Numerical rules as for the main fits (R-hat ≤ 1.05); a fit that misses them is reported as not numerically OK and is not rerun more than once.
+
+**Throttle.** 2 at a time (8 cores) while R31 and R34 run, so my total stays under about 280; count fits are ordered first. I raise the throttle only when cores free up, never above the 280 total.
