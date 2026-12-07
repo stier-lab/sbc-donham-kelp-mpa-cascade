@@ -1365,3 +1365,10 @@ Purpose: the per-MPA one-pagers (outputs/mpa_one_pagers_20261205) come from the 
 - **Check 3 (reported):** the mean over MPAs of E10_mpa minus E10_direct equals the mean of D_mpa (+ L_mpa), which is not constrained to zero; report it so a reader can see how far the regional curve sits from the average site.
 - **Per-MPA wording on the pages (fixed now):** "clear" if the 95% interval of E10_mpa excludes zero under both curve priors; "possible" if it does so under one prior only; otherwise "no clear change". Per-MPA convergence is reported; an MPA whose E10_mpa has R-hat > 1.05 in a fit is marked and its grade is not raised above "possible".
 - Throttle 8 (32 cores), keeping my total under about 280 while R31 and R33 run.
+
+### R34 submission log (7 Dec 2026)
+
+- Snapshot `/home/hpc-scratch/astier/mpa-fix13-20261207`: fix12 `code/` and `data/` copied; `model_multi.py` (md5 501f8014…) and `run_multi.py` (md5 3f32e0a9…) replaced with the R34 versions. `diff -rq` against fix12: only those two files differ; `data/` identical.
+- Check 1 job 1345919 (`r34_check.slurm`): short lobster count and lobster mass fits under fix12 and fix13 code, same seed; `check_repro.py` requires identical summaries for every shared site and the same worst R-hat. The refits are held `afterok` on it, so they do not start if it fails.
+- Refits (22, arguments identical to the cleared fits, names `pm_*`, output `out/pm`): array 1345920 (18 non-purple, throttle 6, 16G, 8-day limit) and array 1345921 (4 purple, throttle 2, `MPA_PHI_SLOPE_POOL=1 MPA_INIT_PHI=0.5,0.4` exported in the shell). Total throttle 8 (32 cores); my running total was 237 cores at submission.
+- Job lists: `jobs/fix_pm_main.tsv`, `jobs/fix_pm_pur.tsv` (built by `tmp/r34/make_jobs.py`).
