@@ -1400,3 +1400,11 @@ Adrian asked to push the branch to the public repository. Before pushing, a coll
 ### Correction, 7 Dec 2026 (wording, no refit)
 
 The 4 Dec "option C" size wording called lobster (and sheephead) mass and biomass E10 "post-protection differences between protected and reference sites". That is wrong. `data_mass.py` sets `mpa_ba` from the size data; no MPA qualifies, so every MPA's mass level is free (lambda = 1.5 z) and absorbs the protected–reference size gap at protection. Mass E10 is the growth of that gap over the first decade after protection. Scorecard line corrected; claims 2, 3 and 15 keep their status but must be worded as change in the size gap after protection. No numbers change.
+
+### Check, 8 Dec 2026, 07:00 PST
+
+- No FAILED/TIMEOUT/OOM in fh-real, fu-pur, fu-red, pm-*, hp-*; node failures requeued (fh-real 4, fu-pur 9, fu-red 7).
+- **Core limit breached and fixed.** Running total was 293 cores at 06:57: fu-pur/fu-red throttles were 25 each and fh-real 12 (248 cores at full throttle), and I had counted current running cores, not throttles, when adding R34/R35 (44 cores). Lowered throttles to fu-pur 22, fu-red 22, fh-real 10 (scontrol, no job cancelled); the total falls to at most 260 as tasks finish. Rule for future submissions: add up throttle maxima, not current usage.
+- Pulled fix_fu_sim (73) and fix_fh_real (27). R31 source check rerun: red unchanged (LTER FAIL); purple 19/20 sets, KFM ratio 0.19, certain to fail once complete.
+- R33 wired into `report_fixes_20261117.py` (one family line, as R29). Scorecard diff against the copy in tmp: 21 new rows, all in the R33 block; 0 existing rows changed. M3/M4 rows for this block are INCOMPLETE by construction (no simulation batch, as for R29). Summary in the scorecard: biomass +0.40 rw / +0.27 pw; space-placebo mean +0.37, 6 of 10 as large; claim 15 stays not supported.
+- R34 check 2: pm_fd_ppc_lob_rw +0.885 vs +0.88–0.89 cleared, pm_fd_ppc_shp_rw +0.303 vs +0.30; both within 0.02. Per-MPA R-hat 1.0003 and 1.0005.

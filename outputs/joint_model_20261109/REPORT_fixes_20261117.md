@@ -832,6 +832,32 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Spiny lobster | rw | M9 leave one MPA out | PASS | total largest shift -0.17; mass largest shift -0.05; biomass largest shift +0.20; 13 of 13 runs |
 | all | rw | M7 mass predictive check (pooled) | INCOMPLETE | 2 of 8 statistics outside (rule <= 10%), 1 contrast statistics outside (rule 0) |
 
+## R33 (6 Dec): sheephead mass gates with pre-trend, matching the cleared count model
+
+| Response | Curve | Check | Result | Detail |
+|---|---|---|---|---|
+| all |  | M1 convergence | INCOMPLETE | lob rw s1: not returned; lob rw s2: not returned; lob pw s1: not returned; shp rw s1: 1.008/765/0; shp rw s2: 1.006/871/0; shp pw s1: 1.004/864/0; pur rw s1: not returned; pur rw s2: not returned; pur pw s1: not returned; red rw s1: not returned; red rw s2: not returned; red pw s1: not returned; kelp rw s1: not returned; kelp rw s2: not returned; kelp pw s1: not returned |
+| all |  | M2 seeds agree | INCOMPLETE | shp 0.004 |
+| California sheephead | rw | effects (main fit) | REPORTED | total +0.30 [+0.01, +0.58]; mass +0.10 [-0.08, +0.28]; biomass +0.40 [+0.06, +0.75] |
+| California sheephead | pw | effects (main fit) | REPORTED | total +0.21 [-0.04, +0.48]; mass +0.05 [-0.07, +0.20]; biomass +0.27 [-0.03, +0.55] |
+| all |  | M3 std mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 std biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 null mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 null biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 trend mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M3 trend biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 bimodal mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 bimodal biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 visitnoise mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 visitnoise biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 coupled mass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| all |  | M4 coupled biomass coverage | INCOMPLETE | nan of 0 (rule >= 0.30) |
+| California sheephead | rw | M6 space placebo | PASS | mass mean +0.05, 0/10 exclude zero; biomass mean +0.37, 1/10 exclude zero |
+| California sheephead | rw | M7 mass predictive check (contrasts) | PASS | 9 of 11 outside: sd_log|KFM, q05_log|KFM, q95_log|KFM, sd_log|LTER, q05_log|LTER, q95_log|LTER, sd_log|PISCO, q05_log|PISCO, q95_log|PISCO; size strata outside (reported): sd_log_n2to9|KFM, q95_log_n2to9|KFM, sd_log_n10plus|KFM, q05_log_n10plus|KFM, q95_log_n10plus|KFM, sd_log_n1|LTER, q95_log_n1|LTER, sd_log_n2to9|LTER, q05_log_n2to9|LTER, q95_log_n2to9|LTER, q05_log_n1|PISCO, q95_log_n1|PISCO, sd_log_n2to9|PISCO, q05_log_n2to9|PISCO, q95_log_n2to9|PISCO, sd_log_n10plus|PISCO, q05_log_n10plus|PISCO, q95_log_n10plus|PISCO |
+| California sheephead | rw | M8 held-out size groups | PASS | 0.89, 0.92 |
+| California sheephead | rw | M9 leave one MPA out | INCOMPLETE | total largest shift -0.08; mass largest shift +0.05; biomass largest shift -0.11; 8 of 17 runs |
+| all | rw | M7 mass predictive check (pooled) | INCOMPLETE | 9 of 11 statistics outside (rule <= 10%), 0 contrast statistics outside (rule 0) |
+
 ## F4 two-part canopy
 
 | Response | Curve | Check | Result | Detail |

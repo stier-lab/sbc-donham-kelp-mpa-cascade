@@ -58,10 +58,25 @@ R29 gates: **M6 space placebo PASS** (biomass placebo mean +0.12, 5 of 10 positi
 - **L1 stays FAILED (R32b, 6 Dec; last attempt).** Seeds 1, 3 and 4 are strict-clean and agree within 0.01 (+0.63, +0.62, +0.62). Seed 2 has a chain that runs away in the dispersion parameter, and rerunning it reproduced the failure exactly. By the declared rule one bad run in four fails the gate. The effect is reported from seed 1 with that caveat. Under the piecewise prior the 95% interval only just excludes zero.
 - **Reading.** Sheephead numbers show no protection effect. The size signal is there in the legal-size share, where the mean-mass model saw none. This matches the raw data (41.9% vs 26.7% legal after protection) and the published emphasis on size.
 
+## Sheephead R33, 8 Dec (main fits and part of the gates)
+
+R33 adds the pre-trend term to the sheephead mass fits, matching the cleared count model (as R29 did for lobster). Main fits are back: strict convergence in all three (rw s1 1.008/765/0, rw s2 1.006/871/0, pw s1 1.004/864/0); seeds agree (0.004).
+
+| | rw: mean, 90%, 95% | pw: mean, 90%, 95% |
+|---|---|---|
+| Density (in the mass fit) | +0.30 [+0.01, +0.58] [-0.03, +0.67] | +0.21 [-0.04, +0.48] [-0.06, +0.57] |
+| Mass | +0.10 [-0.08, +0.28] [-0.12, +0.33] | +0.05 [-0.07, +0.20] [-0.09, +0.26] |
+| Biomass | +0.40 [+0.06, +0.75] [+0.00, +0.82] (seed 2: [-0.00, +0.82]) | +0.27 [-0.03, +0.55] [-0.05, +0.66] |
+
+- Biomass rises from +0.24 (R28) to +0.40 (rw) because density in the mass fit now carries the pre-trend and matches the count model (+0.30); mass is unchanged.
+- **Space placebo (reference stations relabelled as protected, 10 seeds): biomass mean +0.37; 6 of 10 are at least as large as the observed +0.40.** M6 passes by its declared rule (1 of 10 intervals excludes zero), but the effect is no larger than what reference-only data produce, so the R8 reading is unchanged: sheephead biomass is not supported. The 95% interval also touches zero under rw and crosses it under pw.
+- M7 contrasts pass (9 of 11 shape statistics outside, as before); M8 0.89/0.92; M9 incomplete (8 of 17 leave-one-out fits; largest biomass shift -0.11). Label shuffles not back yet.
+- Claim 15 stays **not supported**. The legal-size share (15b) is unaffected.
+
 ## R31 urchin simulations, 7 Dec (partial)
 
 - **Red urchin simulator fails its own source check for LTER**: simulated LTER station-years are empty 18% of the time against 38% in the data. KFM and PISCO pass. By the rule declared before any fit, the red calibration will be reported as "generator unlike the data".
-- **Purple urchin** (13 of 20 standard sets): the KFM positive median is about one-fifth of the observed, so purple KFM is likely to fail too.
+- **Purple urchin** (19 of 20 standard sets, 8 Dec): KFM positive median 75.5 vs 397 observed (ratio 0.19, rule ≥ 0.33). One missing set cannot move the median that far, so purple KFM will fail; formally INCOMPLETE until set 20 returns. LTER and PISCO are within the rule so far.
 - **Convergence is poor**: 7 of 20 red standard sets reach R-hat <= 1.05. Every returned simulation still counts toward M3/M4, as declared.
 
 ## Which model each line uses

@@ -221,7 +221,8 @@ for FAM3, P3, B3R, B3S in (("F3 lognormal_ind", "ln", "fix_ln_real", "fix_ln_sim
                            ("F5 FINAL ROUND: mass, skewnorm_ind + cluster trends (24 Nov R10-R13)", "fm", "fix_fm_real+fix_r28_shp", "fix_fm_sim"),
                            ("R23 (28 Nov): purple urchin mass gates on the R22 count model with pre-trend", "fq", "fix_fq_real+fix_r26_pur", "none"),
                            ("R23 (28 Nov): red urchin mass gates on the R14b count model with pre-trend", "fr", "fix_fr_real+fix_r28_red", "none"),
-                           ("R29 (4 Dec): lobster mass gates with pre-trend, matching the cleared count model", "fx", "fix_fx_real", "none")):
+                           ("R29 (4 Dec): lobster mass gates with pre-trend, matching the cleared count model", "fx", "fix_fx_real", "none"),
+                           ("R33 (6 Dec): sheephead mass gates with pre-trend, matching the cleared count model", "fh", "fix_fh_real", "none")):
     F = merged(*B3R) if isinstance(B3R, tuple) else load(B3R); S = merged(*B3S) if isinstance(B3S, tuple) else load(B3S)
     if P3 in ("sk", "fm") or isinstance(B3R, tuple):
         add(FAM3, "all", "", "R9 sizes used", "REPORTED", "only animals measured at the station itself; no borrowed or calibrated sizes (data_mass.py)")
