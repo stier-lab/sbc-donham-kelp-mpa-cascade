@@ -1396,3 +1396,7 @@ Adrian asked to push the branch to the public repository. Before pushing, a coll
 
 - The 14:41 submission went through although the ssh session hung: smoke 1347313, hp-main 1347314 (0-17%2), hp-pur 1347315 (0-3%1, `MPA_PHI_SLOPE_POOL=1 MPA_INIT_PHI=0.5,0.4`). Smoke PASSED: the short lobster fit ran with `omit_mpa ['Harris Point SMR']`, 12 MPAs (13 in the full lobster fit), Harris Point absent, per-MPA E10 present.
 - 15:25: hp-pur released. My running total was 225 cores; with pm-main/pm-pur (32) and hp-main/hp-pur (12) all running it reaches about 269, under the 280 limit.
+
+### Correction, 7 Dec 2026 (wording, no refit)
+
+The 4 Dec "option C" size wording called lobster (and sheephead) mass and biomass E10 "post-protection differences between protected and reference sites". That is wrong. `data_mass.py` sets `mpa_ba` from the size data; no MPA qualifies, so every MPA's mass level is free (lambda = 1.5 z) and absorbs the protected–reference size gap at protection. Mass E10 is the growth of that gap over the first decade after protection. Scorecard line corrected; claims 2, 3 and 15 keep their status but must be worded as change in the size gap after protection. No numbers change.
