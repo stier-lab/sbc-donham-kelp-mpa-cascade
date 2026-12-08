@@ -12,7 +12,7 @@ Sources: `docs/JOINT_MODEL_SCORECARD_20261203.md` (gates and claims map), `docs/
 | Interval | 95% posterior interval in the paper and claims map; gates keep their declared 90% rules | Adrian, 5 Dec; convention |
 | Priors | Every effect reported under both curve priors (random walk, piecewise), side by side | Standing constraint |
 | Biomass | Density × mass per individual; for kelp, plants × mass per plant | Model definition |
-| Size wording | Size and biomass effects are post-protection differences, not before–after changes, wherever no MPA has before-period sizes (lobster, sheephead) | Option C, 4 Dec |
+| Size wording | Where no MPA has before-period sizes (lobster, sheephead), size and biomass E10 are the growth of the protected–reference gap after protection; the gap present at protection is not counted, and no before–after size change is claimed | Option C, 4 Dec; corrected 7 Dec |
 | Kelp count unit | KFM and PISCO plant counts; LTER stipes reported separately | D4 |
 | Reference sites | Webster's Arch and Rodes Reef out for every response; San Miguel (Hare Rock vs Wyckoff Ledge, Miracle Mile) in, as a stated limitation | Adrian, 5 Dec, following Scott Gabara |
 
