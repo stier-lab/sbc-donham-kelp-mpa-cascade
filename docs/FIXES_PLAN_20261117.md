@@ -1424,3 +1424,4 @@ The 4 Dec "option C" size wording called lobster (and sheephead) mass and biomas
 - R35: 16 of 22 back. Every pooled effect still moves away from zero without Harris Point; new 95% changes: kelp density in the kelp mass fit (rw) and canopy presence (rw) now exclude zero. Report only; main analysis unchanged.
 - R33: 14 of 17 leave-one-MPA-out fits back (scorecard diff: 1 row, M9; largest biomass shift -0.17). Label shuffles not back.
 - R31: no change in the source check (both standard sets complete; red LTER and purple KFM fail).
+- 9 Dec 09:20 PST: at Adrian's request ("send a ticket following their ticket protocol"), sent a GRIT help ticket by email to GRIT support following GRIT's "What to include in a ticket" page: service, copied errors, source IP, timeline, steps tried, impact, scope. Slurm controller unreachable since about 08:55; ssh sessions start through srun and fail.
