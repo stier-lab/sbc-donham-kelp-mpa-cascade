@@ -774,7 +774,18 @@ def fit(data, edges, ys, config, curve="rw", lag=1, beta_scale=0.5, paths=True, 
         init = partial(_init_phi, sl=_sl, iv=_iv)     # NumPyro expects a functools.partial, like its own strategies
     else:
         init = init_to_uniform(radius=0.5)
-    kern = NUTS(model, init_strategy=init, target_accept_prob=accept, max_tree_depth=depth, step_size=step0)
+    # plan 9 Dec R37: optional dense mass matrix for named blocks of sites (environment variable
+    # MPA_DENSE_MASS="a,b,c;d,e"); sampler setting only, model and priors unchanged. Unset, nothing changes.
+    _dm = os.environ.get("MPA_DENSE_MASS")
+    dm = [tuple(s.strip() for s in blk.split(",") if s.strip()) for blk in _dm.split(";") if blk.strip()] if _dm else False
+    if dm:      # every named site must be a latent site of this model, or the setting would silently do nothing
+        from numpyro.infer.util import initialize_model
+        _z = initialize_model(jax.random.PRNGKey(seed), model, init_strategy=init_to_uniform(radius=0.5),
+                              model_args=(data, edges, config), model_kwargs=kw).param_info.z
+        _bad = [s for blk in dm for s in blk if s not in _z]
+        assert not _bad, f"MPA_DENSE_MASS names not latent sites: {_bad}; available: {sorted(_z)[:60]}"
+        print("dense mass blocks:", dm, flush=True)
+    kern = NUTS(model, init_strategy=init, target_accept_prob=accept, max_tree_depth=depth, step_size=step0, dense_mass=dm)
     mc = MCMC(kern, num_warmup=warmup, num_samples=samples, num_chains=chains, thinning=thin,
               chain_method="parallel" if CPUS > 1 else "sequential", progress_bar=False)
     t0 = time.time()

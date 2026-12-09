@@ -1449,3 +1449,19 @@ Cleared fits now failing the paper rule (all had passed only the R-hat <= 1.05 r
 - Sheephead legal share (R32): rw s2 has a stuck chain (R-hat 304,086, ESS 2). Correction to the 9 Dec literature note: its failure was never divergences.
 
 Passing: lobster count/mass (R29 now passes, 2 and 1 divergences)/legal share; kelp count rw and pw (R16); purple count (R22) and mass (R23); sheephead mass (R33); canopy long chains. Nothing rerun; awaiting Adrian on longer-chain refits.
+
+### R37 declared, 9 Dec 2026, 15:45 PST, before any fit: sampler-only refits for the R36 convergence misses (Adrian, 15:27: "ok do it")
+
+First attempt under the R36 paper rule for each fit below. Model, priors, data, starting values and every other argument are those of the cleared fit; only the sampler changes. New names `cv_*`, snapshot `mpa-fix14-20261209` (= fix13 plus `run_multi.py` with an optional `MPA_DENSE_MASS` setting that is off unless set, and fails if a named site is not a latent site).
+
+| Fit | Cleared run | Change |
+|---|---|---|
+| Sheephead count rw, pw (fd_ppc) | 4 chains, 6,000 iterations thin 2 | 8 chains, 12,000 iterations thin 2 |
+| Red urchin count rw, pw (fb_ppc) | same | 8 chains, 12,000 iterations thin 2; dense mass for red:inv_sqrt_phi, red:sigma_process, red:rho_raw |
+| Red urchin mass rw s1, s2 (fr_mm, R28 settings) | 4 chains, 12,000 thin 4 | 8 chains, 24,000 thin 8 |
+
+Rules fixed now: each fit passes if it meets the R36 paper rule. The E10s are reported as before; a refit that passes replaces the cleared fit's numbers only if its pooled E10 is within 0.05 of the cleared fit's (otherwise both are shown and the difference is investigated before anything is reported). If a fit still fails, that is attempt 1; attempt 2 would be a declared reparameterization, not more draws. Red urchin mass pw s1 already passes and is not rerun.
+
+**Not rerun: sheephead legal share (R32) rw seed 2.** R32b (6 Dec) was the declared second and last attempt; L1 stays FAILED with three of four seeds clean and agreeing within 0.01. Reported with that caveat.
+
+Cores: 6 fits x 8 = 48 at throttle 6. fu-pur and fu-red throttles lowered 22 -> 16 each, so throttle maxima total 256.
