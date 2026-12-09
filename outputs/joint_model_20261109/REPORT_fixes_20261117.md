@@ -855,7 +855,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | rw | M6 space placebo | PASS | mass mean +0.05, 0/10 exclude zero; biomass mean +0.37, 1/10 exclude zero |
 | California sheephead | rw | M7 mass predictive check (contrasts) | PASS | 9 of 11 outside: sd_log|KFM, q05_log|KFM, q95_log|KFM, sd_log|LTER, q05_log|LTER, q95_log|LTER, sd_log|PISCO, q05_log|PISCO, q95_log|PISCO; size strata outside (reported): sd_log_n2to9|KFM, q95_log_n2to9|KFM, sd_log_n10plus|KFM, q05_log_n10plus|KFM, q95_log_n10plus|KFM, sd_log_n1|LTER, q95_log_n1|LTER, sd_log_n2to9|LTER, q05_log_n2to9|LTER, q95_log_n2to9|LTER, q05_log_n1|PISCO, q95_log_n1|PISCO, sd_log_n2to9|PISCO, q05_log_n2to9|PISCO, q95_log_n2to9|PISCO, sd_log_n10plus|PISCO, q05_log_n10plus|PISCO, q95_log_n10plus|PISCO |
 | California sheephead | rw | M8 held-out size groups | PASS | 0.89, 0.92 |
-| California sheephead | rw | M9 leave one MPA out | INCOMPLETE | total largest shift -0.08; mass largest shift +0.05; biomass largest shift -0.11; 8 of 17 runs |
+| California sheephead | rw | M9 leave one MPA out | INCOMPLETE | total largest shift -0.08; mass largest shift +0.05; biomass largest shift -0.11; 9 of 17 runs |
 | all | rw | M7 mass predictive check (pooled) | INCOMPLETE | 9 of 11 statistics outside (rule <= 10%), 0 contrast statistics outside (rule 0) |
 
 ## F4 two-part canopy

@@ -73,10 +73,25 @@ R33 adds the pre-trend term to the sheephead mass fits, matching the cleared cou
 - M7 contrasts pass (9 of 11 shape statistics outside, as before); M8 0.89/0.92; M9 incomplete (8 of 17 leave-one-out fits; largest biomass shift -0.11). Label shuffles not back yet.
 - Claim 15 stays **not supported**. The legal-size share (15b) is unaffected.
 
+## R34 per-MPA refits and R35 Harris Point omission, 8 Dec (partial; `REPORT_r34_r35.md`)
+
+- **R34 check 2: 13 of 22 refits back, all PASS.** Every pooled E10 equals its cleared fit to two decimals (difference 0.00), as expected from adding deterministic outputs only. Per-MPA worst R-hat 1.0003–1.0108; the kelp count pw fit's per-MPA R-hat is 1.011, under the 1.05 cap. Still running: the two sheephead and two red urchin mass fits, both purple mass fits, the lobster and kelp mass pw fits and canopy pw.
+- **R35, Harris Point SMR left out (10 of 22 back, count fits; report only).** Every effect moves away from zero; none moves toward it:
+
+| Response | rw: with → without Harris Point | pw: with → without |
+|---|---|---|
+| Lobster density | +0.88 → +1.02 | +0.82 → +0.96 |
+| Sheephead density | +0.30 → +0.32 | +0.21 → +0.22 |
+| Purple urchin density | −1.09 → −1.14 | −0.86 → −1.01 |
+| Red urchin density | −0.59 → −0.74 | −0.34 → −0.48 |
+| Kelp plant density | +0.55 → +0.68 (**95% interval now excludes zero**) | +0.39 → +0.51 (spans zero) |
+
+  So no claim depends on Harris Point in the direction of being weakened by it; with it in, the pooled effects are smaller. By the declared rule this is reported, not adopted: Harris Point stays in the main analysis as a stated limitation, and kelp density keeps its main-analysis wording.
+
 ## R31 urchin simulations, 7 Dec (partial)
 
 - **Red urchin simulator fails its own source check for LTER**: simulated LTER station-years are empty 18% of the time against 38% in the data. KFM and PISCO pass. By the rule declared before any fit, the red calibration will be reported as "generator unlike the data".
-- **Purple urchin** (19 of 20 standard sets, 8 Dec): KFM positive median 75.5 vs 397 observed (ratio 0.19, rule ≥ 0.33). One missing set cannot move the median that far, so purple KFM will fail; formally INCOMPLETE until set 20 returns. LTER and PISCO are within the rule so far.
+- **Purple urchin** (20 of 20 standard sets, 8 Dec evening): **KFM FAILS** the source check (positive median 75.2 vs 397 observed, ratio 0.19, rule ≥ 0.33); LTER and PISCO pass. Both urchin simulators are therefore labelled "generator unlike the data" (red for LTER, purple for KFM), as declared. Pooled M3/M4 wait for the remaining R31 fits.
 - **Convergence is poor**: 7 of 20 red standard sets reach R-hat <= 1.05. Every returned simulation still counts toward M3/M4, as declared.
 
 ## Which model each line uses

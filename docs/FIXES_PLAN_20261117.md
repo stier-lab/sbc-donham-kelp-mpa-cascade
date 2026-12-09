@@ -1408,3 +1408,11 @@ The 4 Dec "option C" size wording called lobster (and sheephead) mass and biomas
 - Pulled fix_fu_sim (73) and fix_fh_real (27). R31 source check rerun: red unchanged (LTER FAIL); purple 19/20 sets, KFM ratio 0.19, certain to fail once complete.
 - R33 wired into `report_fixes_20261117.py` (one family line, as R29). Scorecard diff against the copy in tmp: 21 new rows, all in the R33 block; 0 existing rows changed. M3/M4 rows for this block are INCOMPLETE by construction (no simulation batch, as for R29). Summary in the scorecard: biomass +0.40 rw / +0.27 pw; space-placebo mean +0.37, 6 of 10 as large; claim 15 stays not supported.
 - R34 check 2: pm_fd_ppc_lob_rw +0.885 vs +0.88–0.89 cleared, pm_fd_ppc_shp_rw +0.303 vs +0.30; both within 0.02. Per-MPA R-hat 1.0003 and 1.0005.
+
+### Check, 8 Dec 2026, 19:00 PST
+
+- No FAILED/TIMEOUT/OOM. Running 265 cores; throttle maxima 260 plus fh-real tasks started before the throttle change.
+- R31: purple 20/20 standard sets; KFM source check FAIL (ratio 0.19), LTER and PISCO pass. Both simulators now carry "generator unlike the data". fu-red 57/120, fu-pur 25/120 complete.
+- R33: 9 of 17 leave-one-MPA-out fits back (scorecard diff: 1 row changed, the M9 count); label shuffles not back.
+- R34 check 2: 13 of 22 refits back, all PASS (difference 0.00 on every pooled E10). New `code/joint_model/report_r34_r35.py` writes `REPORT_r34_r35.md` and `r34_r35.csv`.
+- R35: 10 of 22 back (count fits). Without Harris Point every pooled effect moves away from zero by 0.01–0.16; kelp count rw 95% interval changes from spanning to excluding zero. Reported only; main analysis unchanged.
