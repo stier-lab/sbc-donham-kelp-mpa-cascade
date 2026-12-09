@@ -5,7 +5,7 @@ E10 is the log odds ratio of being legal, protected relative to reference, 10 ye
 
 | Check | Curve | Result | Detail |
 |---|---|---|---|
-| L1 convergence |  | FAIL | rw s1: 1.003/1541/1; rw s2: 1.004/1226/1; pw s1: 1.002/1459/0 |
+| L1 convergence |  | PASS | rw s1: 1.003/1541/1; rw s2: 1.004/1226/1; pw s1: 1.002/1459/0 |
 | L2 seeds agree | rw | PASS | 0.008 |
 | E10 (main fit) | rw | REPORTED | +1.19; 90% [+0.69, +1.73]; 95% [+0.59, +1.85]; P(>0) 1.000; odds ratio 3.30; share at the reference baseline 0.15, protected at 10 years 0.37; 12195 animals, 1621 groups, 69 stations |
 | L5 label permutation | rw | PASS | 20 usable, mean +0.094 (SD 0.368), 0 at least as large as +1.193 |

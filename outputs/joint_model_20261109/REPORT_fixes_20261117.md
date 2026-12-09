@@ -7,6 +7,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Spiny lobster | rw | numerical | PASS | R-hat 1.005, ESS 1130, divergences 0 |
+| Spiny lobster | rw | paper convergence (R36) | PASS | R-hat 1.005, ESS 1130, divergences 0 of 12000 |
 | Spiny lobster | rw | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: singleton_share|KFM, singleton_share|PISCO |
 | Spiny lobster | rw | E10 (ppc fit) | REPORTED | +0.714 [+0.173, +1.238] |
 | Spiny lobster | rw | D7a label permutation | PASS | 20 usable, mean -0.153 (SD 0.149), 0 at least as large as +0.714 |
@@ -16,6 +17,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Spiny lobster | rw | D3 known-zero bias | ROBUST | lean +0.117 (chain SE 0.035); offset used +0.117; adjusted interval [+0.056, +1.121] |
 | Spiny lobster | rw | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -0.452, LTER -2.376, PISCO -0.742 |
 | Spiny lobster | piecewise | numerical | PASS | R-hat 1.005, ESS 1175, divergences 0 |
+| Spiny lobster | piecewise | paper convergence (R36) | PASS | R-hat 1.005, ESS 1175, divergences 0 of 12000 |
 | Spiny lobster | piecewise | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: singleton_share|KFM, all_empty_visit_share|KFM, singleton_share|PISCO |
 | Spiny lobster | piecewise | E10 (ppc fit) | REPORTED | +0.674 [+0.131, +1.191] |
 | Spiny lobster | piecewise | D7a label permutation | PASS | 20 usable, mean -0.093 (SD 0.087), 0 at least as large as +0.674 |
@@ -26,6 +28,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Spiny lobster | piecewise | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -0.451, LTER -2.376, PISCO -0.742 |
 | Spiny lobster | both | D9 summaries missed under both curves | BOUNDED | singleton_share|KFM, singleton_share|PISCO |
 | California sheephead | rw | numerical | PASS | R-hat 1.013, ESS 316, divergences 0 |
+| California sheephead | rw | paper convergence (R36) | FAIL | R-hat 1.013, ESS 316, divergences 0 of 12000 |
 | California sheephead | rw | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
 | California sheephead | rw | E10 (ppc fit) | REPORTED | +0.309 [-0.025, +0.623] |
 | California sheephead | rw | D7a label permutation | PASS | 20 usable, mean +0.064 (SD 0.155), 1 at least as large as +0.309 |
@@ -34,6 +37,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | rw | D3 known-zero bias | NOT ROBUST | lean +0.132 (chain SE 0.014); offset used +0.132; adjusted interval [-0.158, +0.491] |
 | California sheephead | rw | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -1.246, LTER -1.138, PISCO -1.456 |
 | California sheephead | piecewise | numerical | PASS | R-hat 1.012, ESS 242, divergences 0 |
+| California sheephead | piecewise | paper convergence (R36) | FAIL | R-hat 1.012, ESS 242, divergences 0 of 12000 |
 | California sheephead | piecewise | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
 | California sheephead | piecewise | E10 (ppc fit) | REPORTED | +0.201 [-0.059, +0.485] |
 | California sheephead | piecewise | D7a label permutation | FAIL | 20 usable, mean +0.044 (SD 0.106), 2 at least as large as +0.201 |
@@ -43,6 +47,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | piecewise | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -1.246, LTER -1.131, PISCO -1.456 |
 | California sheephead | both | D9 summaries missed under both curves | CLEAR | none |
 | Giant kelp (plants) | rw | numerical | PASS | R-hat 1.006, ESS 411, divergences 0 |
+| Giant kelp (plants) | rw | paper convergence (R36) | PASS | R-hat 1.006, ESS 411, divergences 0 of 12000 |
 | Giant kelp (plants) | rw | D1 count prediction | FAIL | 4 of 6 outside: zero_share|KFM, mixed_visit_share|KFM, q99_count|PISCO, mixed_visit_share|PISCO; extended outside: zero_and_positive_visit_share|KFM, all_empty_visit_share|KFM, singleton_share|PISCO, positive_median|PISCO |
 | Giant kelp (plants) | rw | E10 (ppc fit) | REPORTED | +0.493 [-0.126, +1.159] |
 | Giant kelp (plants) | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -50,6 +55,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Giant kelp (plants) | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Giant kelp (plants) | rw | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -1.188, PISCO -2.952 |
 | Giant kelp (plants) | piecewise | numerical | PASS | R-hat 1.005, ESS 708, divergences 0 |
+| Giant kelp (plants) | piecewise | paper convergence (R36) | PASS | R-hat 1.005, ESS 708, divergences 0 of 12000 |
 | Giant kelp (plants) | piecewise | D1 count prediction | FAIL | 4 of 6 outside: zero_share|KFM, mixed_visit_share|KFM, q99_count|PISCO, mixed_visit_share|PISCO; extended outside: zero_and_positive_visit_share|KFM, all_empty_visit_share|KFM, singleton_share|PISCO, positive_median|PISCO |
 | Giant kelp (plants) | piecewise | E10 (ppc fit) | REPORTED | +0.330 [-0.209, +0.941] |
 | Giant kelp (plants) | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -63,6 +69,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Giant kelp (plants) | rw | numerical | PASS | R-hat 1.005, ESS 1447, divergences 0 |
+| Giant kelp (plants) | rw | paper convergence (R36) | PASS | R-hat 1.005, ESS 1447, divergences 0 of 12000 |
 | Giant kelp (plants) | rw | D1 count prediction | PASS | 0 of 6 outside: none; extended outside: singleton_share|PISCO, positive_median|PISCO |
 | Giant kelp (plants) | rw | E10 (ppc fit) | REPORTED | +0.462 [-0.133, +1.044] |
 | Giant kelp (plants) | rw | D7a label permutation | PASS | 17 usable, mean -0.131 (SD 0.183), 0 at least as large as +0.462 |
@@ -70,6 +77,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Giant kelp (plants) | rw | D2 known-zero coverage | PASS | 19 usable, zero inside 19 |
 | Giant kelp (plants) | rw | D3 known-zero bias | NOT ROBUST | lean +0.040 (chain SE 0.042); offset used +0.040; adjusted interval [-0.173, +1.004] |
 | Giant kelp (plants) | piecewise | numerical | PASS | R-hat 1.013, ESS 744, divergences 0 |
+| Giant kelp (plants) | piecewise | paper convergence (R36) | FAIL | R-hat 1.013, ESS 744, divergences 0 of 12000 |
 | Giant kelp (plants) | piecewise | D1 count prediction | PASS | 1 of 6 outside: mixed_visit_share|PISCO; extended outside: singleton_share|PISCO, positive_median|PISCO |
 | Giant kelp (plants) | piecewise | E10 (ppc fit) | REPORTED | +0.281 [-0.208, +0.833] |
 | Giant kelp (plants) | piecewise | D7a label permutation | PASS | 18 usable, mean -0.025 (SD 0.096), 0 at least as large as +0.281 |
@@ -83,12 +91,14 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Spiny lobster | rw | numerical | PASS | R-hat 1.004, ESS 1300, divergences 0 |
+| Spiny lobster | rw | paper convergence (R36) | PASS | R-hat 1.004, ESS 1300, divergences 0 of 12000 |
 | Spiny lobster | rw | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: all_empty_visit_share|KFM, singleton_share|PISCO |
 | Spiny lobster | rw | E10 (ppc fit) | REPORTED | +0.719 [+0.172, +1.241] |
 | Spiny lobster | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Spiny lobster | rw | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
 | Spiny lobster | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Spiny lobster | piecewise | numerical | PASS | R-hat 1.002, ESS 1786, divergences 0 |
+| Spiny lobster | piecewise | paper convergence (R36) | PASS | R-hat 1.002, ESS 1786, divergences 0 of 12000 |
 | Spiny lobster | piecewise | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: zero_and_positive_visit_share|LTER, singleton_share|PISCO |
 | Spiny lobster | piecewise | E10 (ppc fit) | REPORTED | +0.683 [+0.131, +1.210] |
 | Spiny lobster | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -101,12 +111,14 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Purple urchin | rw | numerical | PASS | R-hat 1.008, ESS 619, divergences 0 |
+| Purple urchin | rw | paper convergence (R36) | PASS | R-hat 1.008, ESS 619, divergences 0 of 12000 |
 | Purple urchin | rw | D1 count prediction | PASS | 2 of 9 outside: q99_count|KFM, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM |
 | Purple urchin | rw | E10 (ppc fit) | REPORTED | -0.887 [-1.815, +0.147] |
 | Purple urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Purple urchin | rw | D7b reference-only placebo | INCOMPLETE | 3 usable placebos |
 | Purple urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | piecewise | numerical | PASS | R-hat 1.011, ESS 449, divergences 0 |
+| Purple urchin | piecewise | paper convergence (R36) | FAIL | R-hat 1.011, ESS 449, divergences 0 of 12000 |
 | Purple urchin | piecewise | D1 count prediction | PASS | 2 of 9 outside: q99_count|KFM, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM, singleton_share|PISCO |
 | Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.237 [-1.015, +0.411] |
 | Purple urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -114,12 +126,14 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Purple urchin | piecewise | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | both | D9 summaries missed under both curves | BOUNDED | positive_median|KFM, q99_count|KFM, q99_count|PISCO, singleton_share|KFM |
 | Red urchin | rw | numerical | PASS | R-hat 1.005, ESS 621, divergences 0 |
+| Red urchin | rw | paper convergence (R36) | PASS | R-hat 1.005, ESS 621, divergences 0 of 12000 |
 | Red urchin | rw | D1 count prediction | FAIL | 3 of 9 outside: q99_count|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|LTER, all_empty_visit_share|LTER, singleton_share|PISCO, zero_and_positive_visit_share|PISCO |
 | Red urchin | rw | E10 (ppc fit) | REPORTED | -0.683 [-1.297, -0.043] |
 | Red urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Red urchin | rw | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
 | Red urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Red urchin | piecewise | numerical | PASS | R-hat 1.005, ESS 1069, divergences 0 |
+| Red urchin | piecewise | paper convergence (R36) | PASS | R-hat 1.005, ESS 1069, divergences 0 of 12000 |
 | Red urchin | piecewise | D1 count prediction | FAIL | 3 of 9 outside: q99_count|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|LTER, all_empty_visit_share|LTER, singleton_share|PISCO, zero_and_positive_visit_share|PISCO |
 | Red urchin | piecewise | E10 (ppc fit) | REPORTED | -0.263 [-0.786, +0.217] |
 | Red urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -136,6 +150,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | California sheephead | rw | numerical | PASS | R-hat 1.019, ESS 298, divergences 0 |
+| California sheephead | rw | paper convergence (R36) | FAIL | R-hat 1.019, ESS 298, divergences 0 of 12000 |
 | California sheephead | rw | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
 | California sheephead | rw | E10 (ppc fit) | REPORTED | +0.305 [-0.030, +0.619] |
 | California sheephead | rw | D7a label permutation | PASS | 20 usable, mean +0.074 (SD 0.145), 1 at least as large as +0.305 |
@@ -144,6 +159,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | rw | D3 known-zero bias | NOT ROBUST | lean +0.038 (chain SE 0.014); offset used +0.038; adjusted interval [-0.067, +0.582] |
 | California sheephead | rw | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -1.249, LTER -1.088, PISCO -1.458 |
 | California sheephead | piecewise | numerical | PASS | R-hat 1.012, ESS 361, divergences 0 |
+| California sheephead | piecewise | paper convergence (R36) | FAIL | R-hat 1.012, ESS 361, divergences 0 of 12000 |
 | California sheephead | piecewise | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
 | California sheephead | piecewise | E10 (ppc fit) | REPORTED | +0.193 [-0.070, +0.479] |
 | California sheephead | piecewise | D7a label permutation | PASS | 20 usable, mean +0.045 (SD 0.094), 1 at least as large as +0.193 |
@@ -158,6 +174,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Spiny lobster | rw | numerical | PASS | R-hat 1.003, ESS 1391, divergences 0 |
+| Spiny lobster | rw | paper convergence (R36) | PASS | R-hat 1.003, ESS 1391, divergences 0 of 12000 |
 | Spiny lobster | rw | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: singleton_share|KFM, singleton_share|PISCO |
 | Spiny lobster | rw | E10 (ppc fit) | REPORTED | +0.885 [+0.360, +1.429] |
 | Spiny lobster | rw | D7a label permutation | PASS | 20 usable, mean -0.052 (SD 0.162), 0 at least as large as +0.885 |
@@ -166,6 +183,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Spiny lobster | rw | D3 known-zero bias | ROBUST | lean +0.057 (chain SE 0.040); offset used +0.057; adjusted interval [+0.302, +1.372] |
 | Spiny lobster | rw | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -0.452, LTER -2.377, PISCO -0.742 |
 | Spiny lobster | piecewise | numerical | PASS | R-hat 1.002, ESS 1592, divergences 0 |
+| Spiny lobster | piecewise | paper convergence (R36) | PASS | R-hat 1.002, ESS 1592, divergences 0 of 12000 |
 | Spiny lobster | piecewise | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: singleton_share|KFM, singleton_share|PISCO |
 | Spiny lobster | piecewise | E10 (ppc fit) | REPORTED | +0.818 [+0.245, +1.351] |
 | Spiny lobster | piecewise | D7a label permutation | PASS | 20 usable, mean -0.034 (SD 0.079), 0 at least as large as +0.818 |
@@ -175,6 +193,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Spiny lobster | piecewise | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -0.452, LTER -2.378, PISCO -0.742 |
 | Spiny lobster | both | D9 summaries missed under both curves | BOUNDED | singleton_share|KFM, singleton_share|PISCO |
 | California sheephead | rw | numerical | PASS | R-hat 1.026, ESS 293, divergences 0 |
+| California sheephead | rw | paper convergence (R36) | FAIL | R-hat 1.026, ESS 293, divergences 0 of 12000 |
 | California sheephead | rw | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
 | California sheephead | rw | E10 (ppc fit) | REPORTED | +0.303 [+0.006, +0.582] |
 | California sheephead | rw | D7a label permutation | PASS | 20 usable, mean +0.036 (SD 0.140), 1 at least as large as +0.303 |
@@ -183,6 +202,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | rw | D3 known-zero bias | NOT ROBUST | lean +0.054 (chain SE 0.029); offset used +0.054; adjusted interval [-0.048, +0.528] |
 | California sheephead | rw | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -1.251, LTER -1.090, PISCO -1.456 |
 | California sheephead | piecewise | numerical | PASS | R-hat 1.019, ESS 270, divergences 0 |
+| California sheephead | piecewise | paper convergence (R36) | FAIL | R-hat 1.019, ESS 270, divergences 0 of 12000 |
 | California sheephead | piecewise | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
 | California sheephead | piecewise | E10 (ppc fit) | REPORTED | +0.214 [-0.046, +0.467] |
 | California sheephead | piecewise | D7a label permutation | PASS | 20 usable, mean +0.021 (SD 0.085), 0 at least as large as +0.214 |
@@ -192,6 +212,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | California sheephead | piecewise | held-out log score (report) | REPORTED | 4 splits; mean log score per unit KFM -1.250, LTER -1.089, PISCO -1.456 |
 | California sheephead | both | D9 summaries missed under both curves | CLEAR | none |
 | Giant kelp (plants) | rw | numerical | PASS | R-hat 1.003, ESS 876, divergences 0 |
+| Giant kelp (plants) | rw | paper convergence (R36) | PASS | R-hat 1.003, ESS 876, divergences 0 of 12000 |
 | Giant kelp (plants) | rw | D1 count prediction | PASS | 0 of 6 outside: none; extended outside: singleton_share|PISCO, positive_median|PISCO |
 | Giant kelp (plants) | rw | E10 (ppc fit) | REPORTED | +0.549 [+0.088, +1.007] |
 | Giant kelp (plants) | rw | D7a label permutation | PASS | 18 usable, mean -0.070 (SD 0.180), 0 at least as large as +0.549 |
@@ -199,6 +220,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Giant kelp (plants) | rw | D2 known-zero coverage | PASS | 18 usable, zero inside 18 |
 | Giant kelp (plants) | rw | D3 known-zero bias | ROBUST | lean +0.009 (chain SE 0.014); offset used +0.009; adjusted interval [+0.078, +0.997] |
 | Giant kelp (plants) | piecewise | numerical | FAIL | R-hat 1.004, ESS 946, divergences 0 |
+| Giant kelp (plants) | piecewise | paper convergence (R36) | PASS | R-hat 1.004, ESS 946, divergences 0 of 12000 |
 | Giant kelp (plants) | piecewise | D1 count prediction | PASS | 0 of 6 outside: none; extended outside: singleton_share|PISCO, positive_median|PISCO |
 | Giant kelp (plants) | piecewise | E10 (ppc fit) | REPORTED | +0.390 [-0.081, +0.833] |
 | Giant kelp (plants) | piecewise | D7a label permutation | PASS | 18 usable, mean -0.042 (SD 0.111), 0 at least as large as +0.390 |
@@ -207,6 +229,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Giant kelp (plants) | piecewise | D3 known-zero bias | NOT ROBUST | lean +0.006 (chain SE 0.009); offset used +0.006; adjusted interval [-0.087, +0.827] |
 | Giant kelp (plants) | both | D9 summaries missed under both curves | BOUNDED | positive_median|PISCO, singleton_share|PISCO |
 | Purple urchin | rw | numerical | PASS | R-hat 1.009, ESS 541, divergences 0 |
+| Purple urchin | rw | paper convergence (R36) | PASS | R-hat 1.009, ESS 541, divergences 0 of 12000 |
 | Purple urchin | rw | D1 count prediction | FAIL | 7 of 9 outside: zero_share|KFM, q99_count|KFM, positive_median|KFM, zero_share|LTER, positive_median|LTER, zero_share|PISCO, q99_count|PISCO; extended outside: positive_median|KFM, positive_median|LTER |
 | Purple urchin | rw | E10 (ppc fit) | REPORTED | -1.181 [-1.720, -0.580] |
 | Purple urchin | rw | D7a label permutation | PASS | 17 usable, mean -0.001 (SD 0.355), 0 at least as large as -1.181 |
@@ -214,6 +237,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Purple urchin | rw | D2 known-zero coverage | FAIL | 12 usable, zero inside 12 |
 | Purple urchin | rw | D3 known-zero bias | ROBUST | lean -0.003 (chain SE 0.070); offset used -0.003; adjusted interval [-1.718, -0.577] |
 | Purple urchin | piecewise | numerical | PASS | R-hat 1.006, ESS 517, divergences 0 |
+| Purple urchin | piecewise | paper convergence (R36) | PASS | R-hat 1.006, ESS 517, divergences 0 of 12000 |
 | Purple urchin | piecewise | D1 count prediction | FAIL | 7 of 9 outside: zero_share|KFM, q99_count|KFM, positive_median|KFM, zero_share|LTER, positive_median|LTER, zero_share|PISCO, q99_count|PISCO; extended outside: positive_median|KFM, positive_median|LTER |
 | Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.869 [-1.522, -0.204] |
 | Purple urchin | piecewise | D7a label permutation | PASS | 17 usable, mean +0.042 (SD 0.253), 0 at least as large as -0.869 |
@@ -222,6 +246,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Purple urchin | piecewise | D3 known-zero bias | ROBUST | lean +0.019 (chain SE 0.034); offset used +0.019; adjusted interval [-1.541, -0.223] |
 | Purple urchin | both | D9 summaries missed under both curves | BOUNDED | positive_median|KFM, positive_median|LTER, q99_count|KFM, q99_count|PISCO, zero_share|KFM, zero_share|LTER, zero_share|PISCO |
 | Red urchin | rw | numerical | PASS | R-hat 1.031, ESS 153, divergences 0 |
+| Red urchin | rw | paper convergence (R36) | FAIL | R-hat 1.031, ESS 153, divergences 0 of 12000 |
 | Red urchin | rw | D1 count prediction | FAIL | 5 of 9 outside: zero_share|KFM, positive_median|KFM, zero_share|LTER, positive_median|LTER, zero_share|PISCO; extended outside: positive_median|KFM, positive_median|LTER |
 | Red urchin | rw | E10 (ppc fit) | REPORTED | -0.616 [-1.047, -0.181] |
 | Red urchin | rw | D7a label permutation | PASS | 20 usable, mean -0.117 (SD 0.196), 0 at least as large as -0.616 |
@@ -229,6 +254,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Red urchin | rw | D2 known-zero coverage | PASS | 17 usable, zero inside 16 |
 | Red urchin | rw | D3 known-zero bias | ROBUST | lean -0.009 (chain SE 0.045); offset used -0.009; adjusted interval [-1.038, -0.172] |
 | Red urchin | piecewise | numerical | PASS | R-hat 1.012, ESS 175, divergences 0 |
+| Red urchin | piecewise | paper convergence (R36) | FAIL | R-hat 1.012, ESS 175, divergences 0 of 12000 |
 | Red urchin | piecewise | D1 count prediction | FAIL | 5 of 9 outside: zero_share|KFM, positive_median|KFM, zero_share|LTER, positive_median|LTER, zero_share|PISCO; extended outside: positive_median|KFM, positive_median|LTER |
 | Red urchin | piecewise | E10 (ppc fit) | REPORTED | -0.368 [-0.787, +0.056] |
 | Red urchin | piecewise | D7a label permutation | PASS | 19 usable, mean -0.065 (SD 0.150), 0 at least as large as -0.368 |
@@ -242,12 +268,14 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Purple urchin | rw | numerical | FAIL | R-hat 5.159, ESS 2, divergences 0 |
+| Purple urchin | rw | paper convergence (R36) | FAIL | R-hat 5.159, ESS 2, divergences 0 of 12000 |
 | Purple urchin | rw | D1 count prediction | PASS | 1 of 9 outside: q99_count|PISCO; extended outside: none |
 | Purple urchin | rw | E10 (ppc fit) | REPORTED | -1.124 [-1.700, -0.566] |
 | Purple urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Purple urchin | rw | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
 | Purple urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | piecewise | numerical | FAIL | R-hat 5.169, ESS 2, divergences 0 |
+| Purple urchin | piecewise | paper convergence (R36) | FAIL | R-hat 5.169, ESS 2, divergences 0 of 12000 |
 | Purple urchin | piecewise | D1 count prediction | PASS | 1 of 9 outside: q99_count|PISCO; extended outside: none |
 | Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.877 [-1.517, -0.245] |
 | Purple urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -255,12 +283,14 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Purple urchin | piecewise | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | both | D9 summaries missed under both curves | BOUNDED | q99_count|PISCO |
 | Red urchin | rw | numerical | FAIL | R-hat 4.199, ESS 2, divergences 0 |
+| Red urchin | rw | paper convergence (R36) | FAIL | R-hat 4.199, ESS 2, divergences 0 of 12000 |
 | Red urchin | rw | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
 | Red urchin | rw | E10 (ppc fit) | REPORTED | -0.469 [-0.907, -0.021] |
 | Red urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Red urchin | rw | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
 | Red urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Red urchin | piecewise | numerical | FAIL | R-hat 4.265, ESS 2, divergences 0 |
+| Red urchin | piecewise | paper convergence (R36) | FAIL | R-hat 4.265, ESS 2, divergences 0 of 12000 |
 | Red urchin | piecewise | D1 count prediction | PASS | 0 of 9 outside: none; extended outside: none |
 | Red urchin | piecewise | E10 (ppc fit) | REPORTED | -0.270 [-0.698, +0.126] |
 | Red urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -273,12 +303,14 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Purple urchin | rw | numerical | PASS | R-hat 1.006, ESS 647, divergences 0 |
+| Purple urchin | rw | paper convergence (R36) | PASS | R-hat 1.006, ESS 647, divergences 0 of 12000 |
 | Purple urchin | rw | D1 count prediction | FAIL | 3 of 9 outside: q99_count|KFM, positive_median|KFM, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM |
 | Purple urchin | rw | E10 (ppc fit) | REPORTED | -1.148 [-1.716, -0.559] |
 | Purple urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Purple urchin | rw | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
 | Purple urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | piecewise | numerical | PASS | R-hat 1.009, ESS 615, divergences 0 |
+| Purple urchin | piecewise | paper convergence (R36) | PASS | R-hat 1.009, ESS 615, divergences 0 of 12000 |
 | Purple urchin | piecewise | D1 count prediction | FAIL | 3 of 9 outside: q99_count|KFM, positive_median|KFM, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM |
 | Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.819 [-1.487, -0.165] |
 | Purple urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -286,6 +318,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Purple urchin | piecewise | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | both | D9 summaries missed under both curves | BOUNDED | positive_median|KFM, q99_count|KFM, q99_count|PISCO, singleton_share|KFM |
 | Red urchin | rw | numerical | PASS | R-hat 1.042, ESS 117, divergences 0 |
+| Red urchin | rw | paper convergence (R36) | FAIL | R-hat 1.042, ESS 117, divergences 0 of 12000 |
 | Red urchin | rw | D1 count prediction | PASS | 1 of 9 outside: positive_median|KFM; extended outside: positive_median|KFM, singleton_share|PISCO |
 | Red urchin | rw | E10 (ppc fit) | REPORTED | -0.593 [-1.037, -0.167] |
 | Red urchin | rw | D7a label permutation | PASS | 20 usable, mean -0.116 (SD 0.189), 0 at least as large as -0.593 |
@@ -293,6 +326,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Red urchin | rw | D2 known-zero coverage | PASS | 19 usable, zero inside 19 |
 | Red urchin | rw | D3 known-zero bias | ROBUST | lean -0.052 (chain SE 0.019); offset used -0.052; adjusted interval [-0.985, -0.115] |
 | Red urchin | piecewise | numerical | PASS | R-hat 1.050, ESS 80, divergences 2 |
+| Red urchin | piecewise | paper convergence (R36) | FAIL | R-hat 1.050, ESS 80, divergences 2 of 12000 |
 | Red urchin | piecewise | D1 count prediction | PASS | 1 of 9 outside: positive_median|KFM; extended outside: positive_median|KFM, singleton_share|PISCO |
 | Red urchin | piecewise | E10 (ppc fit) | REPORTED | -0.345 [-0.752, +0.089] |
 | Red urchin | piecewise | D7a label permutation | PASS | 20 usable, mean -0.061 (SD 0.141), 1 at least as large as -0.345 |
@@ -306,12 +340,14 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Purple urchin | rw | numerical | FAIL | R-hat 7.743, ESS 2, divergences 0 |
+| Purple urchin | rw | paper convergence (R36) | FAIL | R-hat 7.743, ESS 2, divergences 0 of 12000 |
 | Purple urchin | rw | D1 count prediction | PASS | 1 of 9 outside: q99_count|PISCO; extended outside: none |
 | Purple urchin | rw | E10 (ppc fit) | REPORTED | -1.124 [-1.756, -0.539] |
 | Purple urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Purple urchin | rw | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
 | Purple urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | piecewise | numerical | FAIL | R-hat 4.034, ESS 2, divergences 0 |
+| Purple urchin | piecewise | paper convergence (R36) | FAIL | R-hat 4.034, ESS 2, divergences 0 of 12000 |
 | Purple urchin | piecewise | D1 count prediction | PASS | 1 of 9 outside: q99_count|PISCO; extended outside: none |
 | Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.938 [-1.585, -0.313] |
 | Purple urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -324,12 +360,14 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Purple urchin | rw | numerical | FAIL | R-hat 2.330, ESS 2, divergences 0 |
+| Purple urchin | rw | paper convergence (R36) | FAIL | R-hat 2.330, ESS 2, divergences 0 of 12000 |
 | Purple urchin | rw | D1 count prediction | PASS | 1 of 9 outside: q99_count|PISCO; extended outside: none |
 | Purple urchin | rw | E10 (ppc fit) | REPORTED | -1.081 [-1.679, -0.464] |
 | Purple urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Purple urchin | rw | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
 | Purple urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | piecewise | numerical | FAIL | R-hat 4.217, ESS 2, divergences 0 |
+| Purple urchin | piecewise | paper convergence (R36) | FAIL | R-hat 4.217, ESS 2, divergences 0 of 12000 |
 | Purple urchin | piecewise | D1 count prediction | PASS | 1 of 9 outside: q99_count|PISCO; extended outside: none |
 | Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.840 [-1.449, -0.211] |
 | Purple urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -342,6 +380,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Purple urchin | rw | numerical | FAIL | R-hat 1.003, ESS 728, divergences 0 |
+| Purple urchin | rw | paper convergence (R36) | PASS | R-hat 1.003, ESS 728, divergences 0 of 12000 |
 | Purple urchin | rw | D1 count prediction | PASS | 1 of 9 outside: q99_count|PISCO; extended outside: none |
 | Purple urchin | rw | E10 (ppc fit) | REPORTED | -1.092 [-1.653, -0.521] |
 | Purple urchin | rw | D7a label permutation | PASS | 16 usable, mean -0.029 (SD 0.271), 0 at least as large as -1.092 |
@@ -349,6 +388,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Purple urchin | rw | D2 known-zero coverage | PASS | 19 usable, zero inside 18 |
 | Purple urchin | rw | D3 known-zero bias | ROBUST | lean -0.008 (chain SE 0.033); offset used -0.008; adjusted interval [-1.645, -0.513] |
 | Purple urchin | piecewise | numerical | PASS | R-hat 1.004, ESS 637, divergences 0 |
+| Purple urchin | piecewise | paper convergence (R36) | PASS | R-hat 1.004, ESS 637, divergences 0 of 12000 |
 | Purple urchin | piecewise | D1 count prediction | PASS | 1 of 9 outside: q99_count|PISCO; extended outside: none |
 | Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.855 [-1.471, -0.248] |
 | Purple urchin | piecewise | D7a label permutation | PASS | 18 usable, mean +0.028 (SD 0.225), 0 at least as large as -0.855 |
@@ -362,6 +402,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Purple urchin | rw | numerical | PASS | R-hat 1.003, ESS 732, divergences 0 |
+| Purple urchin | rw | paper convergence (R36) | PASS | R-hat 1.003, ESS 732, divergences 0 of 12000 |
 | Purple urchin | rw | D1 count prediction | PASS | 1 of 9 outside: q99_count|PISCO; extended outside: none |
 | Purple urchin | rw | E10 (ppc fit) | REPORTED | -1.091 [-1.663, -0.533] |
 | Purple urchin | rw | D7a label permutation | PASS | 16 usable, mean -0.029 (SD 0.271), 0 at least as large as -1.091 |
@@ -376,6 +417,7 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 |---|---|---|---|---|
 | Giant kelp (plants) | rw | D1 count prediction | INCOMPLETE | fit not returned |
 | Giant kelp (plants) | piecewise | numerical | PASS | R-hat 1.005, ESS 840, divergences 0 |
+| Giant kelp (plants) | piecewise | paper convergence (R36) | PASS | R-hat 1.005, ESS 840, divergences 0 of 12000 |
 | Giant kelp (plants) | piecewise | D1 count prediction | PASS | 1 of 6 outside: mixed_visit_share|PISCO; extended outside: singleton_share|PISCO, positive_median|PISCO |
 | Giant kelp (plants) | piecewise | E10 (ppc fit) | REPORTED | +0.392 [-0.056, +0.852] |
 | Giant kelp (plants) | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -387,12 +429,14 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Response | Curve | Check | Result | Detail |
 |---|---|---|---|---|
 | Purple urchin | rw | numerical | PASS | R-hat 1.011, ESS 410, divergences 0 |
+| Purple urchin | rw | paper convergence (R36) | FAIL | R-hat 1.011, ESS 410, divergences 0 of 12000 |
 | Purple urchin | rw | D1 count prediction | FAIL | 4 of 9 outside: q99_count|KFM, mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO |
 | Purple urchin | rw | E10 (ppc fit) | REPORTED | -0.850 [-1.780, +0.057] |
 | Purple urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Purple urchin | rw | D7b reference-only placebo | INCOMPLETE | 5 usable placebos |
 | Purple urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | piecewise | numerical | PASS | R-hat 1.009, ESS 504, divergences 0 |
+| Purple urchin | piecewise | paper convergence (R36) | PASS | R-hat 1.009, ESS 504, divergences 0 of 12000 |
 | Purple urchin | piecewise | D1 count prediction | FAIL | 4 of 9 outside: q99_count|KFM, mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, positive_median|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO |
 | Purple urchin | piecewise | E10 (ppc fit) | REPORTED | -0.230 [-0.881, +0.412] |
 | Purple urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |
@@ -400,12 +444,14 @@ Rules: `docs/FIXES_PLAN_20261117.md` and the plans it points to, unchanged. Revi
 | Purple urchin | piecewise | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Purple urchin | both | D9 summaries missed under both curves | BOUNDED | mixed_visit_share|KFM, mixed_visit_share|LTER, positive_median|KFM, q99_count|KFM, q99_count|PISCO, singleton_share|KFM, singleton_share|PISCO, zero_and_positive_visit_share|KFM |
 | Red urchin | rw | numerical | PASS | R-hat 1.008, ESS 803, divergences 0 |
+| Red urchin | rw | paper convergence (R36) | PASS | R-hat 1.008, ESS 803, divergences 0 of 12000 |
 | Red urchin | rw | D1 count prediction | FAIL | 4 of 9 outside: q99_count|KFM, mixed_visit_share|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO |
 | Red urchin | rw | E10 (ppc fit) | REPORTED | -0.645 [-1.238, -0.090] |
 | Red urchin | rw | D7a label permutation | INCOMPLETE | 0 usable shuffles |
 | Red urchin | rw | D7b reference-only placebo | INCOMPLETE | 0 usable placebos |
 | Red urchin | rw | D2 known-zero coverage | INCOMPLETE | 0 of 20 refits returned |
 | Red urchin | piecewise | numerical | PASS | R-hat 1.008, ESS 873, divergences 0 |
+| Red urchin | piecewise | paper convergence (R36) | PASS | R-hat 1.008, ESS 873, divergences 0 of 12000 |
 | Red urchin | piecewise | D1 count prediction | FAIL | 3 of 9 outside: q99_count|KFM, mixed_visit_share|LTER, q99_count|PISCO; extended outside: singleton_share|KFM, zero_and_positive_visit_share|KFM, singleton_share|PISCO |
 | Red urchin | piecewise | E10 (ppc fit) | REPORTED | -0.238 [-0.724, +0.190] |
 | Red urchin | piecewise | D7a label permutation | INCOMPLETE | 0 usable shuffles |

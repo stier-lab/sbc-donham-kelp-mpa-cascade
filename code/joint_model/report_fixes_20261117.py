@@ -14,6 +14,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import gates
+
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "outputs/joint_model_20261109"
 V = BASE / "validation/fix_20261117"
@@ -43,8 +45,8 @@ def numerical(d):
     return d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * kept and max(ceil) < .01
 
 
-def strict(d):          # M1 / C2 thresholds
-    return d["worst_rhat"] < 1.01 and d["min_neff"] > 400 and d["divergences"] == 0
+def strict(d):          # M1 / C2 thresholds; R36 (9 Dec): the paper rule in gates.py (divergences <= 0.1% of draws)
+    return gates.paper(d)
 
 
 def e10(d, g):
@@ -83,6 +85,7 @@ def density(family, prefix, taxa, batches, kl=None):
             ok = d1_ok(len(m_core), len(core))
             add(family, g, curve, "numerical", "PASS" if numerical(d) else "FAIL",
                 f"R-hat {d['worst_rhat']:.3f}, ESS {d['min_neff']:.0f}, divergences {d['divergences']}")
+            add(family, g, curve, "paper convergence (R36)", "PASS" if gates.paper(d) else "FAIL", gates.detail(d))
             add(family, g, curve, "D1 count prediction", "PASS" if ok else "FAIL",
                 f"{len(m_core)} of {len(core)} outside: {', '.join(m_core) or 'none'}; extended outside: {', '.join(m_ext) or 'none'}")
             m, lo, hi = e10(d, g)

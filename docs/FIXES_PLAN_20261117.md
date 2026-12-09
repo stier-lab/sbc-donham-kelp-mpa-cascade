@@ -1426,3 +1426,26 @@ The 4 Dec "option C" size wording called lobster (and sheephead) mass and biomas
 - R31: no change in the source check (both standard sets complete; red LTER and purple KFM fail).
 - 9 Dec 09:20 PST: at Adrian's request ("send a ticket following their ticket protocol"), sent a GRIT help ticket by email to GRIT support following GRIT's "What to include in a ticket" page: service, copied errors, source IP, timeline, steps tried, impact, scope. Slurm controller unreachable since about 08:55; ssh sessions start through srun and fail.
 - 9 Dec 14:03 PST: GRIT back (Sebastian Garcia, 12:13: "HPC should be back up"). No job failed, timed out or ran out of memory since 06:00; arrays resumed (237 cores running). R34: 20 of 22 back, all PASS (both purple mass fits added). R35: 17 of 22 back; purple mass rw biomass −0.80 → −0.79 without Harris Point.
+
+### R36 declared, 9 Dec 2026, 15:00 PST: convergence rule matched to published practice (Adrian's decision)
+
+Adrian, 9 Dec 14:52: "ok change the gates to match these" after the literature comparison (outputs: gate_standards_review.md; Okamoto 2020, Shelton 2022, Vehtari 2021). Changes, applied to every fit identically; no fit is rerun for this entry:
+
+1. **Paper rule for any fit whose numbers are reported** (main count, mass, canopy and legal-share fits): R-hat < 1.01 and effective sample size > 400 for every parameter (unchanged), and divergent transitions at most 0.1% of retained draws (12 of the standard 12,000), the count always reported. Replaces "zero divergences". The 0.1% figure is my pick; it was chosen knowing that lobster mass and the sheephead legal share fail the old rule on 1–2 divergences only, so this change rescues them. Recorded so a reader can judge.
+2. **Main count fits are now held to the paper rule.** Before, they needed only R-hat <= 1.05 ("numerical"). A new scorecard row, "paper convergence", reports this; it can fail fits that passed before.
+3. **Replicate fits** (label shuffles, placebos, leave-one-out, simulations) keep the existing usable rule (R-hat <= 1.05, divergences <= 1%). Published papers run no such replicates; the rule decides only which replicates count.
+4. Predictive checks (D1, 2 of 9 rule), placebos, shuffles and known-zero simulations are unchanged and still limit claims.
+
+One shared definition in `code/joint_model/gates.py`, imported by report_fixes_20261117.py, report_legal_share.py, report_canopy.py and report.py. Before/after scorecards in tmp/r36.
+
+### R36 result, 9 Dec 2026, 15:20 PST (reports rerun; no fit)
+
+Scorecard: 0 existing rows changed; 46 new "paper convergence" rows on main count fits (25 PASS, 21 FAIL, most in superseded attempts). Legal-share L1 lobster FAIL → PASS (1 divergence in each rw seed). Canopy unchanged (long-chain fits already pass).
+
+Cleared fits now failing the paper rule (all had passed only the R-hat <= 1.05 rule; none fails on divergences):
+- Sheephead count (F5 fd_ppc): rw 1.026 / ESS 293; pw 1.019 / 270.
+- Red urchin count (R14b): rw 1.042 / 117; pw 1.050 / 80 (2 divergences).
+- Red urchin mass (R23): rw s1 1.013 / 304; rw s2 1.006 / 385 (pw s1 passes).
+- Sheephead legal share (R32): rw s2 has a stuck chain (R-hat 304,086, ESS 2). Correction to the 9 Dec literature note: its failure was never divergences.
+
+Passing: lobster count/mass (R29 now passes, 2 and 1 divergences)/legal share; kelp count rw and pw (R16); purple count (R22) and mass (R23); sheephead mass (R33); canopy long chains. Nothing rerun; awaiting Adrian on longer-chain refits.

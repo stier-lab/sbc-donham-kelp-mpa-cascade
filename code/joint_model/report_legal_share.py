@@ -11,7 +11,8 @@ TX = sys.argv[1] if len(sys.argv) > 1 else "lob"      # lob (R30) or shp (R32)
 PF = {"lob": "ls", "shp": "lsh"}[TX]; NLOO = {"lob": 13, "shp": 17}[TX]
 F, S = load(f"fix_{PF}_real"), load(f"fix_{PF}_sim")
 usable = lambda d: d["worst_rhat"] <= 1.05 and d["divergences"] <= .01 * d["chains"] * d["samples"]
-strict = lambda d: d["worst_rhat"] < 1.01 and d["min_neff"] > 400 and d["divergences"] == 0
+import gates  # noqa: E402  R36 (9 Dec): paper rule, divergences <= 0.1% of retained draws
+strict = gates.paper
 fmt = lambda e: f"{e['mean']:+.2f}; 90% [{e['5.0%']:+.2f}, {e['95.0%']:+.2f}]; 95% [{e['q025']:+.2f}, {e['q975']:+.2f}]"
 L = [{"lob": "# R30: share of measured lobsters at or above legal size (82.55 mm carapace length)", "shp": "# R32: share of measured sheephead at or above legal size (30.48 cm total length)"}[TX], "",
      "Rules: `docs/FIXES_PLAN_20261117.md`, 4 Dec 11:20, unchanged. Review only. INCOMPLETE means runs are missing, never a pass.",

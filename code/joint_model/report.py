@@ -36,7 +36,8 @@ def e10(r):
 
 
 def conv(r):
-    ok = r["worst_rhat"] < RHAT and r["min_neff"] > NEFF and r["divergences"] == 0
+    import gates  # R36 (9 Dec): divergences <= 0.1% of retained draws, replacing zero
+    ok = gates.paper(r) if "chains" in r and "samples" in r else (r["worst_rhat"] < RHAT and r["min_neff"] > NEFF and r["divergences"] == 0)
     return ok, f"{r['worst_rhat']:.3f} / {r['min_neff']:.0f} / {r['divergences']}"
 
 

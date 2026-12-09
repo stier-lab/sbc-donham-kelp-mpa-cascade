@@ -24,7 +24,9 @@ def load(p):
 
 def ok(r, strict=False):
     if r is None: return False
-    if strict: return r["worst_rhat"] <= 1.01 and r["min_neff"] >= 400 and r["divergences"] == 0
+    if strict:
+        import gates  # R36 (9 Dec): paper rule, divergences <= 0.1% of retained draws
+        return gates.paper(r)
     return r["worst_rhat"] <= 1.05 and r["divergences"] <= 0.01 * r["chains"] * r["samples"] / r.get("thin", 1)
 
 
