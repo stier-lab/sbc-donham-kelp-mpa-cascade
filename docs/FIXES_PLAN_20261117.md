@@ -1416,3 +1416,11 @@ The 4 Dec "option C" size wording called lobster (and sheephead) mass and biomas
 - R33: 9 of 17 leave-one-MPA-out fits back (scorecard diff: 1 row changed, the M9 count); label shuffles not back.
 - R34 check 2: 13 of 22 refits back, all PASS (difference 0.00 on every pooled E10). New `code/joint_model/report_r34_r35.py` writes `REPORT_r34_r35.md` and `r34_r35.csv`.
 - R35: 10 of 22 back (count fits). Without Harris Point every pooled effect moves away from zero by 0.01–0.16; kelp count rw 95% interval changes from spanning to excluding zero. Reported only; main analysis unchanged.
+
+### Check, 9 Dec 2026, 09:00 PST
+
+- GRIT ssh hung at 07:00 and 07:40; at 08:55 login worked but the Slurm controller did not answer (`slurm_load_partitions: Unable to contact slurm controller`), so job states and core totals could not be read. Results were pulled from scratch with rsync.
+- R34 check 2: 18 of 22 back, all PASS. Missing: sheephead mass rw/pw, purple mass rw/pw.
+- R35: 16 of 22 back. Every pooled effect still moves away from zero without Harris Point; new 95% changes: kelp density in the kelp mass fit (rw) and canopy presence (rw) now exclude zero. Report only; main analysis unchanged.
+- R33: 14 of 17 leave-one-MPA-out fits back (scorecard diff: 1 row, M9; largest biomass shift -0.17). Label shuffles not back.
+- R31: no change in the source check (both standard sets complete; red LTER and purple KFM fail).
