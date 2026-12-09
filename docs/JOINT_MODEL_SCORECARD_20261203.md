@@ -75,7 +75,7 @@ R33 adds the pre-trend term to the sheephead mass fits, matching the cleared cou
 
 ## R34 per-MPA refits and R35 Harris Point omission, 8 Dec (partial; `REPORT_r34_r35.md`)
 
-- **R34 check 2: 18 of 22 refits back (9 Dec 09:00), all PASS** (difference 0.00 on every pooled E10; per-MPA worst R-hat ≤ 1.011). Still running: sheephead mass (rw, pw) and purple urchin mass (rw, pw).
+- **R34 check 2: 20 of 22 refits back (9 Dec 14:00), all PASS** (difference 0.00 on every pooled E10; per-MPA worst R-hat ≤ 1.011). Still running: sheephead mass rw and pw (the R33-length fits).
 - **R35, Harris Point SMR left out (10 of 22 back, count fits; report only).** Every effect moves away from zero; none moves toward it:
 
 | Response | rw: with → without Harris Point | pw: with → without |
@@ -87,6 +87,8 @@ R33 adds the pre-trend term to the sheephead mass fits, matching the cleared cou
 | Kelp plant density | +0.55 → +0.68 (**95% interval now excludes zero**) | +0.39 → +0.51 (spans zero) |
 
   Mass and canopy fits without Harris Point (16 of 22 back, 9 Dec): lobster biomass pw +1.08 → +1.21, kelp biomass rw +0.64 → +0.81, kelp mass unchanged (+0.09 → +0.13, spans zero), canopy amount rw +0.69 → +0.75, pw +0.59 → +0.65. Canopy presence rw +1.05 → +1.35, whose 95% interval now excludes zero; presence stays not supported because its shuffle-bias check (C4) fails.
+
+  Purple urchin mass fit without Harris Point (rw, 9 Dec): biomass −0.80 → −0.79 (essentially unchanged; the one shift toward zero so far, by 0.01), density −1.07 → −1.13, mass +0.27 → +0.33.
 
   So no claim depends on Harris Point in the direction of being weakened by it; with it in, the pooled effects are smaller. By the declared rule this is reported, not adopted: Harris Point stays in the main analysis as a stated limitation, and kelp density keeps its main-analysis wording.
 

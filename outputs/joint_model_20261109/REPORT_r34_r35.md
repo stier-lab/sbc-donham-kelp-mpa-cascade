@@ -2,7 +2,7 @@
 
 R34: each per-MPA refit must reproduce its cleared fit's pooled E10 within 0.02. R35: pooled E10 without Harris Point SMR beside the cleared fit (report only; the 95% answer about zero is flagged when it changes). 95% intervals.
 
-## R34 per-MPA refit (18 fits back)
+## R34 per-MPA refit (20 fits back)
 
 | Fit | Quantity | Refit [95%] | Cleared [95%] | Difference | Result | worst R-hat | per-MPA worst R-hat |
 |---|---|---|---|---|---|---|---|
@@ -32,6 +32,14 @@ R34: each per-MPA refit must reproduce its cleared fit's pooled E10 within 0.02.
 | fm_mm_kelp_rw_s1 | kelp:E10_direct | +0.55 [-0.02, +1.10] | +0.55 [-0.02, +1.10] | +0.00 | PASS | 1.0092 | 1.0069 |
 | fm_mm_kelp_rw_s1 | kelp:E10_mass | +0.09 [-0.16, +0.34] | +0.09 [-0.16, +0.34] | +0.00 | PASS | 1.0092 | 1.0069 |
 | fm_mm_kelp_rw_s1 | kelp:E10_total | +0.55 [-0.02, +1.10] | +0.55 [-0.02, +1.10] | +0.00 | PASS | 1.0092 | 1.0069 |
+| fq_mm_pur_pw_s1 | pur:E10_biomass | -0.70 [-1.44, +0.08] | -0.70 [-1.44, +0.08] | +0.00 | PASS | 1.0057 | 1.0074 |
+| fq_mm_pur_pw_s1 | pur:E10_direct | -0.85 [-1.55, -0.12] | -0.85 [-1.55, -0.12] | +0.00 | PASS | 1.0057 | 1.0074 |
+| fq_mm_pur_pw_s1 | pur:E10_mass | +0.15 [-0.05, +0.45] | +0.15 [-0.05, +0.45] | +0.00 | PASS | 1.0057 | 1.0074 |
+| fq_mm_pur_pw_s1 | pur:E10_total | -0.85 [-1.55, -0.12] | -0.85 [-1.55, -0.12] | +0.00 | PASS | 1.0057 | 1.0074 |
+| fq_mm_pur_rw_s1 | pur:E10_biomass | -0.80 [-1.51, -0.06] | -0.80 [-1.51, -0.06] | +0.00 | PASS | 1.0072 | 1.0083 |
+| fq_mm_pur_rw_s1 | pur:E10_direct | -1.07 [-1.74, -0.38] | -1.07 [-1.74, -0.38] | +0.00 | PASS | 1.0072 | 1.0083 |
+| fq_mm_pur_rw_s1 | pur:E10_mass | +0.27 [+0.01, +0.53] | +0.27 [+0.01, +0.53] | +0.00 | PASS | 1.0072 | 1.0083 |
+| fq_mm_pur_rw_s1 | pur:E10_total | -1.07 [-1.74, -0.38] | -1.07 [-1.74, -0.38] | +0.00 | PASS | 1.0072 | 1.0083 |
 | fr_mm_red_pw_s1 | red:E10_biomass | -0.00 [-0.62, +0.61] | -0.00 [-0.62, +0.61] | +0.00 | PASS | 1.0049 | 1.0021 |
 | fr_mm_red_pw_s1 | red:E10_direct | -0.34 [-0.85, +0.16] | -0.34 [-0.85, +0.16] | +0.00 | PASS | 1.0049 | 1.0021 |
 | fr_mm_red_pw_s1 | red:E10_mass | +0.34 [-0.01, +0.68] | +0.34 [-0.01, +0.68] | +0.00 | PASS | 1.0049 | 1.0021 |
@@ -57,7 +65,7 @@ R34: each per-MPA refit must reproduce its cleared fit's pooled E10 within 0.02.
 | ppc_kelp_rw | kelp:E10_direct | +0.55 [-0.01, +1.10] | +0.55 [-0.01, +1.10] | +0.00 | PASS | 1.0033 | 1.0037 |
 | ppc_kelp_rw | kelp:E10_total | +0.55 [-0.01, +1.10] | +0.55 [-0.01, +1.10] | +0.00 | PASS | 1.0033 | 1.0037 |
 
-## R35 without Harris Point (16 fits back)
+## R35 without Harris Point (17 fits back)
 
 | Fit | Quantity | Refit [95%] | Cleared [95%] | Difference | Result | worst R-hat | per-MPA worst R-hat |
 |---|---|---|---|---|---|---|---|
@@ -87,6 +95,10 @@ R34: each per-MPA refit must reproduce its cleared fit's pooled E10 within 0.02.
 | fm_mm_kelp_rw_s1 | kelp:E10_direct | +0.68 [+0.13, +1.21] | +0.55 [-0.02, +1.10] | +0.13 | CHANGES: spans 0 -> excludes 0 | 1.0072 | 1.0171 |
 | fm_mm_kelp_rw_s1 | kelp:E10_mass | +0.13 [-0.14, +0.39] | +0.09 [-0.16, +0.34] | +0.04 | spans 0 | 1.0072 | 1.0171 |
 | fm_mm_kelp_rw_s1 | kelp:E10_total | +0.68 [+0.13, +1.21] | +0.55 [-0.02, +1.10] | +0.13 | CHANGES: spans 0 -> excludes 0 | 1.0072 | 1.0171 |
+| fq_mm_pur_rw_s1 | pur:E10_biomass | -0.79 [-1.51, -0.06] | -0.80 [-1.51, -0.06] | +0.01 | excludes 0 | 1.0107 | 1.0084 |
+| fq_mm_pur_rw_s1 | pur:E10_direct | -1.13 [-1.79, -0.44] | -1.07 [-1.74, -0.38] | -0.06 | excludes 0 | 1.0107 | 1.0084 |
+| fq_mm_pur_rw_s1 | pur:E10_mass | +0.33 [+0.06, +0.59] | +0.27 [+0.01, +0.53] | +0.06 | excludes 0 | 1.0107 | 1.0084 |
+| fq_mm_pur_rw_s1 | pur:E10_total | -1.13 [-1.79, -0.44] | -1.07 [-1.74, -0.38] | -0.06 | excludes 0 | 1.0107 | 1.0084 |
 | fx_mm_lob_pw_s1 | lob:E10_biomass | +1.21 [+0.47, +1.99] | +1.08 [+0.37, +1.81] | +0.14 | excludes 0 | 1.0055 | 1.0007 |
 | fx_mm_lob_pw_s1 | lob:E10_direct | +0.96 [+0.27, +1.69] | +0.82 [+0.16, +1.49] | +0.15 | excludes 0 | 1.0055 | 1.0007 |
 | fx_mm_lob_pw_s1 | lob:E10_mass | +0.25 [-0.01, +0.52] | +0.26 [-0.01, +0.53] | -0.01 | spans 0 | 1.0055 | 1.0007 |
