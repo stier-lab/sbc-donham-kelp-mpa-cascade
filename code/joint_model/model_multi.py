@@ -75,7 +75,17 @@ def latent(D, curve="rw", shock=True, centered=True, level_dev=False, marg_b=Tru
             gam = gam + beta - beta.mean(1, keepdims=True)
     rho = 0.95 * numpyro.sample("rho_raw", dist.Beta(2.0, 2.0))
     numpyro.deterministic("rho", rho)
-    sigma_d = numpyro.sample("sigma_process", HN(1.0))
+    if os.environ.get("MPA_AR1_MARGINAL_SD") == "1":
+        # plan 10 Dec R38: same model and prior, new coordinates. Sample the stationary SD s = sigma_process /
+        # sqrt(1 - rho^2), which the data pin down, instead of sigma_process. The factor is the unchanged HalfNormal(1)
+        # prior on sigma_process plus the log Jacobian 0.5 log(1 - rho^2), so the posterior of (sigma_process, rho)
+        # is exactly the same; only the sampler's geometry changes. Unset, nothing changes.
+        s_marg = numpyro.sample("sigma_process_marg", dist.ImproperUniform(dist.constraints.positive, (), ()))
+        sigma_d = s_marg * jnp.sqrt(1 - rho ** 2)
+        numpyro.factor("sigma_process_prior", HN(1.0).log_prob(sigma_d) + 0.5 * jnp.log(1 - rho ** 2))
+        numpyro.deterministic("sigma_process", sigma_d)
+    else:
+        sigma_d = numpyro.sample("sigma_process", HN(1.0))
     first, inside = D["span_first"], D["span_inside"]
     if centered:
         delta = numpyro.sample("delta", dist.ImproperUniform(dist.constraints.real, (), (T, S)))
