@@ -1492,3 +1492,8 @@ Adrian, 06:31: "yes try reparam for red urchins, i think a gap present at protec
 ### 10 Dec 2026, 06:45 PST: kelp presence panel (Adrian's decision)
 
 Adrian, 06:42: "Yes" to adding the canopy presence panel. The one-pagers show both parts of the canopy model side by side: amount when present (E10 rw +0.69 [+0.28, +1.11], pw +0.59 [+0.11, +1.04]) and presence (log odds, rw +1.05 [−0.16, +2.39], pw +0.55 [−0.33, +1.93]), each with its interval, so the clear and the unclear part are shown together. With the coverage table and the gap-at-protection label (decided 06:31), this settles the one-pager layout. Rebuild waits only on pm_fh_mx_shp_pw_s1 passing R34 check 2.
+
+### Check, 10 Dec 2026, 09:50 PST
+
+- **R38 red urchin count: FAILS the paper rule; last attempt.** rw R-hat 1.013 (red:inv_sqrt_phi, KFM), ESS 756, 0 of 48,000 divergences; pw 1.014, ESS 605, 1 divergence. E10 unchanged: rw −0.58, 95% [−1.09, −0.05]; pw −0.34 [−0.84, +0.15] (R37 −0.58 / −0.34; differences ≤ 0.002). E10 R-hat 1.002–1.003. Per the R38 rule: no further attempts; red urchin density is reported with the miss named (KFM dispersion term R-hat 1.013–1.014; chain 3 of 8 sits at 0.22 against 0.23–0.25 for the rest in R37 and R38; the protection effect itself converged and agrees across R14b, R37 and R38). No chain is dropped.
+- No FAILED/TIMEOUT/OOM; NODE_FAIL requeued. R37 red urchin mass still running. R34 21/22 (pm_fh_mx_shp_pw_s1 still running). R35 18/22: canopy presence (rw) now excludes zero without Harris Point (+1.35 [+0.03, +2.80] vs +1.05 [−0.16, +2.39]); purple biomass (pw) too. Report only. R33 M9 16/17. R31 fu_sim 140/240; source check unchanged.

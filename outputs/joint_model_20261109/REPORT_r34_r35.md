@@ -69,7 +69,7 @@ R34: each per-MPA refit must reproduce its cleared fit's pooled E10 within 0.02.
 | ppc_kelp_rw | kelp:E10_direct | +0.55 [-0.01, +1.10] | +0.55 [-0.01, +1.10] | +0.00 | PASS | 1.0033 | 1.0037 |
 | ppc_kelp_rw | kelp:E10_total | +0.55 [-0.01, +1.10] | +0.55 [-0.01, +1.10] | +0.00 | PASS | 1.0033 | 1.0037 |
 
-## R35 without Harris Point (17 fits back)
+## R35 without Harris Point (18 fits back)
 
 | Fit | Quantity | Refit [95%] | Cleared [95%] | Difference | Result | worst R-hat | per-MPA worst R-hat |
 |---|---|---|---|---|---|---|---|
@@ -99,6 +99,10 @@ R34: each per-MPA refit must reproduce its cleared fit's pooled E10 within 0.02.
 | fm_mm_kelp_rw_s1 | kelp:E10_direct | +0.68 [+0.13, +1.21] | +0.55 [-0.02, +1.10] | +0.13 | CHANGES: spans 0 -> excludes 0 | 1.0072 | 1.0171 |
 | fm_mm_kelp_rw_s1 | kelp:E10_mass | +0.13 [-0.14, +0.39] | +0.09 [-0.16, +0.34] | +0.04 | spans 0 | 1.0072 | 1.0171 |
 | fm_mm_kelp_rw_s1 | kelp:E10_total | +0.68 [+0.13, +1.21] | +0.55 [-0.02, +1.10] | +0.13 | CHANGES: spans 0 -> excludes 0 | 1.0072 | 1.0171 |
+| fq_mm_pur_pw_s1 | pur:E10_biomass | -0.83 [-1.55, -0.08] | -0.70 [-1.44, +0.08] | -0.12 | CHANGES: spans 0 -> excludes 0 | 1.008 | 1.0066 |
+| fq_mm_pur_pw_s1 | pur:E10_direct | -1.02 [-1.67, -0.34] | -0.85 [-1.55, -0.12] | -0.16 | excludes 0 | 1.008 | 1.0066 |
+| fq_mm_pur_pw_s1 | pur:E10_mass | +0.19 [-0.05, +0.50] | +0.15 [-0.05, +0.45] | +0.04 | spans 0 | 1.008 | 1.0066 |
+| fq_mm_pur_pw_s1 | pur:E10_total | -1.02 [-1.67, -0.34] | -0.85 [-1.55, -0.12] | -0.16 | excludes 0 | 1.008 | 1.0066 |
 | fq_mm_pur_rw_s1 | pur:E10_biomass | -0.79 [-1.51, -0.06] | -0.80 [-1.51, -0.06] | +0.01 | excludes 0 | 1.0107 | 1.0084 |
 | fq_mm_pur_rw_s1 | pur:E10_direct | -1.13 [-1.79, -0.44] | -1.07 [-1.74, -0.38] | -0.06 | excludes 0 | 1.0107 | 1.0084 |
 | fq_mm_pur_rw_s1 | pur:E10_mass | +0.33 [+0.06, +0.59] | +0.27 [+0.01, +0.53] | +0.06 | excludes 0 | 1.0107 | 1.0084 |
