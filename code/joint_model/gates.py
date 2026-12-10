@@ -1,11 +1,11 @@
 """Convergence rules shared by every report (R36, 9 Dec 2026; docs/FIXES_PLAN_20261117.md).
 
-paper(d):     a fit whose numbers are reported. R-hat < 1.01 and effective sample size > 400 for every parameter
+paper(d):     a fit whose numbers are reported. R-hat < 1.1 (R39, 10 Dec; 1.01 under R36) and effective sample size > 400 for every parameter
               (Vehtari et al. 2021), divergent transitions at most 0.1% of retained draws, count always reported.
 replicate(d): a shuffle, placebo, leave-one-out or simulation replicate counts toward its check. R-hat <= 1.05 and
               divergences <= 1% of retained draws (unchanged from array.slurm's validity test).
 """
-PAPER_RHAT, PAPER_NEFF, PAPER_DIV_SHARE = 1.01, 400, 0.001
+PAPER_RHAT, PAPER_NEFF, PAPER_DIV_SHARE = 1.1, 400, 0.001  # R39 (10 Dec, Adrian): R-hat < 1.1
 REPLICATE_RHAT, REPLICATE_DIV_SHARE = 1.05, 0.01
 
 

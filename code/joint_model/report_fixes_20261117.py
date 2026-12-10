@@ -85,7 +85,7 @@ def density(family, prefix, taxa, batches, kl=None):
             ok = d1_ok(len(m_core), len(core))
             add(family, g, curve, "numerical", "PASS" if numerical(d) else "FAIL",
                 f"R-hat {d['worst_rhat']:.3f}, ESS {d['min_neff']:.0f}, divergences {d['divergences']}")
-            add(family, g, curve, "paper convergence (R36)", "PASS" if gates.paper(d) else "FAIL", gates.detail(d))
+            add(family, g, curve, "paper convergence (R36, R-hat per R39)", "PASS" if gates.paper(d) else "FAIL", gates.detail(d))
             add(family, g, curve, "D1 count prediction", "PASS" if ok else "FAIL",
                 f"{len(m_core)} of {len(core)} outside: {', '.join(m_core) or 'none'}; extended outside: {', '.join(m_ext) or 'none'}")
             m, lo, hi = e10(d, g)

@@ -24,7 +24,7 @@ Canopy. A two-part model: whether canopy was detected in a polygon-quarter follo
 
 ## Fitting
 
-Models were written in NumPyro and fitted with the No-U-Turn sampler: 4 chains, 3,000 warm-up and 6,000 retained iterations thinned by 2 (longer for sheephead mass, red urchin mass and canopy), maximum tree depth 11–13. Every reported fit met R̂ < 1.01 and a rank-normalized effective sample size above 400 for every parameter (Vehtari et al. 2021), with divergent transitions in no more than 0.1% of retained draws; divergence counts are reported for each fit. Replicate fits used only for validation (label shuffles, placebos, leave-one-out and simulations) were counted when R̂ ≤ 1.05 and divergences ≤ 1%. [CHECK: sheephead count, red urchin count and mass, and sheephead legal share do not yet meet this; see R36.]
+Models were written in NumPyro and fitted with the No-U-Turn sampler: 4 chains, 3,000 warm-up and 6,000 retained iterations thinned by 2 (longer for sheephead mass, red urchin mass and canopy), maximum tree depth 11–13. Every reported fit met R̂ < 1.1 and a rank-normalized effective sample size above 400 for every parameter; R̂ for each protection effect is reported and was below [CHECK: value] in every reported fit, with divergent transitions in no more than 0.1% of retained draws; divergence counts are reported for each fit. Replicate fits used only for validation (label shuffles, placebos, leave-one-out and simulations) were counted when R̂ ≤ 1.05 and divergences ≤ 1%. [CHECK: red urchin mass and sheephead legal share; see R36–R39.]
 
 ## Validation (declared before the corresponding fits)
 
