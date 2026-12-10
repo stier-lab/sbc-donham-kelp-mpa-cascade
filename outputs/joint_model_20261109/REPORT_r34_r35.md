@@ -2,7 +2,7 @@
 
 R34: each per-MPA refit must reproduce its cleared fit's pooled E10 within 0.02. R35: pooled E10 without Harris Point SMR beside the cleared fit (report only; the 95% answer about zero is flagged when it changes). 95% intervals.
 
-## R34 per-MPA refit (20 fits back)
+## R34 per-MPA refit (21 fits back)
 
 | Fit | Quantity | Refit [95%] | Cleared [95%] | Difference | Result | worst R-hat | per-MPA worst R-hat |
 |---|---|---|---|---|---|---|---|
@@ -24,6 +24,10 @@ R34: each per-MPA refit must reproduce its cleared fit's pooled E10 within 0.02.
 | fd_ppc_shp_pw | shp:E10_total | +0.21 [-0.06, +0.56] | +0.21 [-0.06, +0.56] | +0.00 | PASS | 1.0188 | 1.0007 |
 | fd_ppc_shp_rw | shp:E10_direct | +0.30 [-0.03, +0.67] | +0.30 [-0.03, +0.67] | +0.00 | PASS | 1.0258 | 1.0005 |
 | fd_ppc_shp_rw | shp:E10_total | +0.30 [-0.03, +0.67] | +0.30 [-0.03, +0.67] | +0.00 | PASS | 1.0258 | 1.0005 |
+| fh_mx_shp_rw_s1 | shp:E10_biomass | +0.40 [+0.00, +0.82] | +0.40 [+0.00, +0.82] | +0.00 | PASS | 1.0075 | 1.0011 |
+| fh_mx_shp_rw_s1 | shp:E10_direct | +0.30 [-0.03, +0.67] | +0.30 [-0.03, +0.67] | +0.00 | PASS | 1.0075 | 1.0011 |
+| fh_mx_shp_rw_s1 | shp:E10_mass | +0.10 [-0.12, +0.33] | +0.10 [-0.12, +0.33] | +0.00 | PASS | 1.0075 | 1.0011 |
+| fh_mx_shp_rw_s1 | shp:E10_total | +0.30 [-0.03, +0.67] | +0.30 [-0.03, +0.67] | +0.00 | PASS | 1.0075 | 1.0011 |
 | fm_mm_kelp_pw_s1 | kelp:E10_biomass | +0.42 [-0.16, +1.03] | +0.42 [-0.16, +1.03] | +0.00 | PASS | 1.0098 | 1.0042 |
 | fm_mm_kelp_pw_s1 | kelp:E10_direct | +0.39 [-0.14, +0.95] | +0.39 [-0.14, +0.95] | +0.00 | PASS | 1.0098 | 1.0042 |
 | fm_mm_kelp_pw_s1 | kelp:E10_mass | +0.03 [-0.20, +0.26] | +0.03 [-0.20, +0.26] | +0.00 | PASS | 1.0098 | 1.0042 |

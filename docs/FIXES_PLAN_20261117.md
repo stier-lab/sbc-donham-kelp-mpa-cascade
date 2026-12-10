@@ -1466,3 +1466,10 @@ Rules fixed now: each fit passes if it meets the R36 paper rule. The E10s are re
 
 Cores: 6 fits x 8 = 48 at throttle 6. fu-pur and fu-red throttles lowered 22 -> 16 each, so throttle maxima total 256.
 - 15:32 PST: R37 submitted in `mpa-fix14-20261209`: smoke 1349691 (snapshot md5 check, only run_multi.py differs from fix13; tiny dense-mass red fit OK, site names valid), cv-main 1349692 (sheephead count rw/pw, red mass rw s1/s2; 0-3%4), cv-red 1349696 (red count rw/pw; 0-1%2). First cv-red submission 1349693 cancelled while pending: a comma in `--export` split MPA_DENSE_MASS; resubmitted with the variable exported in the shell; log confirms the three-site block. fu-pur 1342280 and fu-red 1342282 throttles 22 -> 16. All six fits running by 15:34; red mass expected to take about 3 days, the count fits 4–8 hours.
+
+### Check, 9 Dec 2026, 20:15 PST
+
+- No FAILED/TIMEOUT/OOM. NODE_FAIL tasks requeued (fu-pur 4, fu-red 8, fh-real 1). Running 252 cores (fu-red still has 21 running from before the throttle change; it falls to 16 as tasks finish). Pulled with tmp/r37/pull.sh.
+- **R37 red urchin count: attempt 1 FAILS the paper rule.** 8 chains, dense mass. rw: R-hat 1.013 (red:inv_sqrt_phi, KFM), ESS 774, 0 of 48,000 divergences. pw: R-hat 1.023, ESS 439, 2 divergences. Effective sample size now passes; R-hat does not. Per-chain medians of the KFM dispersion term range 0.22–0.25 (rw) and 0.22–0.25 (pw): slow drift along the dispersion/process-variance/AR(1) ridge, not separate modes. E10 is stable and converged: rw −0.58, 95% [−1.09, −0.04] (cleared −0.59 [−1.10, −0.05]); pw −0.34 [−0.84, +0.15] (cleared −0.34 [−0.86, +0.15]); E10 R-hat 1.002/1.001. By the R37 rule the cleared numbers stand and the fit is not yet reportable under R36; attempt 2 would be a declared reparameterization, not declared yet.
+- R37 sheephead count and red urchin mass still running.
+- R34 check 2: 21 of 22 back, all PASS; missing pm_fh_mx_shp_pw_s1. R35: 17 of 22. R33 M9: 15 of 17 (largest biomass shift −0.17). R31 source check unchanged (red LTER and purple KFM fail). Scorecard diff: 1 row (M9 count).
