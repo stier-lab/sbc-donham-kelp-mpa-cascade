@@ -1473,3 +1473,9 @@ Cores: 6 fits x 8 = 48 at throttle 6. fu-pur and fu-red throttles lowered 22 -> 
 - **R37 red urchin count: attempt 1 FAILS the paper rule.** 8 chains, dense mass. rw: R-hat 1.013 (red:inv_sqrt_phi, KFM), ESS 774, 0 of 48,000 divergences. pw: R-hat 1.023, ESS 439, 2 divergences. Effective sample size now passes; R-hat does not. Per-chain medians of the KFM dispersion term range 0.22–0.25 (rw) and 0.22–0.25 (pw): slow drift along the dispersion/process-variance/AR(1) ridge, not separate modes. E10 is stable and converged: rw −0.58, 95% [−1.09, −0.04] (cleared −0.59 [−1.10, −0.05]); pw −0.34 [−0.84, +0.15] (cleared −0.34 [−0.86, +0.15]); E10 R-hat 1.002/1.001. By the R37 rule the cleared numbers stand and the fit is not yet reportable under R36; attempt 2 would be a declared reparameterization, not declared yet.
 - R37 sheephead count and red urchin mass still running.
 - R34 check 2: 21 of 22 back, all PASS; missing pm_fh_mx_shp_pw_s1. R35: 17 of 22. R33 M9: 15 of 17 (largest biomass shift −0.17). R31 source check unchanged (red LTER and purple KFM fail). Scorecard diff: 1 row (M9 count).
+
+### Check, 10 Dec 2026, 06:15 PST
+
+- **R37 sheephead count: PASSES the paper rule** (8 chains, 12,000 iterations). rw 1.005 / ESS 1,271 / 0 of 48,000 divergences; pw 1.006 / 1,237 / 0. E10 rw +0.30, 95% [−0.03, +0.66] (cleared +0.30 [−0.03, +0.67], difference −0.002); pw +0.22 [−0.06, +0.56] (cleared +0.21, +0.001). Within 0.05: by the R37 rule cv_fd_ppc_shp_* replace the cleared sheephead count numbers.
+- R37 red urchin mass still running. No FAILED/TIMEOUT/OOM; NODE_FAIL tasks requeued. Running 204 cores (fu-red now at its 16 throttle).
+- R34 21/22 (pm_fh_mx_shp_pw_s1 still running); R35 17/22; R31 fu_sim 137 of 240.
